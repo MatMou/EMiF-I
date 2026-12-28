@@ -1,0 +1,143 @@
+% Problem set / solution set wrapper (course-builder skill).
+% Filled by scripts/build_problem_set.py; do not edit the %%MARKERS%%.
+\documentclass[11pt,a4paper]{article}
+\usepackage[]{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 6}{Problem set}
+\InputIfFileExists{solution_numbers.tex}{}{}
+
+\title{\textbf{Week 6: Event Studies}\\[4pt]\large Problem set}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\noindent This problem set practises the lecture notes of week 6. Show every step of your work. Data problems use the workbook \texttt{week06\_data.xlsx}; each problem names the sheet it uses.
+
+% Problems and solutions of week 6 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{An event study by hand [10 marks]}{Sections 2--3}{W6.1}{20 min}
+Answer without a computer.
+\begin{parts}
+\item An industry's market model, estimated over $[-250,-31]$, has $\hat\alpha = 0.03\%$, $\hat\beta = 1.2$ and residual standard deviation $s = 1.4\%$. On the event day the market returns $1.5\%$ and the industry $3.2\%$. Compute the normal return, the abnormal return and its $t$ statistic (ignore the estimation error in $\hat\alpha$ and $\hat\beta$). \marksof{3}
+\item The abnormal returns on days $-1$ and $+1$ are $0.40\%$ and $-0.20\%$. Compute $CAR(-1,+1)$ and its $t$ statistic. \marksof{2}
+\item In a study of 30 events with estimation windows of $T = 220$ days, the standardised CARs have mean $0.45$ and cross-sectional standard deviation $1.6$. Compute the BMP $t$ and Patell's $Z$. Which would you report if the events are known to raise volatility, and why? \marksof{3}
+\item Another study of 30 events, all on the same day, reports a BMP $t$ of 2.8. The average correlation of the estimation-window residuals is $\bar r = 0.04$. Compute the Kolari-Pynnönen adjusted statistic and state your conclusion at 5\%. \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Normal return $0.03 + 1.2\times 1.5 = \mathbf{\aExp\%}$; $AR_0 = 3.2 - \aExp = \mathbf{\aAR\%}$; $t = \aAR/1.4 = \mathbf{\aT}$: not significant. \textit{Marking:} 1 each.
+
+(b) $CAR(-1,+1) = 0.40 + \aAR - 0.20 = \mathbf{\aCar\%}$. Its standard deviation is $s\sqrt 3 = \aCarSd\%$, so $t = \mathbf{\aCarT}$. \textit{Marking:} 1 and 1.
+
+(c) BMP: $0.45/(1.6/\sqrt{30}) = \mathbf{\aBmp}$. Patell: $\sum SCAR_i = 30\times 0.45 = \aSumScar$, $Z = \aSumScar/\sqrt{30\times 218/216} = \mathbf{\aPat}$. Patell's test assumes that the estimation-window variance holds on the event day; if the event raises volatility, the standardised CARs have a variance above one and Patell over-rejects. The BMP test estimates their variance from the cross-section (here $1.6^2$, well above one) and is the one to report: the effect is not significant. \textit{Marking:} 1, 1, 1.
+
+(d) Factor $\sqrt{(1-0.04)/(1+29\times 0.04)} = \aKpFac$; adjusted $t = 2.8\times\aKpFac = \mathbf{\aKp}$, below 1.96: not significant at 5\%. The 30 same-day abnormal returns carry far less independent information than 30 separate events. \textit{Marking:} 1 and 1.
+\end{solution}
+
+\problem{One event in Excel [12 marks]}{Sections 2--3}{W6.2}{24 min}
+Use the sheet \texttt{Event\_Lab} of \texttt{week06\_data.xlsx}. On 18 September 2007 the FOMC cut its target by 50 basis points, more than many expected; the market rose by \bMkt\%.
+\begin{parts}
+\item Explain what \texttt{OFFSET(Daily!\$A\$1,B9-1+B6,B10-1,B11,1)} returns in cell B12 and why the estimation window ends 31 days before the event. \marksof{3}
+\item Set the event day to 18 September 2007. For Banks, Real estate (\texttt{RlEst}) and Utilities (\texttt{Util}), report $\hat\beta$, $s$, the abnormal return on day 0 with its Patell $t$ statistic, and $CAR(-1,+1)$ with its $t$ statistic. \marksof{6}
+\item Change the estimation window to $[-120,-11]$ and report the same statistics for Banks. Explain why the $t$ statistic changes so much, and which window you would defend. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) It returns the column of the chosen industry's returns, starting $|B6| = 250$ rows above day 0 and running for $B11 = 220$ rows: the returns of days $-250$ to $-31$. Together with the same range of market returns it feeds \texttt{INTERCEPT}, \texttt{SLOPE} and \texttt{STEYX}. The window stops a month before the event so that news leaking before the announcement does not enter the estimate of normal returns. \textit{Marking:} 2 and 1.
+
+(b) \begin{tabular}[t]{lcccccc}
+& $\hat\beta$ & $s$ & $AR_0$ & $t$ & $CAR(-1,+1)$ & $t$\\
+Banks & \bBankBeta & \bBankS & \bBankAR & \bBankT & \bBankCar & \bBankCarT\\
+RlEst & \bRlBeta & \bRlS & \bRlAR & \bRlT & \bRlCar & \bRlCarT\\
+Util & \bUtBeta & \bUtS & \bUtAR & \bUtT & \bUtCar & \bUtCarT\\
+\end{tabular}
+
+Banks rose by \bBankR\%, about \bBankAR\ points more than their beta implies, a significant reaction on day 0; the utilities lagged. \textit{Marking:} 2 per industry.
+
+(c) With $[-120,-11]$: $\hat\beta = \bBankAltBeta$, $s = \mathbf{\bBankAltS}$, $AR_0 = \bBankAltAR$, $t = \mathbf{\bBankAltT}$, $CAR(-1,+1) = \bBankAltCar$ ($t = \bBankAltCarT$). The original window runs from September 2006 to early August 2007, a mostly calm period; the new one runs from March to the end of August 2007 and includes the turmoil of August 2007, so the residual standard deviation almost doubles and the $t$ statistic falls by more than half. The longer window gives a more precise beta but understates the volatility prevailing at the time of the event; the shorter one reflects current volatility but ends close to the event, and the turmoil that preceded the cut is itself related to it. A defensible answer chooses a window before the event, reports both, and notes that the conclusion for one event depends on the variance estimate. \textit{Marking:} 1 for the numbers, 2 for the argument.
+\end{solution}
+
+\problem{Size and power with few events [10 marks]}{Section 4}{W6.3}{20 min}
+Using the notebook's functions, repeat the simulation of Part 3 with samples of $N = 10$ and $N = 50$ random (industry, date) pairs, 1,000 samples each, for the abnormal return on day 0.
+\begin{parts}
+\item Report the rejection rates at 5\% of the cross-sectional $t$, Patell's $Z$ and the BMP $t$ with no effect and with an abnormal return of $+1\%$ on day 0, for both sample sizes. \marksof{6}
+\item Explain why the cross-sectional and BMP tests over-reject with $N = 10$, and how you would correct them. Why is Patell's test less affected? \marksof{4}
+\end{parts}
+\begin{solution}
+(a) Rejection rates (\%):
+
+\begin{tabular}[t]{lcccccc}
+& \multicolumn{3}{c}{No effect} & \multicolumn{3}{c}{AR of $+1\%$}\\
+& CS & Patell & BMP & CS & Patell & BMP\\
+$N = 10$ & \cTenSizeCs & \cTenSizePat & \cTenSizeBmp & \cTenPowCs & \cTenPowPat & \cTenPowBmp\\
+$N = 50$ & \cFiftySizeCs & \cFiftySizePat & \cFiftySizeBmp & \cFiftyPowCs & \cFiftyPowPat & \cFiftyPowBmp\\
+\end{tabular}
+
+Your figures will differ slightly with the random seed. \textit{Marking:} 3 for each sample size.
+
+(b) The cross-sectional and BMP statistics divide by a standard deviation estimated from only $N$ observations; with $N = 10$ that estimate is noisy, and the statistic follows a $t$ distribution with 9 degrees of freedom, whose 5\% critical value is 2.26, not 1.96. Using the $t_{N-1}$ critical value (or a bootstrap) corrects the size. Patell's $Z$ uses variances estimated from 220 days per event, so its denominator is precise even with few events; its weakness is the assumption that the event leaves the variance unchanged. \textit{Marking:} 2, 1, 1.
+\end{solution}
+
+\problem{The market and the Fed in Excel [10 marks]}{Section 5}{W6.4}{20 min}
+Use the sheet \texttt{Events} and the raw market return on day 0 (column I), for the \dN\ scheduled meetings only.
+\begin{parts}
+\item Compute the mean market return on day 0 for scheduled hikes and scheduled cuts, with their $t$ statistics. \marksof{4}
+\item Regress the market return on the change in the 3-month T-bill rate and, separately, on the change in the 2-year yield. Report the slopes, their $t$ statistics with White standard errors, and the implied return for a 25 basis point fall in each yield. \marksof{4}
+\item Why do the hike and cut means in (a) tell us little about the effect of monetary policy, while the regressions in (b) tell us more? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Hikes: $N = \dHikeN$, mean $\mathbf{\dHikeMean\%}$, s.d.\ \dHikeSd, $t = \dHikeT$. Cuts: $N = \dCutN$, mean $\mathbf{\dCutMean\%}$, s.d.\ \dCutSd, $t = \dCutT$. Neither is significant, and they are almost equal. \textit{Marking:} 2 and 2.
+
+(b) T-bill: slope $\dTb$ (\% per bp), $t = \mathbf{\dTt}$, implied $\mathbf{\dTcut\%}$ for a 25 bp fall. 2-year yield: slope $\dYb$, $t = \dYt$, implied $\dYcut\%$. The results are close to the abnormal-return results of the lecture notes, because the market's mean return over a day is close to zero. \textit{Marking:} 2 and 2.
+
+(c) Most decisions were anticipated, so a hike or a cut is not news in itself; only the unexpected part moves prices. The yield change on the day measures that unexpected part, with error, and so identifies the response to the surprise. \textit{Marking:} 2.
+\end{solution}
+
+\problem{The second stage and clustering [10 marks]}{Section 6}{W6.4}{20 min}
+Second-stage regressions and clustered standard errors.
+\begin{parts}
+\item Using the \texttt{Events} sheet, compute the market-adjusted abnormal return of Banks on day 0 (column J minus column I) for the scheduled meetings and regress it on the T-bill change. Report the slope, its White $t$ statistic and the implied response to a 25 bp surprise cut. Compare with the market-model estimate for Banks in Figure 4 of the lecture notes (\BankGam\% per 25 bp). \marksof{4}
+\item In the pooled regression of Table 4 of the notes, the regressor $s_e$ takes the same value for all 48 industries of an announcement. If the abnormal returns of one announcement have an average correlation of 0.05, the variance of the slope is inflated by about $1 + (48-1)\times 0.05$ relative to the iid formula. Compute the implied ratio of the correct to the iid standard error and compare it with the ratio in the notes. \marksof{4}
+\item Give one further reason why the iid standard errors of a second-stage regression on estimated abnormal returns are wrong. \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Slope $\eB$ (\% per bp), $t = \mathbf{\eT}$, implied response $\mathbf{\eCut\%}$ to a 25 bp surprise cut. This is smaller and insignificant, unlike the market-model estimate of \BankGam\% over all non-confounded events: the market-adjusted model imposes $\beta = 1$, the sample here excludes the unscheduled moves, and a single industry gives a noisy estimate. \textit{Marking:} 2 for the numbers, 2 for the comparison.
+
+(b) $\sqrt{1 + 47\times 0.05} = \mathbf{\eMoulton}$. The notes report a ratio of \PlSeRatio\ between clustered and iid standard errors, close to this approximation (Moulton, 1990): because the regressor is constant within an announcement, even a small correlation of the abnormal returns nearly doubles the standard error. \textit{Marking:} 2 and 2.
+
+(c) The dependent variable is estimated, and its estimation error has a variance that differs across industries and events (heteroskedasticity); Sefcik and Thompson (1986) show how to account for it. Other acceptable answers: events with large surprises dominate the fit; the abnormal returns of the same industry may be correlated over time. \textit{Marking:} 2.
+\end{solution}
+
+\problem{Advice [8 marks]}{Section 8}{W6.4, W6.5}{16 min}
+Write a memo of at most 200 words to the investment committee of the case on whether to tilt the portfolio towards cyclical industries ahead of FOMC meetings at which a cut is expected. Use at least four numbers from the lecture notes or your answers, each with its source, and state one piece of evidence that would change your advice.
+\begin{solution}
+A good memo (i) states that announcement days are on average unremarkable (mean market AR \MktAll\%), because expected decisions are already priced; (ii) reports that only the surprise moves prices, citing the scheduled-meeting slope (\CutSch\% per 25 bp) and its imprecision; (iii) reports that cyclical and financial industries gain and defensive industries lose relative to the market on surprise cuts (for example \TopOne\ at \TopOneVal\% and \BotOne\ at \BotOneVal\% per 25 bp); (iv) concludes that a tilt ahead of an \emph{expected} cut earns nothing on average, since the surprise can go either way; (v) notes the limits: a noisy surprise proxy, confounded events, and \NSigInd\ significant industries out of 48 with standard errors that ignore multiple testing; and (vi) names evidence that would change the advice, such as a reliable forecast of the surprise or futures-based evidence of drift after announcements. \textit{Marking:} 1 per element (6), 2 for quality of argument and correct citation of numbers.
+\end{solution}
+
+\section*{References}
+{\small
+Bernanke, B. S. and Kuttner, K. N. (2005). What explains the stock market's reaction to Federal Reserve policy? \textit{Journal of Finance}, 60(3), 1221--1257. doi:10.1111/j.1540-6261.2005.00760.x
+
+Boehmer, E., Musumeci, J. and Poulsen, A. B. (1991). Event-study methodology under conditions of event-induced variance. \textit{Journal of Financial Economics}, 30(2), 253--272. doi:10.1016/0304-405X(91)90032-F
+
+Brown, S. J. and Warner, J. B. (1985). Using daily stock returns: The case of event studies. \textit{Journal of Financial Economics}, 14(1), 3--31. doi:10.1016/0304-405X(85)90042-X
+
+Kolari, J. W. and Pynn\"onen, S. (2010). Event study testing with cross-sectional correlation of abnormal returns. \textit{Review of Financial Studies}, 23(11), 3996--4025. doi:10.1093/rfs/hhq072
+
+Moulton, B. R. (1990). An illustration of a pitfall in estimating the effects of aggregate variables on micro units. \textit{Review of Economics and Statistics}, 72(2), 334--338. doi:10.2307/2109724
+
+Patell, J. M. (1976). Corporate forecasts of earnings per share and stock price behavior: Empirical tests. \textit{Journal of Accounting Research}, 14(2), 246--276. doi:10.2307/2490543
+
+Sefcik, S. E. and Thompson, R. (1986). An approach to statistical inference in cross-sectional models with security abnormal returns as dependent variable. \textit{Journal of Accounting Research}, 24(2), 316--334. doi:10.2307/2491136
+\par}
+
+
+\end{document}

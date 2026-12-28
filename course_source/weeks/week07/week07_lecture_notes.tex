@@ -1,0 +1,261 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 7}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week07_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 7: The Cross-Section of Returns I}\\[4pt]\large Portfolio sorts and Fama-MacBeth regressions: is there a value premium and a momentum premium?}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week07\_case\_study.ipynb} from the workbook \texttt{week07\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\sloppy
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W7.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Form} and \textbf{evaluate} univariate and bivariate portfolio sorts, and \textbf{explain} the choice of breakpoints and weights.
+\item \textbf{Run} Fama-MacBeth regressions on characteristics and \textbf{compute} their standard errors.
+\item \textbf{Show} that a Fama-MacBeth slope is the return of a long-short portfolio, and \textbf{reconcile} it with a sort.
+\item \textbf{Estimate} factor risk premia with the two-pass procedure and \textbf{correct} their standard errors for estimated betas.
+\item \textbf{Judge} the evidence for a premium across samples, weighting schemes and methods.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Weeks 1 to 4, in particular return construction (Week 2) and standard errors with dependent data (Week 3).
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{The committee's question}
+
+This section states the case and the two questions that the methods of this week answer.
+
+A pension fund's equity team proposes to add value and momentum tilts to its passive US portfolio. A \emph{value} tilt overweights stocks with a high ratio of book equity to market equity (B/M); a \emph{momentum} tilt overweights stocks with high returns over the past year. \citet{FF1992} documented that high-B/M stocks earned higher average returns than low-B/M stocks, and \citet{JegadeeshTitman1993} that recent winners continued to outperform recent losers. The investment committee asks four questions: how large are the two premia, do they come from small or large stocks, does a regression give the same answer as a sort, and are the premia compensation for risk?
+
+The first three questions concern the relation between expected returns and \emph{characteristics}, and are answered with portfolio sorts and Fama-MacBeth regressions. The fourth concerns the relation between expected returns and \emph{risk}, measured by betas on factors, and is answered with the two-pass procedure of \citet{FamaMacBeth1973}. \citet{BEM2016} give a textbook treatment of both. Our data are the portfolios of the French data library \citep{FrenchLibrary}: decile portfolios sorted on B/M and on prior return from January 1927 (\NMonthsDec\ months), and 25 and 100 portfolios formed on size and a second characteristic from July 1963 (\NMonthsPanel\ months).
+
+\section{Portfolio sorts}\label{sec:sorts}
+
+This section defines a sort, explains the choice of breakpoints and weights, and measures the two premia.
+
+\subsection{Construction}
+
+A \textbf{portfolio sort} ranks stocks on a characteristic at a formation date, assigns them to portfolios between breakpoints, and records each portfolio's return over the following period. The return of the top portfolio minus the bottom one (H-L) is the return of a zero-investment strategy; its mean estimates the premium, and the $t$ statistic of the mean tests whether the premium is zero. A sort is non-parametric: it assumes neither that returns are linear in the characteristic nor that the relation is the same across stocks.
+
+Three choices define a sort. The first is \textbf{timing}. The characteristic must be known at the formation date. French forms B/M portfolios at the end of June of year $t$, using book equity for the fiscal year ending in $t-1$, which is public by then, and market equity of December $t-1$; momentum portfolios are formed monthly on returns from month $t-12$ to $t-2$, skipping the most recent month to avoid its short-term reversal. Using book equity before it is published is the look-ahead error of Week 2.
+
+The second is \textbf{breakpoints}. With breakpoints computed from all stocks, the bottom size groups would contain thousands of tiny stocks, which are cheap to analyse but expensive to trade. French uses NYSE breakpoints, so that each decile holds a tenth of the NYSE firms. Even so, the extreme deciles are crowded with small firms: between 1963 and 2026, the highest-B/M decile held on average \BmFirmsHi\ firms with an average market cap of \$\BmSizeHi\ million, against \BmFirmsMid\ firms of \$\BmSizeMid\ million in the middle decile. The lowest prior-return decile held \MomFirmsLo\ firms of \$\MomSizeLo\ million on average. \citet{FF2008} and \citet{HXZ2020} show that many anomalies are concentrated in micro-caps and shrink or disappear when they are excluded.
+
+The third is \textbf{weighting}. An equal-weighted (EW) portfolio gives each stock the same weight and so represents the typical firm; a value-weighted (VW) portfolio weights by market capitalisation and represents the typical dollar, which an investor can actually hold. EW returns are dominated by the many small firms of the extreme deciles.
+
+\subsection{The value and momentum premia}
+
+Table~\ref{tab:sorts} reports the H-L returns of the value and momentum deciles over the century and three subperiods, with Newey-West $t$ statistics (6 lags) and CAPM alphas; Figure~\ref{fig:deciles} shows the mean return of each decile since 1963.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{High-minus-low decile returns, January 1927 to October 2026}\label{tab:sorts}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab1_sorts.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: H-L: return of decile 10 minus decile 1 (\% per month). NW $t$: Newey-West $t$ statistic of the mean, 6 lags. Sharpe: annualised. CAPM $\alpha$: intercept of the regression of H-L on the market excess return, with OLS $t$ statistic. Source: \texttt{week07\_case\_study.ipynb}, Part 2.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig1_deciles.pdf}
+\caption{Mean monthly return of the B/M deciles (left) and prior-return deciles (right), value-weighted and equal-weighted, July 1963 to October 2026. Source: \texttt{week07\_case\_study.ipynb}, Part 2.}\label{fig:deciles}
+\end{figure}
+
+With value weights, the value spread is \BmVwAll\% per month over the century ($t = \BmVwAllT$), but its CAPM alpha is only \BmVwAllAlpha\% ($t = \BmVwAllAlphaT$), because the spread had a large market beta before 1963. Since 2000 the spread is \BmVwThree\% ($t = \BmVwThreeT$). With equal weights the value spread is more than twice as large in every period, \BmEwAll\% over the century ($t = \BmEwAllT$). The momentum spread is \MomVwAll\% per month with value weights ($t = \MomVwAllT$), with a CAPM alpha of \MomVwAllAlpha\%. It was strongest between 1963 and 1999 (\MomVwTwo\%) and has been much weaker since 2000 (\MomVwThree\%, $t = \MomVwThreeT$).
+
+Figure~\ref{fig:cumulative} shows that both strategies have long periods of losses. Momentum suffers rare but violent crashes: its worst month was \MomWorstDate, at \MomWorst\%, and between March and May 2009 it lost \MomCrash\%. \citet{DanielMoskowitz2016} show that such crashes occur when the market rebounds after a fall, because the loser decile is then full of high-beta stocks. The value spread's worst month was \BmWorstDate\ (\BmWorst\%).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig2_cumulative.pdf}
+\caption{Cumulative log return of the value-weighted high-minus-low strategies, January 1927 to October 2026. Source: \texttt{week07\_case\_study.ipynb}, Part 2.}\label{fig:cumulative}
+\end{figure}
+
+The sheet \texttt{Sorts\_Lab} computes these statistics with \texttt{AVERAGEIFS} and \texttt{SUMPRODUCT} for any period: from July 1963, the value-weighted value spread is \BmVwSixtyThree\% and the momentum spread \MomVwSixtyThree\% per month.
+
+\begin{checkpoint}
+(a) Why does French form B/M portfolios in June with book equity of the previous fiscal year, rather than in January with book equity of the current one? (b) The value spread is \BmVwAll\% with value weights and \BmEwAll\% with equal weights. Which number should the pension fund use to estimate what it can earn, and why?
+\end{checkpoint}
+
+\section{Bivariate sorts: where do the premia come from?}\label{sec:bivariate}
+
+This section uses two-way sorts to ask whether the premia survive among stocks of similar size.
+
+A \textbf{bivariate sort} groups stocks on two characteristics. In an \emph{independent} sort, as in the French 25 portfolios, stocks are assigned to size quintiles and B/M quintiles separately, and the portfolios are the intersections. Because size and B/M are correlated, some intersections (small growth stocks, big value stocks) contain few firms. In a \emph{dependent} (conditional) sort, stocks are first grouped by size and then sorted on B/M within each size group; every cell has the same number of stocks, and the B/M spread is measured among stocks of similar size, but the B/M breakpoints differ across size groups. A dependent sort ``controls for'' the first characteristic in the same way as a regression does, but without imposing linearity.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Mean monthly returns of 25 value-weighted portfolios formed on size and B/M or prior return, July 1963 to October 2026 (\%)}\label{tab:bivariate}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab2_bivariate.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Independent $5\times 5$ sorts with NYSE breakpoints. Columns: quintiles of B/M (top panel) or prior return (bottom panel). H-L: highest minus lowest quintile within each size quintile, with Newey-West $t$ (6 lags). Source: \texttt{week07\_case\_study.ipynb}, Part 3.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:bivariate} shows that both premia decline with size. The value spread is \BmSmallHl\% per month among the smallest stocks ($t = \BmSmallT$) and \BmBigHl\% among the largest ($t = \BmBigT$). The momentum spread falls from \MomSmallHl\% ($t = \MomSmallT$) to \MomBigHl\% ($t = \MomBigT$). Since 2000 the value spread among big stocks is \BmBigHlRecent\% and the momentum spread among big stocks \MomBigHlRecent\%. \citet{FF2012} find the same size pattern in international markets, while \citet{IsraelMoskowitz2013} find that the momentum premium is present in all size groups and the value premium is concentrated among smaller stocks. For the pension fund, which can trade only large stocks at scale, the relevant premia are those of the big-stock row.
+
+\section{Fama-MacBeth regressions on characteristics}\label{sec:fm}
+
+This section introduces the Fama-MacBeth procedure and applies it to the size-B/M and size-momentum portfolios.
+
+\subsection{The procedure}
+
+Sorts become unwieldy with more than two characteristics. Regressions handle many at once. \citet{FamaMacBeth1973} proceed in two steps. Each month $t$, run a cross-sectional regression of returns on characteristics known at the start of the month,
+\begin{equation}
+r_{it} = \gamma_{0t} + \gamma_t' x_{i,t-1} + u_{it}, \qquad i = 1,\dots,N,
+\end{equation}
+and then average the monthly slopes over the $T$ months,
+\begin{equation}
+\hat\gamma = \frac1T\sum_{t=1}^T \hat\gamma_t, \qquad \widehat{\mathrm{se}}(\hat\gamma) = \frac{\hat\sigma(\hat\gamma_t)}{\sqrt T}.
+\end{equation}
+The standard error uses only the time-series variation of the monthly slopes, so it is robust to any correlation of the errors across assets within a month, the dominant form of dependence in returns. It assumes that the slopes are uncorrelated over time. Persistent characteristics can make them autocorrelated, in which case a Newey-West standard error of the mean slope is used (Week 3).
+
+\subsection{A worked example in Excel}
+
+The sheet \texttt{FM\_Lab} runs the procedure with formulas on the 25 size-B/M portfolios. Each row is a month. It holds the 25 returns and the 25 values of $\ln(B/M)$, and \texttt{SLOPE} computes that month's cross-sectional slope. In July 1963 the slope was \XlFirst, in August 1963 \XlSecond: single months are dominated by noise. Over the \XlN\ months the mean slope is \XlBm\ with a standard deviation of \XlSd, so the Fama-MacBeth $t$ statistic is $\XlBm/(\XlSd/\sqrt{\XlN}) = \XlBmT$.
+
+\begin{errorbox}
+``Pooling all \XlN\ months of the 25 portfolios gives 19,000 observations, so the OLS $t$ statistic of the pooled regression is reliable.'' Returns in the same month share a common shock, so the 19,000 observations are far from independent, and the pooled OLS standard error is much too small. The Fama-MacBeth standard error, or a pooled regression with standard errors clustered by month, accounts for this correlation.
+\end{errorbox}
+
+\subsection{Results}
+
+Table~\ref{tab:fm} reports the regressions on the 100 size-B/M portfolios and on the 25 size-momentum portfolios. The slope on $\ln(B/M)$ is \FmBm\ ($t = \FmBmT$; \FmBmTnw\ with Newey-West), and \FmBmTwo\ ($t = \FmBmTwoT$) when $\ln(ME)$ is included. The slope on prior return is \FmPr\ per percentage point of prior return ($t = \FmPrT$): a portfolio with a prior return 10 percentage points higher earns about $10\times\FmPr$, or roughly \FmPrHundred\% per month more for every 100 points. Size has a negative but insignificant slope in both panels (\FmMe, $t = \FmMeT$).
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{threeparttable}
+\caption{Fama-MacBeth regressions of monthly portfolio returns on characteristics, July 1963 to October 2026}\label{tab:fm}
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab3_fm.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Monthly cross-sectional OLS regressions of value-weighted portfolio returns (\% per month) on the portfolio's value-weighted average $\ln(B/M)$ or prior return (\%, months $-12$ to $-2$) and the log of its average market cap at the end of the previous month; intercepts not shown. FM $t$ in parentheses, Newey-West $t$ (6 lags) in brackets. Avg.\ $R^2$: mean of the monthly $R^2$. Source: \texttt{week07\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Reconciling sorts and regressions}\label{sec:reconcile}
+
+This section shows that a Fama-MacBeth slope is a portfolio return and compares it with the sorts.
+
+The OLS slope of a univariate cross-sectional regression is
+\begin{equation}
+\hat\gamma_t = \sum_i w_{it} r_{it}, \qquad w_{it} = \frac{x_{i,t-1}-\bar x_{t-1}}{\sum_j (x_{j,t-1}-\bar x_{t-1})^2}.
+\end{equation}
+The weights sum to zero and satisfy $\sum_i w_{it} x_{i,t-1} = 1$: the slope is the return of a zero-investment portfolio with one unit of exposure to the characteristic. It is a sort with linear weights on every asset rather than equal weights on the extremes; in a multiple regression, the weights are chosen so that the exposure to the other characteristics is zero. To put a slope on the same scale as a decile spread, multiply it by the difference in the characteristic between the top and bottom groups: \DxBm\ in $\ln(B/M)$ between the top and bottom B/M deciles of the 100 portfolios, and \DxPr\ percentage points of prior return between the top and bottom momentum quintiles.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Five estimates of the value and momentum premia, July 1963 to October 2026}\label{tab:reconcile}
+\input{tables/tab4_reconcile.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Mean monthly return of each long-short strategy (\%), Newey-West $t$ (6 lags). Fama-MacBeth slopes are multiplied by the average spread in the characteristic between the extreme groups of the same portfolios. Source: \texttt{week07\_case\_study.ipynb}, Part 5.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:reconcile} shows that, on the same portfolios and the same scale, the sort and the regression agree: the high-minus-low B/M spread of the 100 portfolios is \RecValC\% and the rescaled slope \RecValD\%; for momentum, \RecMoC\% and \RecMoD\%. The large differences are between weighting schemes, not methods. The equal-weighted value spread (\RecValB\%) is about twice the value-weighted one (\RecValA\%), while for momentum the value-weighted decile spread is the largest (\RecMoA\%). Controlling for size changes neither slope much, because the portfolios come from independent sorts on size and the second characteristic. When a sort and a regression disagree, the weights are the first thing to check.
+
+\begin{checkpoint}
+(a) Three assets have $\ln(B/M)$ of $-1$, $0$ and $1$. Compute the weights $w_i$ of the Fama-MacBeth slope portfolio and check that they sum to zero and have unit exposure. (b) Why does a Fama-MacBeth regression on individual stocks behave more like an equal-weighted than a value-weighted sort?
+\end{checkpoint}
+
+\section{Risk premia: the two-pass procedure}\label{sec:twopass}
+
+This section asks whether the premia reward exposure to risk factors, and how estimated betas affect inference.
+
+\subsection{Two passes}
+
+A factor model states that expected excess returns are linear in betas, $\E[r_i] = \lambda_0 + \beta_i'\lambda$, with $\lambda_0 = 0$. The two-pass procedure estimates the betas in a first pass of time-series regressions of each asset's excess return on the factors, and the risk premia $\lambda$ in a second pass of monthly cross-sectional regressions of excess returns on the estimated betas, averaged as in Section~\ref{sec:fm}. For a factor that is itself a return spread, such as HML, the model implies that $\lambda$ equals the factor's mean return.
+
+The second pass uses estimated betas, which creates two problems. The standard errors ignore the estimation error in the betas. \citet{Shanken1992} shows that the part of the variance that comes from the residuals must be multiplied by $1+c$, where $c = \hat\lambda'\hat\Sigma_f^{-1}\hat\lambda$ is approximately the largest squared Sharpe ratio attainable with the factors, while the part that comes from the sampling variation of the factors is unchanged; \citet{JagannathanWang1998} extend the result to conditionally heteroskedastic returns. And the estimates themselves are biased, because a regressor measured with error biases its slope towards zero. \citet{FamaMacBeth1973} reduced both problems by using portfolios rather than stocks as test assets, which makes betas more precise.
+
+\subsection{Results}
+
+The test assets are the 25 size-B/M and 25 size-momentum portfolios, July 1963 to October 2026. Table~\ref{tab:twopass} and Figure~\ref{fig:twopass} report three models: the CAPM, the three-factor model of \citet{FF1993} and its extension with momentum \citep{Carhart1997}.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Two-pass estimates of factor risk premia, 50 portfolios, July 1963 to October 2026}\label{tab:twopass}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab5_twopass.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: First pass: full-sample time-series regressions of each portfolio's excess return on the factors. Second pass: monthly cross-sectional OLS of excess returns on the betas with an intercept. FM $t$ in parentheses, Shanken-corrected $t$ in brackets. Factor mean: sample mean of the factor (\% per month). Cross-sectional $R^2$: from the regression of mean excess returns on betas. $c$: Shanken's term $\hat\lambda'\hat\Sigma_f^{-1}\hat\lambda$. Source: \texttt{week07\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig3_twopass.pdf}
+\caption{Actual against predicted mean excess returns of the 50 portfolios under the CAPM (left) and the four-factor model (right). The dashed line is the 45-degree line. Source: \texttt{week07\_case\_study.ipynb}, Part 6.}\label{fig:twopass}
+\end{figure}
+
+The CAPM fails in the classic way. The market betas of the 50 portfolios range only from \CapmBetaMin\ to \CapmBetaMax\ and are unrelated to average returns, so the estimated market premium is negative (\CapmMkt\% per month, Shanken $t = \CapmMktT$) while the intercept, which should be zero, is \CapmZero\% ($t = \CapmZeroT$). The three-factor model raises the cross-sectional $R^2$ from \CapmRsq\ to \FfRsq\ but leaves a large intercept and a significantly negative market premium. The four-factor model explains \CarRsq\ of the variation in mean returns; its premia on HML (\CarHml\%, $t = \CarHmlT$) and momentum (\CarMom\%, $t = \CarMomT$) are close to the factors' mean returns (\HmlMean\% and \MomMean\%), as the model requires, but the intercept is still \CarZero\% ($t = \CarZeroT$). In monthly data $c$ is small (\CarC\ for the four-factor model), so the Shanken correction changes the $t$ statistics only modestly.
+
+A high cross-sectional $R^2$ is a weak test. The 50 portfolios are sorted on size, B/M and prior return, the very characteristics that define SMB, HML and Mom, so their average returns have a strong factor structure that almost any model with similar factors will fit. \citet{LNS2010} recommend adding test assets sorted on other characteristics, reporting confidence intervals for the $R^2$, and checking that the premia of traded factors equal their mean returns, as we did.
+
+\subsection{Errors in variables: a simulation}
+
+To see what the estimation error in betas does, the notebook simulates returns from the four-factor model with the estimated betas and residual variances, resampling the factor months of 1963--2026, so that the true intercept is zero and the true premia are the factor means. Table~\ref{tab:sim} reports the results of \NRep\ simulated samples.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Two-pass estimates in simulated samples from the four-factor model}\label{tab:sim}
+\input{tables/tab6_sim.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: \NRep\ samples of $T$ months. Returns of the 50 portfolios are generated from the estimated four-factor betas with resampled factor months and normal residuals with the estimated variances. Rejection: share of samples in which a 5\% test rejects the true value. Source: \texttt{week07\_case\_study.ipynb}, Part 7.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+With 120 months, the estimated market premium averages \SimShortMktMean\% against a true \SimMktTrue\%, and the intercept test rejects a true zero in \SimShortZeroFm\% of samples (\SimShortZeroSh\% with the Shanken correction). The market betas of the test assets barely differ, so small errors in them translate into a large error in the market premium and the intercept. With 600 months the bias and the over-rejection mostly disappear. The Shanken correction fixes the standard errors; it does not remove the bias.
+
+\section{Reporting a cross-sectional study}
+
+This section lists what a reader needs to judge a reported premium.
+
+A report states the sample of stocks (exchanges, share codes, price filters), the timing of every characteristic, the breakpoints (NYSE or all stocks) and the number of firms in the extreme portfolios, and gives both value-weighted and equal-weighted results. It reports the premium in subperiods, not only over the full sample, and among big stocks, not only overall. For Fama-MacBeth regressions it states the test assets, the treatment of outliers, and whether standard errors account for autocorrelated slopes. For risk premia it reports Shanken-corrected standard errors, the intercept, and a comparison of traded-factor premia with factor means. Many published premia shrink when these choices change \citep{HXZ2020}, which is the multiple-testing problem of Week 8.
+
+\section{Key lessons}
+
+A portfolio sort measures a premium without assuming linearity; its result depends on timing, breakpoints and weights, and equal-weighted results are dominated by small firms (W7.1). A Fama-MacBeth regression averages monthly cross-sectional slopes, and its standard error is robust to correlation across assets within a month (W7.2). The slope is the return of a long-short portfolio with linear weights, so sorts and regressions on the same assets and the same scale give nearly the same premium (W7.3). The two-pass procedure estimates risk premia from betas; Shanken's correction fixes the standard errors, but errors in variables bias the estimates in short samples, and a high cross-sectional $R^2$ on sorted portfolios proves little (W7.4). The value premium is concentrated in small stocks and weak since 2000; momentum is larger but crash-prone and also weaker recently. A tilt should be judged on big-stock, value-weighted evidence (W7.5).
+
+\section{Questions for discussion}
+
+1. The value spread among big stocks is \BmBigHl\% per month and insignificant. Does that mean there is no value premium for a large investor, or that we cannot detect it? How many years of data would be needed to detect a true premium of that size with a $t$ statistic of 2?
+
+2. French's B/M portfolios use NYSE breakpoints. What would change if the breakpoints were computed from all NYSE, AMEX and NASDAQ stocks? Which choice is right for the pension fund, and which for a researcher who wants to know whether investors price B/M?
+
+3. Our Fama-MacBeth regressions use portfolios as test assets. What would we gain and lose by running them on individual stocks? How should outliers and micro-caps be treated?
+
+4. In the four-factor model the intercept remains significant. Is the model rejected? What alternative explanations should be ruled out first?
+
+5. Momentum earned much less after 2000 than before. Suggest two explanations, one based on risk and one based on the publication of \citet{JegadeeshTitman1993}, and propose a test that could distinguish them.
+
+\bibliography{references}
+
+\end{document}
