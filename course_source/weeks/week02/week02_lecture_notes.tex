@@ -1,0 +1,247 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 2}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week02_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 2: Financial Data and Return Construction}\\[4pt]\large From raw files to a research panel, and the premia that construction errors create}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week02\_case\_study.ipynb} from the workbook \texttt{week02\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W2.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Compute} simple, log, price and total returns from prices, dividends and splits, and \textbf{aggregate} them correctly over time and across assets.
+\item \textbf{Build} a firm-month panel from a security file, a delisting file, an accounting file and a link table, and \textbf{document} each filter.
+\item \textbf{Measure} how data errors, missing delisting returns and survivorship change an estimated premium.
+\item \textbf{Explain} look-ahead bias and \textbf{choose} a timing rule for accounting data from the distribution of filing dates.
+\item \textbf{Evaluate} whether to fix, winsorise or trim extreme observations, and state what each does to a mean.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Week 1 (estimands, standard errors, reproducibility), introductory econometrics and asset pricing.
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{Why construction comes before estimation}
+
+This section shows, in a market where the answer is known, that the way a panel is built can manufacture a premium that does not exist.
+
+A small-cap fund shows its investment committee that, over 25 years, the smallest listed firms beat the largest by almost five percentage points a year, and that cheap stocks (high book-to-market) beat expensive ones by six. Both numbers come with $t$ statistics near 4 and 6. The lab notebook rebuilds this evidence in a simulated market whose structure copies the files of the Center for Research in Security Prices (CRSP) and Compustat, which are licensed and cannot be distributed. In that market every firm's expected return is the Treasury bill rate plus beta times the expected market excess return, and beta is unrelated to size and to book-to-market. The true size premium and the true value premium are therefore exactly zero. The small-firm premium of \PremSurvivorsEW\% ($t = \SurvT$) arises because the sample contains only the firms that survived to December 2024. The value premium of \LookEWzero\% arises because book equity is used before it was published. Both are construction errors, and both are common in practice.
+
+The simulation sits on real inputs: the real US market return from 2000 to 2024, and the real distribution of 10-K filing delays in 2024. Two parts of these notes use real data directly: 150 years of S\&P Composite prices and dividends \citep{Shiller2015}, and all \SecN\ annual reports on Form 10-K that US companies filed with the Securities and Exchange Commission (SEC) in 2024 \citep{SECFSDS2024}. Week 1 treated the sample as a research object. This week opens it up: a sample is the output of a chain of construction steps, and each step defines part of the estimand.
+
+\section{From prices to returns}\label{sec:returns}
+
+This section defines the returns used in empirical finance and shows which one belongs in which calculation.
+
+\subsection{A worked example}
+
+At the end of November 2021, a stock in the simulated panel traded at \$\SplitPrcPrev. In December the firm paid a dividend of \$\SplitDiv\ per share and split its shares two for one; the December closing price was \$\SplitPrc. The naive price change is $\SplitPrc/\SplitPrcPrev - 1 = \SplitNaive\%$. An investor who held one share in November held two shares in December plus the dividend, so the return is
+\[
+R = \frac{2 \times \SplitPrc + \SplitDiv}{\SplitPrcPrev} - 1 = \SplitRet\%.
+\]
+The split changes the number of shares, not the value of the firm, and the return must compare like with like.
+
+\subsection{Definitions}
+
+Let $P_t$ be the price at the end of month $t$, $D_t$ the cash dividend per share paid during the month and $f_t$ the number of new shares issued per old share (1 without a split, 2 for a two-for-one split, 0.1 for a one-for-ten reverse split). The \emph{total} (holding-period) \emph{return} and the \emph{price return} are
+\begin{equation}
+R_t = \frac{P_t f_t + D_t}{P_{t-1}} - 1, \qquad R^x_t = \frac{P_t f_t}{P_{t-1}} - 1. \label{eq:ret}
+\end{equation}
+CRSP calls these \texttt{ret} and \texttt{retx}. The \emph{excess return} subtracts the Treasury bill return, $R_t - R_{f,t}$; the \emph{real return} deflates by inflation $\pi_t$, $(1+R_t)/(1+\pi_t) - 1$. The \emph{log return} is $r_t = \ln(1+R_t)$.
+
+The two kinds of return aggregate in different directions. Log returns add over time: the return over $T$ months is $\exp(\sum_{t=1}^T r_t) - 1$, whereas the sum of simple returns has no economic meaning. Simple returns add across assets: a portfolio with weights $w_{i,t-1}$ set at the end of month $t-1$ earns $R_{p,t} = \sum_i w_{i,t-1} R_{i,t}$, which is not true of log returns. So portfolios are built from simple returns, and multi-period performance is measured by compounding them or by summing log returns. For the S\&P data below, the sum of monthly log total returns equals the log of terminal wealth exactly, while one plus the sum of simple returns gives a ``wealth'' of 16.5 instead of more than a million.
+
+\subsection{Dividends over 150 years}
+
+Table~\ref{tab:shiller} and Figure~\ref{fig:shiller} use Shiller's monthly S\&P Composite data from \ShFirst\ to \ShLast\ (\ShN\ months). The total return compounded at \ShTotGeo\% a year and the price return at \ShPriceGeo\%. The average dividend yield was \ShDY\%, and dividends account for about \ShDivShare\% of the growth of log wealth. One dollar invested in 1871 with dividends reinvested grew to about \$\ShWealthTot; without dividends it grew to \$\ShWealthPrice. A study that measures stock market performance from a price index, as many press articles do, measures a different and much smaller quantity than the return an investor earned.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{S\&P Composite returns, \ShFirst\ to \ShLast}\label{tab:shiller}
+\input{tables/tab1_shiller.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Total return $(P_t + D_t/12)/P_{t-1} - 1$, price return $P_t/P_{t-1} - 1$, real return deflated by the consumer price index. Arithmetic is $12$ times the mean monthly return, geometric is $\exp(12\,\overline{\ln(1+R)}) - 1$. Source: \citet{Shiller2015} data; \texttt{week02\_case\_study.ipynb}, Part 1.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig1_shiller_wealth.pdf}
+\caption{Value of one dollar invested in the S\&P Composite in \ShFirst, with and without reinvested dividends, and in real terms. Logarithmic scale. Source: Shiller data; \texttt{week02\_case\_study.ipynb}, Part 1.}\label{fig:shiller}
+\end{figure}
+
+\subsection{How a price is measured matters}
+
+Shiller's monthly price is the \emph{average} of daily closing prices in the month, not the price at the end of the month. \citet{Working1960} showed that the changes in averages of a random walk have a first-order autocorrelation of about 0.25 even when the underlying changes are independent. Monthly returns computed from Shiller's averaged prices have a first-order autocorrelation of \ShACone, against about 0.09 for the CRSP month-end market return used in Week 1, and a simulated random walk averaged over 21 trading days gives \WorkingSim, against \WorkingEnd\ for month-end values. Averaging is reasonable for long-run valuation ratios, which is what the data were built for. It is not suitable for estimating the autocorrelation or the volatility of monthly returns. The intended use of a data set is part of its documentation.
+
+\begin{checkpoint}
+(a) A stock closes at 20 in one month and at 84 in the next, after a one-for-four reverse split ($f = 0.25$) and with no dividend. Compute the naive price change and the correct return. (b) Why must a portfolio return be computed from simple returns rather than log returns?
+\end{checkpoint}
+
+\section{Corporate actions and vendor conventions}\label{sec:vendor}
+
+This section lists the conventions in security files that a researcher must handle before computing a single return.
+
+The simulated security file contains \NSplit\ two-for-one splits, \NRSplit\ one-for-ten reverse splits, \NDiv\ dividend payments and \NNegPrc\ negative prices. A negative price is a CRSP convention: when a stock does not trade on the last day of the month, the file records the midpoint of the closing bid and ask, with a minus sign. Market equity is therefore $|P_t| \times$ shares outstanding. A researcher who computes returns from raw price changes ignores splits and dividends together. In the simulated panel the naive annualised mean return is \MeanNaive\%, against \MeanCorrect\% from equation~\eqref{eq:ret}. The error is concentrated in a few hundred split months, and its sign depends on whether forward or reverse splits dominate, so it does not average out.
+
+Identifiers deserve the same care. CRSP's \texttt{permno} stays with a security for its whole life. Tickers are reassigned to other firms and change when firms rename, and CUSIPs change after some corporate events, so neither is a safe key for a panel that spans decades. Accounting data use a different identifier, Compustat's \texttt{gvkey}, and the two are joined through a link table whose links are valid only between a start date and an end date. A merge that ignores these dates attaches a firm's accounting data to months in which the security did not belong to it.
+
+Vendor formats also change. Since 2025, CRSP distributes its stock files only in Flat File Format 2.0 (CIZ), in which delisting returns are part of the main monthly return series rather than a separate table, and the monthly return is compounded from daily returns. The Kenneth French library switched to the new files with its January 2025 release. Code written for the old format must be rewritten, and results can differ slightly between vintages; Week 1's habit of recording the data vintage exists for this reason.
+
+\section{The architecture of a research panel}\label{sec:panel}
+
+This section describes the files that make up a firm-month panel and the filters that turn them into a sample.
+
+A panel for cross-sectional asset pricing is assembled from four files. The \emph{security file} has one row per security and month, with price, shares, dividends, split factors, the vendor's return and the exchange and share codes. The \emph{delisting file} records when and why each security left the exchange and the return from its last price to its value afterwards. The \emph{accounting file} has one row per firm and fiscal year, dated by the fiscal year-end. The \emph{link table} maps accounting identifiers to security identifiers over time. With real data, annual Compustat items are usually taken from the fundamentals annual file with the standard filters for industrial format, standardised data, domestic population and consolidated statements, and linked to CRSP through the CRSP-Compustat link table, keeping only primary links.
+
+The standard filters of \citet{FamaFrench1992,FamaFrench1993} keep ordinary common shares (CRSP share codes 10 and 11) listed on the NYSE, AMEX or NASDAQ. Table~\ref{tab:filters} shows the effect of each step on the simulated panel. The share-code filter removes \NShrcd\ security-months of foreign-incorporated firms; the other filters remove nothing here, but they remove funds, units, warrants and securities from other exchanges in real CRSP data. The last row matters for counting: the first month of every security has no return, because a return needs two prices.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Construction of the simulated panel, January 2000 to December 2024}\label{tab:filters}
+\input{tables/tab2_filters.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Number of security-months and of distinct securities after each filter. Source: \texttt{week02\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Portfolios are formed with \emph{NYSE breakpoints}: each June, stocks are ranked on market equity, and the quintile cutoffs are computed from NYSE stocks only. Without this rule, the many tiny NASDAQ stocks would fill the lower portfolios, and a ``small'' portfolio would contain mostly microcaps. \citet{FamaFrench2008} show that microcaps make up a large share of stocks but a tiny share of market value, and that many anomalies are strongest among them. \citet{HouXueZhang2020} find that most of the 452 anomalies they study are not significant once microcaps are handled with NYSE breakpoints and value weights. Breakpoints and weights are part of the estimand: an equal-weighted premium describes the average firm, a value-weighted premium the average dollar. Value weights must themselves be dated correctly. The weight of stock $i$ in month $t$ is its market equity at the end of month $t-1$, $w_{i,t-1} = ME_{i,t-1}/\sum_j ME_{j,t-1}$. Weighting by market equity at the end of month $t$ would give more weight to the stocks that rose during the month, a small look-ahead bias that raises the measured portfolio return.
+
+\section{Data errors}\label{sec:errors}
+
+This section shows how a handful of wrong prices can create a large premium, and how to find them.
+
+Vendor data contain errors. \citet{IncePorter2006} document many in a widely used international equity database, including prices recorded in the wrong units and returns that are reversed the next month. The simulated file contains five prices recorded 100 times too large. Each one produces a return near $+10{,}000\%$ followed by a return near $-99\%$; the largest is \MaxRet\%. The useful detection rule looks for the pattern of an error rather than for extreme values: a very large return followed immediately by a reversal that leaves the two-month return close to zero. Genuine extreme returns, such as a drug approval or a takeover, are not reversed. The rule flags \NErrFlag\ security-months, and all \NErrTrue\ are true errors.
+
+The five errors are enough to change the conclusion. With them, the equal-weighted size premium is \ErrEW\% (standard error \ErrEWse); with the errors fixed it is \FixEW\% (\FixEWse). A single month in which one stock out of fifty gains $10{,}000\%$ adds 200 percentage points to that month's equal-weighted return. Equal weighting is the estimand most exposed to errors in small stocks.
+
+\section{Delisting returns and survivorship}\label{sec:delisting}
+
+This section measures how much of a size premium comes from mishandling firms that leave the data.
+
+When a firm delists, the investor's last return runs from the last exchange price to whatever the shares are worth afterwards: a cash payment in a merger, or a price on an over-the-counter market after a delisting for poor performance. \citet{Shumway1997} showed that CRSP often lacks this \emph{delisting return} for performance-related delistings (delisting codes in the 500s), that such delistings are mostly surprises, and that the missing returns are large and negative; replacing a missing value by $-30\%$ became the standard correction. \citet{ShumwayWarther1999} estimated $-55\%$ for NASDAQ stocks and found that, after the correction, there is no evidence that a size effect ever existed on NASDAQ. The CIZ format puts delisting returns into the monthly series, but CRSP still does not fill the missing ones, so the correction remains the researcher's decision.
+
+In the simulated market, \NPerf\ of the \NDelist\ delistings are performance-related, and the vendor did not observe \NPerfMissing\ of their delisting returns, whose true mean is \TrueMissingDl\%. Table~\ref{tab:delist} and Figure~\ref{fig:delist} compare six constructions. The \emph{oracle} uses the true returns and all true delisting returns; its distance from zero is sampling noise. Merging the delisting file and setting missing performance-related returns to $-30\%$ gives \PremShumwayEW\%, close to the oracle's \PremOracleEW\%. Leaving the missing values out gives \PremDroppedEW\%, and ignoring the delisting file altogether gives \PremIgnoredEW\%, an upward bias of \IgnBias\ points. Keeping only the firms still listed in December 2024 gives \PremSurvivorsEW\% with a $t$ statistic of \SurvT, an upward bias of \SurvBias\ points. The value-weighted premium moves much less, because failing firms are small when they fail.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Size premium under six constructions of the same panel (true premium: zero)}\label{tab:delist}
+\input{tables/tab3_delisting.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Smallest minus largest NYSE-breakpoint size quintile, formed each June and held from July to June, percent per year, with iid standard errors. 5xx are performance-related delisting codes. Data errors fixed in all rows. Source: \texttt{week02\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fig3_delisting.pdf}
+\caption{Size premium under six constructions, with 95\% intervals. The true premium is zero by construction. Source: \texttt{week02\_case\_study.ipynb}, Part 6.}\label{fig:delist}
+\end{figure}
+
+Survivorship has a counterpart in accounting data. \citet{KothariShankenSloan1995} argue that Compustat added firms with several years of back-filled history, and that the added firms were disproportionately survivors, which can bias the measured relation between book-to-market and returns. \citet{BanzBreen1986} show that sample-dependent choices of this kind, together with look-ahead in the timing of accounting data, can change published results. Section~\ref{sec:timing} turns to timing.
+
+\begin{errorbox}
+``The delisting return is missing, so I drop the observation'' sounds neutral. It is not: dropping assumes that the investor earned the last regular return, which for a performance delisting is too high on average. Missing data are rarely missing at random in finance; the reason a value is missing is usually related to the value itself.
+\end{errorbox}
+
+\section{Timing: filing dates and look-ahead bias}\label{sec:timing}
+
+This section uses every 10-K filed in 2024 to measure when accounting data become public, and shows what happens when they are used earlier.
+
+Compustat dates annual data by the fiscal year-end, but investors learn the numbers only when the annual report is filed. The SEC requires Form 10-K within 60 days of the fiscal year-end for large accelerated filers, 75 days for accelerated filers and 90 days for other registrants \citep{SEC249310}. Table~\ref{tab:sec} and Figure~\ref{fig:sec} show what companies did in 2024. Large accelerated filers file a median of \SecMedLaf\ days after the fiscal year-end, accelerated filers \SecMedAcc\ days and non-accelerated filers \SecMedNon\ days. \SecAfterNinety\% of all 10-Ks arrive more than 90 days after the fiscal year-end, \SecAfterOneTwenty\% after 120 days and \SecAfterSixMonths\% after six months. \SecDec\% of the fiscal years end in December, so the rest are spread over the calendar.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Days from fiscal year-end to 10-K filing, filings made in 2024}\label{tab:sec}
+\input{tables/tab4_sec.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: First original Form 10-K per company in the SEC Financial Statement Data Sets for 2024 (XBRL filers). Deadlines from 17 CFR 249.310. Source: \citet{SECFSDS2024}; \texttt{week02\_case\_study.ipynb}, Part 7.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fig4_sec_lags.pdf}
+\caption{Share of 10-Ks already public, by days since the fiscal year-end and filer status, for all 10-Ks filed in 2024. Dotted lines: the 60, 75 and 90-day deadlines. Dashed line: six months. Source: SEC Financial Statement Data Sets; \texttt{week02\_case\_study.ipynb}, Part 7.}\label{fig:sec}
+\end{figure}
+
+\citet{FamaFrench1992} use accounting data for fiscal years ending in calendar year $t-1$ only from the end of June of year $t$, at least six months later, and match book equity with market equity at the end of December of $t-1$. Figure~\ref{fig:sec} shows why the rule is conservative but not wasteful: after six months nearly every 10-K is public, and the rule is simple to apply and to audit.
+
+In the simulated market, news about book equity moves the price in the month the 10-K is filed, with delays drawn from the 2024 distribution. A researcher who sorts on book-to-market as soon as the fiscal year ends buys the firms with good news before the news is published. Figure~\ref{fig:look} shows the result. With no delay, the equal-weighted value premium is \LookEWzero\% (standard error \LookEWzeroSE) and the value-weighted premium \LookVWzero\% (\LookVWzeroSE), in a market where the true premium is zero. With a delay of two months the equal-weighted premium is still \LookEWtwo\%, because small firms file later; from three to four months on it is indistinguishable from zero. The June rule gives \JuneEW\% equal-weighted and \JuneVW\% value-weighted. Look-ahead bias is a mechanical transfer of future returns into the past, and the only protection is to date every variable by when it became public.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fig5_lookahead.pdf}
+\caption{Value premium (high minus low book-to-market, NYSE 30\% and 70\% breakpoints, monthly rebalancing) when book equity is first used a given number of months after the fiscal year-end, with 95\% intervals. The true premium is zero. Source: \texttt{week02\_case\_study.ipynb}, Part 7.}\label{fig:look}
+\end{figure}
+
+\begin{checkpoint}
+(a) A firm's fiscal year ends in March 2023. Under the June rule, from which month is its book equity first used, and with the market equity of which month? (b) A data set contains quarterly earnings dated by the quarter-end. What would you need to know before using them in a monthly trading strategy?
+\end{checkpoint}
+
+\section{Extreme observations: fix, winsorise or trim}\label{sec:outliers}
+
+This section compares three treatments of extreme returns and shows that each changes the estimand.
+
+\emph{Winsorising} at the 1st and 99th percentiles replaces values below the 1st percentile by the 1st percentile and values above the 99th by the 99th; the observations stay. \emph{Trimming} deletes them. Here both are applied to each month's cross-section of returns. Table~\ref{tab:out} reports the equal-weighted return of the smallest quintile and the size premium under each treatment, on data with the five errors, with the errors fixed, and for the oracle.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Fixing, winsorising and trimming monthly returns}\label{tab:out}
+\input{tables/tab5_outliers.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Percent per year. Winsorising and trimming at the 1st and 99th percentiles of each month's cross-section of returns, including delisting returns. Source: \texttt{week02\_case\_study.ipynb}, Part 8.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Winsorising removes most of the damage done by the errors: the smallest quintile's mean return falls from \ErrSmall\% to \ErrSmallW\%. That is why it is popular. On the oracle data, however, winsorising \emph{raises} the same mean from \OrSmall\% to \OrSmallW\%, and trimming to \OrSmallT\%. In this market the most extreme small-firm returns are the delisting losses, so the 1st-percentile cut removes exactly the losses that Section~\ref{sec:delisting} worked to restore. In real data the right tail of individual stock returns is long, and \citet{Bessembinder2018} shows that a small number of stocks with extreme gains account for the stock market's entire excess return over Treasury bills since 1926; winsorising clips those gains too. Which tail dominates depends on the sample, so the direction of the bias is not under the researcher's control. \citet{KothariSabinoZach2005} show that trimming extreme returns can bias tests of market efficiency, because extreme returns are related to firm characteristics.
+
+The defensible order is to find errors by their pattern and fix them, to keep genuine extreme returns in portfolio returns (a winsorised portfolio return is not a return anyone earned), to winsorise \emph{characteristics} used as regressors when a few values would otherwise dominate a slope, a topic for Week 3, and to report results with and without each treatment \citep{AdamsEtAl2019}.
+
+\section{Documenting a panel}
+
+This section turns the week into a routine for every panel built in this course.
+
+A panel is documented when a reader could rebuild it. The documentation states the source files and their vintages; the identifiers and the link rules; each filter with the number of observations it removes (Table~\ref{tab:filters}); how returns are computed and how delisting returns, missing values and errors are treated; the date at which each variable is assumed to be known; the breakpoints and weights used for portfolios; and any winsorising or trimming, with results without it. The lab notebook follows this list and exports the resulting panel of \NExport\ security-months to \texttt{\_build/output/panel\_week2.csv}, which Weeks 7 to 9 reuse.
+
+\section{Key lessons}
+
+Returns must be computed from prices, dividends and split factors, aggregated across assets as simple returns and over time as log returns or compounded simple returns; over 150 years, dividends account for about half of the growth of stock market wealth (W2.1). A panel is the output of a chain of merges and filters, each of which belongs in the documentation, and NYSE breakpoints and value weights are part of the estimand (W2.2). Five data errors, missing delisting returns and survivorship can each turn a true premium of zero into a premium of one to nine percentage points, mostly in equal-weighted portfolios of small stocks (W2.3). Accounting data must be dated by when they were published, and in 2024 one 10-K in five was filed more than 90 days after the fiscal year-end; the June rule handles this, and using data at the fiscal year-end creates a large spurious premium (W2.4). Winsorising and trimming returns change the estimand in a direction the researcher does not control, so errors should be fixed and genuine extreme returns kept (W2.5).
+
+\section{Questions for discussion}
+
+1. The simulation assumes that the vendor's delisting returns are missing at random among performance-related delistings. Is that plausible? If missing returns were concentrated among the worst outcomes, would the $-30\%$ correction be too small or too large?
+
+2. The June rule waits at least six months for every firm, even for large firms that file within two months. What is lost by waiting, and could a researcher use actual filing dates instead? What new risks would that create?
+
+3. The share-code filter excludes foreign-incorporated firms. Name one research question for which this filter changes the population in a way that matters, and one for which it does not.
+
+4. Shiller's data were built to study valuation ratios over long horizons. Which conclusions of Section~\ref{sec:returns} would change if the same calculations were done with month-end prices, and which would not?
+
+5. The size premium of the survivors-only sample has a $t$ statistic of \SurvT. Which test or diagnostic would have warned the fund's analyst that the sample was selected on survival, without access to the full data?
+
+\bibliography{references}
+
+\end{document}

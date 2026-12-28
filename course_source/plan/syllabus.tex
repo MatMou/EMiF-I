@@ -1,0 +1,157 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{}{Syllabus}
+\providecommand{\E}{\mathbb{E}}
+
+\title{\textbf{Empirical Methods in Finance I}\\[4pt]\large Syllabus}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\sloppy
+\maketitle
+\thispagestyle{plain}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Level & Master's in finance (MSc), core methods module \\
+Credits and workload & 6 ECTS; 12 weeks; one session of 3 hours per week (lecture and Python lab) \\
+Prerequisites & Linear regression and hypothesis tests; the CAPM; Python with pandas \\
+Software & Excel or LibreOffice; Python 3.12 or later with numpy, pandas, scipy, statsmodels, matplotlib, openpyxl \\
+Assessment & Problem sets 30\%, replication report 25\%, research project 35\%, lab participation 10\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Course description}
+The module trains students to produce and to evaluate empirical evidence in finance. It has two halves. The first half concerns measurement: what a return is, how a panel of firms is built, and what a standard error means when the same firm appears in many years and the same month in many firms. The second half concerns identification: when a regression coefficient can be read as an effect and when it cannot.
+
+The organising claim of the module is that most disagreements in applied finance are disagreements about research design, sample construction and inference rather than about coefficients. A student who finishes the module can read an article in a leading finance journal, reconstruct its sample from the data description, state its identifying assumption, and say what would have to be true for the result to be spurious.
+
+Every method is taught twice: once as an estimator with its assumptions, and once as code that the student runs on data and can defend line by line. Each week is built around a study case with real data, and estimators are first checked on simulated data in which the true value is known.
+
+\section{Prerequisites}
+On the first day you should be able to estimate a linear regression and test a hypothesis about its coefficients, compute a mean, a variance and a correlation in Excel, state the CAPM and explain mean-variance analysis, and write Python functions that read, filter and merge \texttt{pandas} data frames.
+
+\section{Course learning objectives}
+\begin{objectives}
+By the end of the course, you will be able to:
+\begin{enumerate}[label=CLO\arabic*,leftmargin=3.8em]
+  \item {Construct a research-grade panel of security or firm data from raw sources, documenting every filter, and explain how each filter changes the estimand.}
+  \item {State the assumptions under which an OLS coefficient is consistent, and select and justify a standard error appropriate to the dependence in the data.}
+  \item {Implement and interpret the standard designs of empirical finance: predictive and volatility models, the event study, the portfolio sort, the Fama-MacBeth regression, time-series asset pricing tests, fixed effects, difference-in-differences and instrumental variables.}
+  \item {Diagnose failures of identification and inference, such as selection, look-ahead bias, staggered adoption, weak instruments and multiple testing, and propose a design that addresses them.}
+  \item {Evaluate a published empirical claim by reconstructing its sample and estimand, and report where a replication diverges.}
+  \item {Produce a reproducible empirical study in which code runs from the raw data to every number and figure.}
+\end{enumerate}
+\end{objectives}
+
+\section{Weekly schedule}
+\begin{small}
+\begin{longtable}{@{}p{0.05\linewidth}p{0.22\linewidth}p{0.38\linewidth}p{0.29\linewidth}@{}}
+\toprule
+Week & Topic & Main concepts & Study case \\
+\midrule
+\endhead
+1 & Research Design and Reproducibility & Question, estimand, estimator, estimate; arithmetic, geometric and log premia; precision and span; survivorship; reproducibility & Estimands, samples and the precision of the equity premium \\
+2 & Financial Data and Return Construction & Simple, log and total returns; corporate actions; panel architecture; delisting returns; look-ahead bias; winsorising & From raw files to a research panel, and the premia that construction errors create \\
+3 & OLS, Inference and Dependence & OLS as a projection; sandwich estimators; White, clustered, two-way and Newey-West standard errors; few clusters & What a standard error estimates, and which one to report in a finance panel \\
+4 & Return Predictability & Predictive regressions; Stambaugh bias; overlapping horizons; out-of-sample $R^2$; Clark-West test; economic value & Persistent predictors, overlapping horizons and the out-of-sample test \\
+5 & Volatility Modelling & Volatility clustering; GARCH, GJR and EGARCH; maximum likelihood; realised variance; forecast evaluation; VaR backtests & Conditional variance, realised variance and the evaluation of risk forecasts \\
+6 & Event Studies & Estimation and event windows; normal-return models; CAR and BHAR; Patell, BMP and Kolari-Pynn\"onen tests; size and power & How does the stock market react to the Federal Reserve? \\
+7 & The Cross-Section of Returns I & Univariate and bivariate sorts; breakpoints and weights; Fama-MacBeth regressions; two-pass risk premia; Shanken correction & Portfolio sorts and Fama-MacBeth regressions: is there a value premium and a momentum premium? \\
+8 & The Cross-Section of Returns II & Alphas as pricing errors; GRS test; spanning regressions; multiple testing; false discoveries; post-publication decay & Factor models, spanning tests and multiple testing: which factors are real? \\
+9 & Panel Methods in Corporate Finance & Between and within variation; one-way, two-way and high-dimensional fixed effects; industry adjustment; Nickell bias & What determines leverage? Fixed effects and the variation that remains \\
+10 & Difference-in-Differences & 2x2 design; parallel trends; event-study plots; serially correlated outcomes; staggered adoption; robust estimators & Did limiting interest deductions reduce corporate borrowing? \\
+11 & Instrumental Variables and Discontinuities & 2SLS; exclusion restriction; weak instruments; LATE; sharp and fuzzy RDD; bandwidth; density test & In preparation \\
+12 & Discrete Outcomes and Machine Learning & Logit and probit; marginal effects; hazard models; penalised regression; trees; time-series cross-validation; AUC & In preparation \\
+\bottomrule
+\end{longtable}
+\end{small}
+
+\subsection*{Week 1. Research design and reproducibility}
+
+What makes a question in finance answerable. The session separates the question, the estimand, the estimator and the estimate, and shows that the arithmetic, geometric and log equity premia computed from the same century of data answer different questions. It then shows that the precision of a mean return depends on the span of the data rather than on the frequency of observation, treats the sample as a research object with its own documentation, and sets the standard of reproducibility that the module applies. Core readings: \citet{Harvey2017}, \citet{GentzkowShapiro2014}, \citet{Vilhuber2020} and \citet{Welch2019}.
+
+\subsection*{Week 2. Financial data and return construction}
+
+Prices, dividends and split factors; simple and log returns and when each belongs; the construction of a firm-month panel with the accounting lag that prevents look-ahead bias \citep{FamaFrench1992}. In a simulated market with the structure of CRSP and Compustat and no true size or value premium, survivorship, missing delisting returns \citep{Shumway1997} and look-ahead bias produce large and significant premia. Core readings: \citet{BaliEngleMurray2016} and \citet{Shumway1997}.
+
+\subsection*{Week 3. OLS, inference and dependence}
+
+The linear model as a projection, and the separate question of what the standard error estimates. Heteroskedasticity-consistent standard errors \citep{White1980}, Newey-West standard errors \citep{NeweyWest1987}, and clustering by firm, by time or both in finance panels \citep{Petersen2009,CGM2011}. The case compares a leverage regression on SEC filers with a regression of industry returns on book-to-market, and simulations measure the rejection rate of a true null under each choice. Core readings: \citet{Petersen2009} and \citet{CameronMiller2015}.
+
+\subsection*{Week 4. Return predictability}
+
+Predictive regressions of the equity premium on the dividend-price ratio and other slow-moving variables. Persistent regressors correlated with return innovations bias the slope \citep{Stambaugh1999}, overlapping observations inflate long-horizon $R^2$ \citep{Hodrick1992}, and out-of-sample tests against the historical mean are the decisive check \citep{WelchGoyal2008,CampbellThompson2008}. Core readings: \citet{WelchGoyal2008} and \citet{Stambaugh1999}.
+
+\subsection*{Week 5. Volatility modelling}
+
+Volatility clustering, fat tails and the leverage effect, then the models that describe them: ARCH \citep{Engle1982}, GARCH \citep{Bollerslev1986} and asymmetric GARCH \citep{GJR1993,Nelson1991}, estimated by maximum likelihood and checked by simulation. Realised variance as a proxy for the unobserved variance \citep{ABDL2003}, a forecast comparison with the VIX, and the backtesting of Value-at-Risk \citep{Kupiec1995,Christoffersen1998}. Core readings: \citet{ABDL2003} and \citet{PoonGranger2003}.
+
+\subsection*{Week 6. Event studies}
+
+The event study is the cleanest identification design in finance and the template for the second half of the module. Estimation and event windows, normal-return models, cumulative and buy-and-hold abnormal returns, and tests robust to event-induced variance and to common event dates \citep{BrownWarner1985,BMP1991,KolariPynnonen2010}. The case measures the reaction of the market and of 48 industries to the Federal Reserve's rate decisions since 1994, separating expected from unexpected changes \citep{Kuttner2001,BernankeKuttner2005}. The replication paper is assigned at the end of the session. Core readings: \citet{MacKinlay1997} and \citet{KothariWarner2007}.
+
+\subsection*{Week 7. The cross-section of returns I}
+
+Portfolio sorts as non-parametric conditioning; breakpoints, value and equal weights, and bivariate sorts. The two-pass procedure of \citet{FamaMacBeth1973}, its standard errors and the errors-in-variables correction of \citet{Shanken1992}. The case measures the value and momentum premia in US stocks since 1963, reconciles sorts with regressions, and asks whether the premia are explained by betas. Core readings: \citet{FamaMacBeth1973} and \citet{BaliEngleMurray2016}.
+
+\subsection*{Week 8. The cross-section of returns II}
+
+Time-series tests of factor models: the intercept as a pricing error, the GRS test \citep{GRS1989} and spanning tests between models \citep{FF2015,HXZ2015,BarillasShanken2017}. The second half addresses the hundreds of published factors: thresholds for $t$ statistics under multiple testing \citep{HLZ2016}, false discovery rates, and the replication evidence \citep{HXZ2020,ChenZimmermann2022}. The lab finds a significant factor in pure noise. Core readings: \citet{HLZ2016} and \citet{FF2015}.
+
+\subsection*{Week 9. Panel methods in corporate finance}
+
+Firm and year fixed effects, the within transformation, and the variation that remains after it \citep{GormleyMatsa2014}. The case estimates a leverage regression on SEC filers under a sequence of fixed-effects specifications and explains why the coefficient on size changes sign. Measurement error, industry-adjusted variables, the Nickell bias in dynamic panels and its remedies \citep{Nickell1981,FlanneryHankins2013}, and high-dimensional fixed effects. Core readings: \citet{GormleyMatsa2014} and \citet{Wooldridge2010}.
+
+\subsection*{Week 10. Difference-in-differences}
+
+The two-group two-period design, parallel trends as an assumption about counterfactuals, the event-study plot, and inference with serially correlated outcomes \citep{BDM2004}. The case asks whether the 2018 limit on the deduction of interest reduced the borrowing of US firms. Staggered adoption and the forbidden comparisons of the two-way fixed effects estimator \citep{GoodmanBacon2021}, and heterogeneity-robust estimators \citep{CallawaySantAnna2021}, in a simulation in which the true effect is known. Core readings: \citet{BLW2022} and \citet{RobertsWhited2013}.
+
+\subsection*{Week 11. Instrumental variables and discontinuities}
+
+Two-stage least squares, the exclusion restriction as a claim that must be argued rather than tested, and weak instruments \citep{StockYogo2005,LMMP2022}. Local average treatment effects and the population they describe. Sharp and fuzzy regression discontinuity, bandwidth choice and the test for manipulation \citep{LeeLemieux2010,CIT2020}. Replication reports are due this week. Core readings: \citet{RobertsWhited2013}, \citet{AngristPischke2009}, \citet{StockYogo2005} and \citet{LeeLemieux2010}.
+
+\subsection*{Week 12. Discrete outcomes and machine learning}
+
+Logit and probit models for default and takeovers, marginal effects, and the discrete-time hazard model for bankruptcy \citep{Shumway2001}. Prediction as a goal distinct from inference: penalised regression, trees, cross-validation for time-series data, and machine learning in asset pricing \citep{GKX2020}. The module closes by contrasting a prediction exercise with a causal one. Core readings: \citet{Shumway2001} and \citet{GKX2020}.
+
+
+\section{Course materials}
+Each week comes with lecture notes, a problem set with its Excel data, a solution set, and a Jupyter notebook that carries out the study case of the notes and produces every number, table and figure in them. Reference texts are \citet{CampbellLoMacKinlay1997}, \citet{BaliEngleMurray2016}, \citet{Wooldridge2010} and \citet{AngristPischke2009}; the core readings of each week are listed above.
+
+All data are public or simulated, so that every student can run every notebook. Stock market data come from the Kenneth R. French Data Library \citep{FrenchLibrary}, firm accounting data from the SEC's XBRL filings and financial statement data sets \citep{SECframes,SECFSDS2024}, predictors of the equity premium from Amit Goyal's data page \citep{GoyalData}, interest rates from the Federal Reserve \citep{FedH15}, the VIX from FRED \citep{VIXFRED}, the S\&P Composite series from Robert Shiller \citep{Shiller2015}, and published factors and anomaly portfolios from \citet{GlobalQ} and \citet{OSAP}. CRSP and Compustat are licensed and cannot be distributed; Week 2 simulates a market with their file structure. Simulated data are used whenever the point of an exercise is to know the true parameter, which is the only setting in which an estimator can be shown to work.
+
+\section{Software}
+The notebooks need Python 3.12 or later with \texttt{numpy}, \texttt{pandas}, \texttt{scipy}, \texttt{statsmodels}, \texttt{matplotlib} and \texttt{openpyxl}; Week 5 adds \texttt{arch}. Each notebook prints the versions it ran with, runs in Google Colab, and is written with plain functions. The workbooks open in Excel or LibreOffice; some problems use Solver.
+
+\section{Assessment}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+Component & Weight & Timing & Objectives assessed \\
+\midrule
+Problem set 1 & 15\% & Week 5 & CLO1, CLO2, CLO3 \\
+Problem set 2 & 15\% & Week 9 & CLO2, CLO3, CLO4 \\
+Replication report & 25\% & Week 11 & CLO1, CLO4, CLO5, CLO6 \\
+Research project & 35\% & Two weeks after the last session & CLO3, CLO4, CLO5, CLO6 \\
+Lab participation & 10\% & Weekly & CLO1, CLO2, CLO3, CLO4, CLO6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Code that does not run scores zero for the component it supports, because the same rule now governs the replication packages that journals require \citep{Vilhuber2020}. The weekly problem sets, due at the start of the next session, are the lab deliverable.
+
+\section{Academic integrity and the use of language models}
+Language models may be used for code and for prose, and their use must be declared in an appendix stating what was generated and how it was verified. The standard is the one that applies to any research assistant: the student is responsible for every number submitted and must be able to derive it. An unverifiable citation in submitted work is treated as fabrication.
+
+\section{Organisation and policies}
+[POLICY: attendance] [POLICY: late submission] [POLICY: resit] [POLICY: academic integrity]
+
+\bibliography{references}
+\end{document}

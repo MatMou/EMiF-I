@@ -1,0 +1,121 @@
+% Problems and solutions of week 2 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{Returns by hand [10 marks]}{Section 2}{W2.1}{20 min}
+Answer without a computer, showing every step.
+\begin{parts}
+\item A stock closes at \$12.50 at the end of one month. During the next month it pays a dividend of \$0.10 per share and then carries out a one-for-five reverse split; it closes the month at \$60.00. Compute the naive price change and the correct holding-period return. \marksof{3}
+\item A stock returns $+10\%$, $-20\%$ and $+15\%$ in three consecutive months. Compute the three-month return, the sum of the simple returns, the sum of the log returns, and the arithmetic and geometric mean monthly returns. Which of these numbers describes what happened to the investor's wealth? \marksof{4}
+\item A portfolio holds 60\% in stock A and 40\% in stock B at the start of a month. A returns $+10\%$ and B returns $-20\%$. Compute the portfolio's simple return and its log return. Then compute the weighted average of the two stocks' log returns and explain why it differs from the portfolio's log return. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) Naive: $60.00/12.50 - 1 = \mathbf{\qOneNaive\%}$. A one-for-five reverse split gives $f = 0.2$ new shares per old share, so one old share becomes 0.2 new shares worth $0.2 \times 60 = 12.00$, plus the dividend: $R = (60.00 \times 0.2 + 0.10)/12.50 - 1 = \mathbf{\qOneR\%}$. \textit{Marking:} naive 1, correct 2.
+
+(b) Three-month return $1.10 \times 0.80 \times 1.15 - 1 = \mathbf{\qOneComp\%}$. Sum of simple returns $\qOneSum\%$ (no economic meaning). Sum of log returns $\ln 1.10 + \ln 0.80 + \ln 1.15 = \qOneLogSum$, and $e^{\qOneLogSum} - 1 = \qOneComp\%$. Arithmetic mean $\qOneAr\%$; geometric mean $(1.012)^{1/3} - 1 = \qOneGeo\%$ per month. The compound return, equivalently the exponentiated sum of log returns or the geometric mean, describes wealth. \textit{Marking:} 1 each for compound, log sum, the two means; deduct 1 if the sum of simple returns is presented as a wealth measure.
+
+(c) Simple: $0.6 \times 10\% + 0.4 \times (-20\%) = \mathbf{\qOnePort\%}$; log: $\ln(0.98) = \qOnePortLog\%$. Weighted average of log returns: $0.6\ln 1.10 + 0.4 \ln 0.80 = \qOneWLog\%$. Simple returns aggregate across assets because the portfolio's value is the sum of the values of its holdings; the log of a sum is not the sum of logs. Portfolios are therefore built from simple returns. \textit{Marking:} 1 each.
+\end{solution}
+
+\problem{Dividends over two half-centuries [10 marks]}{Sections 2--3}{W2.1}{20 min}
+Use the \texttt{Shiller\_SP500} sheet. Monthly total return $= (P_t + D_t/12)/P_{t-1} - 1$, price return $= P_t/P_{t-1} - 1$.
+\begin{parts}
+\item Compute the annualised geometric total return and price return for January 1872 to December 1921 and for January 1976 to December 2025. \marksof{4}
+\item For each period, compute the average dividend yield $D_t/P_t$ and the share of the growth of log wealth that comes from dividends, $1 - \ln(1+g_{\text{price}})/\ln(1+g_{\text{total}})$. \marksof{3}
+\item A newspaper compares the two periods using the price index only. What does it conclude, and why is the conclusion misleading? \marksof{3}
+\end{parts}
+\begin{solution}
+(a) 1872--1921 ($\qTwoNE$ months): total $\mathbf{\qTwoTotE\%}$, price $\mathbf{\qTwoPrE\%}$ per year. 1976--2025 ($\qTwoNL$ months): total $\mathbf{\qTwoTotL\%}$, price $\mathbf{\qTwoPrL\%}$. \textit{Marking:} 1 each.
+
+(b) Average dividend yield $\qTwoDYE\%$ in the first period and $\qTwoDYL\%$ in the second. Share of log wealth growth from dividends: about $\qTwoShareE\%$ and $\qTwoShareL\%$. \textit{Marking:} yields 1, shares 2.
+
+(c) On prices alone, the second period looks about ten times better than the first. On total returns the gap is far smaller, because in the first half-century most of the return came as dividends. Payout policy has changed (lower dividend yields and more share repurchases, which raise prices rather than pay cash), so price indices understate returns more in the early period. The estimand ``return to an investor'' needs total returns. \textit{Marking:} conclusion 1, explanation 2.
+\end{solution}
+
+\problem{One security in the panel [12 marks]}{Sections 4--5}{W2.2}{24 min}
+Use the \texttt{CRSP\_Monthly} and \texttt{Delistings} sheets for permno 10321, from September 2001 to its last month.
+\begin{parts}
+\item Compute the monthly holding-period return from \texttt{prc}, \texttt{div} and \texttt{split\_factor} for each month from October 2001 on, and the naive price change. Identify the corporate action and the month in which the two differ most. \marksof{5}
+\item Compute market equity ($|$\texttt{prc}$| \times$ \texttt{shrout}$/1000$, \$ million) at the end of October and of November 2001. Why does it barely change? \marksof{2}
+\item The security delists. Report the delisting month and code, and say what the code means. The delisting return is missing. Compute the return in the delisting month under three treatments: ignoring the delisting, Shumway's $-30\%$, and the $-55\%$ that Shumway and Warther (1999) estimate for NASDAQ. Which treatment would you use for this security, and why? \marksof{5}
+\end{parts}
+\begin{solution}
+(a) \begin{tabular}[t]{lcccc}
+Month & prc & split & Return (\%) & Naive (\%)\\
+\qThreeMb & \qThreePb & \qThreeSb & \qThreeRb & \qThreeNb\\
+\qThreeMc & \qThreePc & \qThreeSc & \qThreeRc & \qThreeNc\\
+\qThreeMd & \qThreePd & \qThreeSd & \qThreeRd & \qThreeNd\\
+\qThreeMe & \qThreePe & \qThreeSe & \qThreeRe & \qThreeNe\\
+\qThreeMf & \qThreePf & \qThreeSf & \qThreeRf & \qThreeNf\\
+\qThreeMg & \qThreePg & \qThreeSg & \qThreeRg & \qThreeNg\\
+\qThreeMh & \qThreePh & \qThreeSh & \qThreeRh & \qThreeNh\\
+\end{tabular}
+
+(September 2001 price: \qThreePa.) The one-for-ten reverse split in \qThreeRSmonth\ ($f = 0.1$) makes the naive change $+\qThreeNc\%$ while the true return is $\qThreeRc\%$. In other months the two agree because the firm pays no dividends. \textit{Marking:} returns 3, identification 2.
+
+(b) October: $\qThreePb \times \qThreeShb/1000 = \mathbf{\qThreeMEb}$; November: $\qThreePc \times \qThreeShc/1000 = \mathbf{\qThreeMEc}$ (\$ million). A reverse split divides the number of shares by ten and multiplies the price by ten; the value of the firm changes only by the month's return. \textit{Marking:} 1 each, explanation required.
+
+(c) Delisting in \qThreeDlMonth\ with code \qThreeDlCode, a 5xx code: performance-related (in CRSP's scheme, for example insufficient capital or failure to meet listing requirements). The regular return of the month is $\qThreeLast\%$. Ignoring the delisting leaves $\mathbf{\qThreeLast\%}$. With $r = \qThreeLast\%$ the regular return, $-30\%$ gives $(1 + r)(1 - 0.30) - 1 = \mathbf{\qThreeThirty\%}$ and $-55\%$ gives $(1 + r)(1 - 0.55) - 1 = \mathbf{\qThreeFiftyFive\%}$. The security trades on NASDAQ (exchange code \qThreeExch), so the $-55\%$ estimate of Shumway and Warther (1999), which was derived for NASDAQ delistings, is the better default; report results with $-30\%$ as a robustness check. \textit{Marking:} code 1, three returns 3, choice 1.
+\end{solution}
+
+\problem{Filing dates [10 marks]}{Section 7}{W2.4}{20 min}
+Use the \texttt{SEC\_10K\_2024} sheet.
+\begin{parts}
+\item For each filer status, compute the share of 10-Ks filed after the legal deadline (60 days for large accelerated, 75 for accelerated, 90 for non-accelerated filers). Give one reason why a filing can be ``late'' by this measure without breaking the rules. \marksof{4}
+\item A strategy uses book equity three months after the fiscal year-end (92 days). What share of 10-Ks in each filer class, and overall, is not yet public at that point? \marksof{3}
+\item How many 10-Ks in the sheet have a June fiscal year-end, and what is their median filing lag? Under the Fama and French (1992) June rule, when is the book equity of a fiscal year ending in June 2024 first used? \marksof{3}
+\end{parts}
+\begin{solution}
+(a) Large accelerated $\qFourLateLaf\%$ ($\qFourLateNLaf$ filings), accelerated $\qFourLateAcc\%$ ($\qFourLateNAcc$), non-accelerated $\mathbf{\qFourLateNon\%}$ ($\qFourLateNNon$). Reasons: Rule 12b-25 allows a 15-day extension for the 10-K; deadlines that fall on a weekend or holiday move to the next business day; filer status is measured from the prior year's public float, so a firm's applicable deadline may differ from the label in the data. \textit{Marking:} shares 3, reason 1.
+
+(b) Not yet public at 92 days: large accelerated $\qFourNotPubLaf\%$, accelerated $\qFourNotPubAcc\%$, non-accelerated $\mathbf{\qFourNotPubNon\%}$, overall $\mathbf{\qFourNotPubAll\%}$. The look-ahead problem is concentrated in small firms, which also dominate equal-weighted portfolios. \textit{Marking:} 3.
+
+(c) $\qFourJuneN$ filings with a June fiscal year-end, median lag $\qFourJuneMed$ days. The fiscal year ends in calendar year 2024, so under the June rule its book equity is first used for portfolios formed at the end of June 2025 and held from July 2025, with market equity of December 2024. The rule waits about twelve months for these firms. \textit{Marking:} count and median 1, timing 2.
+\end{solution}
+
+\problem{Delisting returns in the panel [10 marks]}{Section 6}{W2.3}{20 min}
+Use \texttt{CRSP\_Monthly} (share codes 10 and 11, exchange codes 1 to 3) and \texttt{Delistings}.
+\begin{parts}
+\item Count the performance-related delistings (codes 500--599) by exchange, and the share whose delisting return is missing. Compute the mean recorded delisting return for performance-related delistings and for all others. \marksof{4}
+\item For January 2001 to December 2003, compute the equal-weighted average monthly return across all securities, annualised (12 times the mean of the monthly cross-sectional averages), in three ways: (i) ignoring the delisting file; (ii) combining recorded delisting returns only; (iii) combining recorded delisting returns and setting missing performance-related ones to $-30\%$. \marksof{4}
+\item Explain the ranking of the three numbers. Which one is the best estimate of the return that an equal-weighted investor earned? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Performance-related delistings: $\qFivePerf$ in total; NYSE $\qFiveNNyse$ (missing $\qFiveMissNyse\%$), AMEX $\qFiveNAmex$ ($\qFiveMissAmex\%$), NASDAQ $\qFiveNNasdaq$ ($\qFiveMissNasdaq\%$). Mean recorded delisting return: $\mathbf{\qFiveMeanPerf\%}$ for performance-related delistings and $\mathbf{\qFiveMeanMerge\%}$ for mergers and exchanges. \textit{Marking:} counts 2, means 2.
+
+(b) Over $\qFiveNall$ securities, with $\qFiveNdlPerf$ performance delistings in the window ($\qFiveNdlMiss$ with missing returns): (i) $\mathbf{\qFiveA\%}$, (ii) $\mathbf{\qFiveC\%}$, (iii) $\mathbf{\qFiveB\%}$ per year. Combine as $(1+\texttt{ret})(1+\texttt{dlret}) - 1$ in the delisting month. \textit{Marking:} 1 each, 1 for the combination formula.
+
+(c) Each step adds losses that the investor actually suffered: (ii) adds the observed delisting losses, (iii) adds an estimate of the unobserved ones. Treatment (iii) is the best estimate; leaving missing values out assumes that the worst outcomes did not happen. The difference between (i) and (iii) is about two percentage points a year in a period with many failures. \textit{Marking:} ranking 1, choice 1.
+\end{solution}
+
+\problem{Timing one firm's book equity [8 marks]}{Section 7}{W2.4}{16 min}
+Use \texttt{Compustat\_Annual}, \texttt{Link} and \texttt{CRSP\_Monthly} for gvkey \qSixGvkey.
+\begin{parts}
+\item Find the firm's permno, the fiscal year ending in \qSixFyr\ 2015, its book equity, its filing date and the filing lag in days. \marksof{3}
+\item Under the June rule, compute the book-to-market ratio used for portfolios formed at the end of June 2016, and state the holding period. \marksof{3}
+\item A researcher uses book equity three months after the fiscal year-end. Was this firm's book equity public at that date? What does the answer imply for the backtest? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Permno $\qSixPermno$; fiscal year-end \qSixDatadate; book equity \$\qSixCeq\ million; filed \qSixFiling, a lag of $\mathbf{\qSixLag}$ days. \textit{Marking:} 1 for the link, 2 for the values.
+
+(b) The fiscal year ends in calendar 2015, so it is used from the end of June 2016, with market equity at the end of December 2015 ($\qSixMEdec$ million): $B/M = \qSixCeq/\qSixMEdec = \mathbf{\qSixBM}$. The portfolio is held from July 2016 to June 2017. \textit{Marking:} ratio 2, holding period 1.
+
+(c) No: three months after the fiscal year-end the 10-K had not been filed; it appeared $\qSixLag$ days after. The backtest would have traded on information that no investor had, and any price reaction at the filing date would be counted as a return earned by the strategy. \textit{Marking:} 2.
+\end{solution}
+
+\section*{References}
+{\small
+Fama, E. F. and French, K. R. (1992). The cross-section of expected stock returns. \textit{Journal of Finance}, 47(2), 427--465. doi:10.2307/2329112
+
+Shiller, R. J. (2015). \textit{Irrational Exuberance}, third edition. Princeton University Press. Data: https://shillerdata.com
+
+Shumway, T. (1997). The delisting bias in CRSP data. \textit{Journal of Finance}, 52(1), 327--340. doi:10.1111/j.1540-6261.1997.tb03818.x
+
+Shumway, T. and Warther, V. A. (1999). The delisting bias in CRSP's Nasdaq data and its implications for the size effect. \textit{Journal of Finance}, 54(6), 2361--2379. doi:10.1111/0022-1082.00192
+
+U.S. Securities and Exchange Commission (2024). Financial Statement Data Sets, 2024q1--2024q4. Filing deadlines: 17 CFR 249.310.
+\par}

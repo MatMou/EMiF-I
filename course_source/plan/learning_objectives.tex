@@ -1,0 +1,265 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{}{Learning objectives}
+\providecommand{\E}{\mathbb{E}}
+
+\title{\textbf{Empirical Methods in Finance I}\\[4pt]\large Learning objectives and alignment}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\sloppy
+\maketitle
+\thispagestyle{plain}
+
+\section{Course learning objectives}
+Each objective begins with an observable verb and is classified by the level of the revised Bloom taxonomy it targets \citep{krathwohl2002}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+ID & Objective: by the end of the course, students can & Bloom level \\
+\midrule
+CLO1 & Construct a research-grade panel of security or firm data from raw sources, documenting every filter, and explain how each filter changes the estimand. & Apply \\
+CLO2 & State the assumptions under which an OLS coefficient is consistent, and select and justify a standard error appropriate to the dependence in the data. & Evaluate \\
+CLO3 & Implement and interpret the standard designs of empirical finance: predictive and volatility models, the event study, the portfolio sort, the Fama-MacBeth regression, time-series asset pricing tests, fixed effects, difference-in-differences and instrumental variables. & Apply \\
+CLO4 & Diagnose failures of identification and inference, such as selection, look-ahead bias, staggered adoption, weak instruments and multiple testing, and propose a design that addresses them. & Analyse \\
+CLO5 & Evaluate a published empirical claim by reconstructing its sample and estimand, and report where a replication diverges. & Evaluate \\
+CLO6 & Produce a reproducible empirical study in which code runs from the raw data to every number and figure. & Create \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Weekly learning objectives}
+\subsection*{Week 1: Research Design and Reproducibility}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W1.1 & \textbf{Distinguish} the estimand, the estimator and the estimate in a published empirical claim, and state the population the data describe. & Analyse & CLO1, CLO5 \\
+W1.2 & \textbf{Compute} the arithmetic, geometric and log equity premium and \textbf{explain} which one answers which investment question. & Apply & CLO1 \\
+W1.3 & \textbf{Compute and interpret} the standard error of a mean return under independence, under serial correlation and by bootstrap, and \textbf{explain} why its precision depends on the span of the data rather than on its frequency. & Apply & CLO2 \\
+W1.4 & \textbf{Evaluate} how the choice of sample period, portfolio weights and surviving markets changes an estimate. & Evaluate & CLO1 \\
+W1.5 & \textbf{Produce} a reproducible result in which every reported number can be traced to code and to a fixed vintage of data. & Create & CLO6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 2: Financial Data and Return Construction}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W2.1 & \textbf{Compute} simple, log, price and total returns from prices, dividends and splits, and \textbf{aggregate} them correctly over time and across assets. & Apply & CLO1 \\
+W2.2 & \textbf{Build} a firm-month panel from a security file, a delisting file, an accounting file and a link table, and \textbf{document} each filter. & Apply & CLO1, CLO6 \\
+W2.3 & \textbf{Measure} how data errors, missing delisting returns and survivorship change an estimated premium. & Analyse & CLO1, CLO4 \\
+W2.4 & \textbf{Explain} look-ahead bias and \textbf{choose} a timing rule for accounting data from the distribution of filing dates. & Evaluate & CLO4 \\
+W2.5 & \textbf{Evaluate} whether to fix, winsorise or trim extreme observations, and state what each does to a mean. & Evaluate & CLO1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 3: OLS, Inference and Dependence}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W3.1 & \textbf{State} what an OLS coefficient estimates and which assumption makes it consistent, separately from the question of its standard error. & Understand & CLO2 \\
+W3.2 & \textbf{Compute} iid, heteroskedasticity-robust, cluster-robust, two-way clustered and Newey-West standard errors from their formulas. & Apply & CLO2 \\
+W3.3 & \textbf{Predict} from the correlation of the regressor and of the residual how far the iid standard error understates the truth, and \textbf{measure} it by simulation. & Analyse & CLO2 \\
+W3.4 & \textbf{Choose} the clustering dimension for a finance panel and \textbf{recognise} when there are too few clusters. & Evaluate & CLO2 \\
+W3.5 & \textbf{Report} a regression with a standard error whose assumptions are stated and defensible. & Evaluate & CLO2, CLO6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 4: Return Predictability}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W4.1 & \textbf{Build} the standard predictors of the equity premium and \textbf{estimate} predictive regressions with appropriate standard errors. & Apply & CLO3 \\
+W4.2 & \textbf{Explain and quantify} the Stambaugh bias in regressions on persistent predictors, and \textbf{test} predictability by simulation under the null hypothesis. & Analyse & CLO2, CLO4 \\
+W4.3 & \textbf{Explain} why long-horizon $R^2$ and $t$ statistics grow with the horizon even without predictability, and \textbf{compute} Hodrick standard errors. & Analyse & CLO2 \\
+W4.4 & \textbf{Produce} real-time out-of-sample forecasts and \textbf{evaluate} them with the out-of-sample $R^2$, the Clark-West test and the utility of a mean-variance investor. & Evaluate & CLO3 \\
+W4.5 & \textbf{Judge} a claim of return predictability by separating in-sample fit, statistical reliability and economic value. & Evaluate & CLO5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 5: Volatility Modelling}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W5.1 & \textbf{Document} volatility clustering, fat tails and the leverage effect in daily returns. & Apply & CLO3 \\
+W5.2 & \textbf{Write} the GARCH, GJR-GARCH and EGARCH likelihoods and \textbf{estimate} them by maximum likelihood. & Apply & CLO3 \\
+W5.3 & \textbf{Interpret} persistence, half-life and asymmetry, and \textbf{verify} an estimator on simulated data. & Analyse & CLO3 \\
+W5.4 & \textbf{Evaluate} volatility forecasts with Mincer-Zarnowitz regressions and robust loss functions, and \textbf{explain} why noisy proxies make good forecasts look poor. & Evaluate & CLO3 \\
+W5.5 & \textbf{Backtest} a Value-at-Risk model for the rate and the independence of its violations. & Evaluate & CLO3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 6: Event Studies}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W6.1 & \textbf{Specify} estimation and event windows and \textbf{compute} abnormal returns under alternative normal-return models. & Apply & CLO3 \\
+W6.2 & \textbf{Compute} the cross-sectional, Patell and BMP test statistics and \textbf{explain} what each is robust to. & Apply & CLO2, CLO3 \\
+W6.3 & \textbf{Measure} the size and power of an event study by simulation on real returns, and \textbf{correct} for event clustering. & Analyse & CLO2, CLO4 \\
+W6.4 & \textbf{Run} a complete event study, with a CAR plot and a second-stage regression with appropriate standard errors. & Apply & CLO3 \\
+W6.5 & \textbf{Explain} why long-horizon abnormal returns are a different and harder problem. & Understand & CLO4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 7: The Cross-Section of Returns I}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W7.1 & \textbf{Form} and \textbf{evaluate} univariate and bivariate portfolio sorts, and \textbf{explain} the choice of breakpoints and weights. & Apply & CLO3 \\
+W7.2 & \textbf{Run} Fama-MacBeth regressions on characteristics and \textbf{compute} their standard errors. & Apply & CLO2, CLO3 \\
+W7.3 & \textbf{Show} that a Fama-MacBeth slope is the return of a long-short portfolio, and \textbf{reconcile} it with a sort. & Analyse & CLO3 \\
+W7.4 & \textbf{Estimate} factor risk premia with the two-pass procedure and \textbf{correct} their standard errors for estimated betas. & Apply & CLO2, CLO3 \\
+W7.5 & \textbf{Judge} the evidence for a premium across samples, weighting schemes and methods. & Evaluate & CLO5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 8: The Cross-Section of Returns II}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W8.1 & \textbf{Interpret} an alpha as a pricing error and \textbf{test} all alphas jointly with the GRS statistic. & Apply & CLO3 \\
+W8.2 & \textbf{Relate} the GRS statistic to the maximum Sharpe ratio and \textbf{explain} how its size and power depend on the test assets. & Analyse & CLO3 \\
+W8.3 & \textbf{Run} spanning regressions and \textbf{decide} whether a factor is redundant. & Evaluate & CLO3 \\
+W8.4 & \textbf{Compute} multiple-testing thresholds and \textbf{explain} why the best of many strategies looks significant even in noise. & Analyse & CLO4 \\
+W8.5 & \textbf{Quantify} the decay of published anomalies and \textbf{judge} a new one. & Evaluate & CLO4, CLO5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 9: Panel Methods in Corporate Finance}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W9.1 & \textbf{Decompose} the variation of a panel variable into between and within components and \textbf{state} what each fixed effect removes. & Analyse & CLO1, CLO3 \\
+W9.2 & \textbf{Estimate} regressions with one, two and high-dimensional fixed effects and \textbf{interpret} their coefficients. & Apply & CLO3 \\
+W9.3 & \textbf{Explain} why adjusting the dependent variable by group means is biased while fixed effects are not. & Understand & CLO4 \\
+W9.4 & \textbf{Recognise} the Nickell bias in dynamic panels and \textbf{estimate} a speed of adjustment with instrumental variables. & Analyse & CLO4 \\
+W9.5 & \textbf{Choose} and \textbf{defend} a fixed-effects specification for a given research question. & Evaluate & CLO3, CLO4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 10: Difference-in-Differences}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W10.1 & \textbf{Compute} a 2x2 difference-in-differences and \textbf{state} parallel trends as an assumption about counterfactuals. & Apply & CLO3 \\
+W10.2 & \textbf{Estimate} and \textbf{read} an event-study plot, and \textbf{explain} what pre-treatment coefficients can and cannot show. & Analyse & CLO3, CLO4 \\
+W10.3 & \textbf{Choose} standard errors for a DiD with serially correlated outcomes. & Evaluate & CLO2 \\
+W10.4 & \textbf{Decompose} a two-way fixed effects estimate in a staggered design and \textbf{explain} why it can have the wrong sign. & Analyse & CLO4 \\
+W10.5 & \textbf{Apply} a heterogeneity-robust estimator and \textbf{report} a DiD study. & Evaluate & CLO3, CLO6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 11: Instrumental Variables and Discontinuities (planned)}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W11.1 & Estimate a two-stage least squares regression and interpret its coefficient as a local average treatment effect. & Apply & CLO3 \\
+W11.2 & Diagnose weak instruments with the first-stage $F$ statistic and use inference that remains valid when they are weak. & Evaluate & CLO2, CLO4 \\
+W11.3 & Argue for or against an exclusion restriction in a published finance application. & Evaluate & CLO4, CLO5 \\
+W11.4 & Estimate a regression discontinuity and test for manipulation of the running variable. & Apply & CLO3, CLO4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Week 12: Discrete Outcomes and Machine Learning (planned)}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+ID & Objective & Bloom level & Serves \\
+\midrule
+W12.1 & Estimate logit and probit models and report marginal effects rather than coefficients. & Apply & CLO3 \\
+W12.2 & Estimate a discrete-time hazard model on a firm-year panel. & Apply & CLO3 \\
+W12.3 & Evaluate predictions out of sample with time-ordered cross-validation and the area under the ROC curve. & Evaluate & CLO4, CLO6 \\
+W12.4 & Distinguish a prediction question from a causal question and state what each can answer. & Evaluate & CLO5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Alignment matrix}
+Every course objective is taught in at least two weeks, so that it is introduced and then revisited \citep{biggs1996}. A cell lists the weekly objectives (by their number within the week) that serve the course objective.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l*{12}{c}@{}}
+\toprule
+ & W1 & W2 & W3 & W4 & W5 & W6 & W7 & W8 & W9 & W10 & W11 & W12 \\
+\midrule
+CLO1 & 1,2,4 & 1,2,3,5 &  &  &  &  &  &  & 1 &  &  &  \\
+CLO2 & 3 &  & 1,2,3,4,5 & 2,3 &  & 2,3 & 2,4 &  &  & 3 & 2 &  \\
+CLO3 &  &  &  & 1,4 & 1,2,3,4,5 & 1,2,4 & 1,2,3,4 & 1,2,3 & 1,2,5 & 1,2,5 & 1,4 & 1,2 \\
+CLO4 &  & 3,4 &  & 2 &  & 3,5 &  & 4,5 & 3,4,5 & 2,4 & 2,3,4 & 3 \\
+CLO5 & 1 &  &  & 5 &  &  & 5 & 5 &  &  & 3 & 4 \\
+CLO6 & 5 & 2 & 5 &  &  &  &  &  &  & 5 &  & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Assessment alignment}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Objective & Assessed by \\
+\midrule
+CLO1 & Weekly problem sets and study cases of weeks 1, 2, 9; problem set 1, replication report, lab participation \\
+CLO2 & Weekly problem sets and study cases of weeks 1, 3, 4, 6, 7, 10, 11; problem set 1, problem set 2, lab participation \\
+CLO3 & Weekly problem sets and study cases of weeks 4, 5, 6, 7, 8, 9, 10, 11, 12; problem set 1, problem set 2, research project, lab participation \\
+CLO4 & Weekly problem sets and study cases of weeks 2, 4, 6, 8, 9, 10, 11, 12; problem set 2, replication report, research project, lab participation \\
+CLO5 & Weekly problem sets and study cases of weeks 1, 4, 7, 8, 11, 12; replication report, research project \\
+CLO6 & Weekly problem sets and study cases of weeks 1, 2, 3, 10, 12; replication report, research project, lab participation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\bibliography{references}
+\end{document}

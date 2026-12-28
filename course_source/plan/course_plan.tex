@@ -1,0 +1,1410 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{}{Course plan}
+\providecommand{\E}{\mathbb{E}}
+
+\title{\textbf{Empirical Methods in Finance I}\\[4pt]\large Course plan and weekly skeleton}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\sloppy
+\maketitle
+\thispagestyle{plain}
+\tableofcontents
+
+\section{Course at a glance}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Level & Master's in finance (MSc), core methods module \\
+Weeks and workload & 12 weeks; one session of 3 hours (90 minutes of lecture, 90 minutes of Python lab); about 150 hours, 6 ECTS \\
+Prerequisites & Estimate and test a linear regression; compute a mean, variance and correlation in Excel; state the CAPM; write Python functions with pandas \\
+Software & Excel or LibreOffice; Python 3.12 or later with numpy, pandas, scipy, statsmodels, matplotlib, openpyxl (Week 5: arch) \\
+Assessment & Problem sets 1 and 2 (15\% each), replication report (25\%), research project (35\%), lab participation (10\%) \\
+Core texts & \citet{CampbellLoMacKinlay1997}, \citet{BaliEngleMurray2016}, \citet{Wooldridge2010}, \citet{AngristPischke2009} \\
+Defaults chosen & Lecture notes of 10 to 15 pages, as asked when the weeks were built (the course-builder default is 15 to 20); problem sets of 60 marks in six parts; workbooks keep the sheet names used in the notes and problem sets (no sheet is called \sheet{Case}); no course code; academic year 2026--2027; policies are placeholders; weeks 11 and 12 are planned but not built. \\
+Status & Weeks 1--10 built; weeks 11--12 planned \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Design rationale and progression}
+The course has two halves. Weeks 1 to 5 concern measurement: what an estimate targets (Week 1), how the sample is built (Week 2), what its standard error means (Week 3), and the two workhorse time-series problems of finance, the predictability of the mean (Week 4) and the dynamics of the variance (Week 5). Weeks 6 to 12 concern designs. The event study (Week 6) is the first design with an explicit counterfactual. Weeks 7 and 8 test asset pricing claims and end with multiple testing, which explains why many published premia do not survive. Weeks 9 and 10 move to corporate finance panels, from fixed effects to difference-in-differences. Week 11 adds instruments and discontinuities, and Week 12 closes with prediction, so that students can state which questions need a causal design and which do not.
+
+Each week reuses the inference of Week 3 and the data discipline of Weeks 1 and 2: every study case states its estimand, documents its sample and justifies its standard errors. Simulated data with a known truth appear in every week, so that each estimator is checked before it is applied to real data.
+
+\begin{small}
+\begin{longtable}{@{}p{0.05\linewidth}p{0.27\linewidth}p{0.30\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Week & Topic & Builds on & Prepares \\
+\midrule
+\endhead
+1 & Research Design and Reproducibility & Introductory econometrics and asset pricing & Weeks 2--3: estimand and standard error; Week 8: forking paths \\
+2 & Financial Data and Return Construction & Week 1: estimand and sample & Weeks 7--9: return and firm panels; Week 6: returns around events \\
+3 & OLS, Inference and Dependence & Weeks 1--2: sampling distribution, panels & Every later week: standard errors under dependence \\
+4 & Return Predictability & Week 3: Newey-West; Week 1: precision & Week 5: time-series models; Week 8: data mining \\
+5 & Volatility Modelling & Weeks 3--4: time-series inference & Week 6: event-induced variance; Week 12: likelihoods \\
+6 & Event Studies & Weeks 3 and 5: inference, variance & Week 10: event studies with a control group \\
+7 & The Cross-Section of Returns I & Weeks 2--3: panels, Fama-MacBeth errors & Week 8: factor models and alphas \\
+8 & The Cross-Section of Returns II & Week 7: factors; Week 1: forking paths & Weeks 11--12: research design and prediction \\
+9 & Panel Methods in Corporate Finance & Weeks 2--3: firm panels, clustering & Week 10: two-way fixed effects \\
+10 & Difference-in-Differences & Weeks 6 and 9: event studies, fixed effects & Week 11: other designs for causal effects \\
+11 & Instrumental Variables and Discontinuities & Weeks 3 and 10: OLS consistency, identification & Week 12: prediction against causation \\
+12 & Discrete Outcomes and Machine Learning & Weeks 4 and 11: out-of-sample tests, likelihood & Research project \\
+\bottomrule
+\end{longtable}
+\end{small}
+
+\section{Course notation}
+Each week's notes define their symbols in context. The symbols below keep the same meaning in every week.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+Symbol & Meaning & Unit & Introduced \\
+\midrule
+$i$, $t$ & Unit (firm, portfolio, event or industry) and period & index & Week 1 \\
+$N$, $T$ & Number of units and of periods & count & Week 1 \\
+$r_{it}$ & Simple return of unit $i$ in period $t$ & \% per period & Week 1 \\
+$y_{it}$, $x_{it}$ & Dependent variable and regressor & as defined & Week 3 \\
+$\beta$, $\hat\beta$ & Slope and its OLS estimate & units of $y$ per unit of $x$ & Week 3 \\
+$\alpha$ & Intercept; in asset pricing, the pricing error & \% per period & Week 3 \\
+$\varepsilon_{it}$, $u_{it}$ & Regression error & units of $y$ & Week 3 \\
+$\rho$ & First-order autocorrelation & none & Week 3 \\
+$G$ & Number of clusters & count & Week 3 \\
+$R^2$, $R^2_{OS}$ & In-sample and out-of-sample $R^2$ & fraction & Week 4 \\
+$\sigma_t^2$ & Conditional variance of returns & \%$^2$ per day & Week 5 \\
+$f_i$, $\tau_t$ & Unit and period fixed effects & units of $y$ & Week 9 \\
+$\delta$ & Treatment effect & units of $y$ & Week 10 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Course learning objectives}
+The objectives below are those of the syllabus; the learning objectives document maps every weekly objective to them.
+\begin{enumerate}[label=CLO\arabic*,leftmargin=3.8em]
+\item {Construct a research-grade panel of security or firm data from raw sources, documenting every filter, and explain how each filter changes the estimand. (Apply)}
+\item {State the assumptions under which an OLS coefficient is consistent, and select and justify a standard error appropriate to the dependence in the data. (Evaluate)}
+\item {Implement and interpret the standard designs of empirical finance: predictive and volatility models, the event study, the portfolio sort, the Fama-MacBeth regression, time-series asset pricing tests, fixed effects, difference-in-differences and instrumental variables. (Apply)}
+\item {Diagnose failures of identification and inference, such as selection, look-ahead bias, staggered adoption, weak instruments and multiple testing, and propose a design that addresses them. (Analyse)}
+\item {Evaluate a published empirical claim by reconstructing its sample and estimand, and report where a replication diverges. (Evaluate)}
+\item {Produce a reproducible empirical study in which code runs from the raw data to every number and figure. (Create)}
+\end{enumerate}
+
+\section{Week 1: Research Design and Reproducibility}\label{sec:w1}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Introductory econometrics (the linear model, hypothesis tests) and an introductory course in asset pricing. It prepares: Weeks 2--3: estimand and standard error; Week 8: forking paths.
+
+\begin{enumerate}[label={W1.\arabic*},leftmargin=3.8em]
+\item {\textbf{Distinguish} the estimand, the estimator and the estimate in a published empirical claim, and state the population the data describe. (Analyse; serves CLO1, CLO5)}
+\item {\textbf{Compute} the arithmetic, geometric and log equity premium and \textbf{explain} which one answers which investment question. (Apply; serves CLO1)}
+\item {\textbf{Compute and interpret} the standard error of a mean return under independence, under serial correlation and by bootstrap, and \textbf{explain} why its precision depends on the span of the data rather than on its frequency. (Apply; serves CLO2)}
+\item {\textbf{Evaluate} how the choice of sample period, portfolio weights and surviving markets changes an estimate. (Evaluate; serves CLO1)}
+\item {\textbf{Produce} a reproducible result in which every reported number can be traced to code and to a fixed vintage of data. (Create; serves CLO6)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & Why research design comes first & Shows that most disagreements about an empirical number are disagreements about what the number is meant to measure & 2 \\
+2 & Populations, samples and data-generating processes & Defines what an estimate is an estimate \emph{of} when the data are a single history of returns & 1 \\
+3 & Estimators and their sampling distribution & Computes the standard error of the equity premium by hand, then states the general properties that make an estimator trustworthy & 1 \\
+4 & Which average? Three estimands for one premium & Shows that arithmetic, geometric and log premia differ by more than a standard error, and matches each to the decision it serves & 2 \\
+5 & Precision depends on the span of the data & Explains why a century of data measures the premium only to within a few percentage points, and why more frequent observations do not help & 1 \\
+6 & The sample as a research object & Measures how three sample choices (period, weights and surviving markets) move the estimate, and compares the movements with the standard error & 4 \\
+7 & Reproducibility & Defines reproducibility and translates it into a working routine for this course & 1 \\
+8 & Writing an empirical result & Shows how to report an estimate so that a reader can judge it & 1 \\
+9 & Key lessons &  & 1 \\
+10 & Questions for discussion &  & 3 \\
+\midrule
+ & Total, with references & & 14 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 1: Why research design comes first.} Checkpoint: (a) A newspaper reports that ``small firms beat large firms by 4\% a year''. Write down one possible estimand, one estimator and the population you would need data on. (b) Name one way in which a different but equally reasonable estimand would change the number.
+
+\paragraph{Section 4: Which average? Three estimands for one premium.} Key equations:
+\begin{align*}
+\theta_A &= 12\,\E\left[R_{m,t}-R_{f,t}\right], \\
+\theta_G &= \exp\Big(12\,\E\left[\ln(1+R_{m,t})\right] - 12\,\E\left[\ln(1+R_{f,t})\right]\Big) - 1, \\
+\theta_L &= 12\,\E\left[\ln(1+R_{m,t})-\ln(1+R_{f,t})\right].
+\end{align*}
+\begin{equation*}
+\theta_L \approx \theta_A - \tfrac{1}{2}\sigma^2.
+\end{equation*}
+Checkpoint: (a) Which estimand would you report to a pension fund that must meet a nominal liability in 30 years, and which to a trader who rebalances monthly? (b) Equation (4.4) predicts the gap between the arithmetic and log premia. Would the gap be larger or smaller for a portfolio of small stocks? Why?
+
+\paragraph{Section 5: Precision depends on the span of the data.} Key equations:
+\begin{equation*}
+\widehat{\mathrm{Var}}(\bar r^e) = \frac{1}{T}\left[\hat\gamma_0 + 2\sum_{\ell=1}^{L}\Big(1-\frac{\ell}{L+1}\Big)\hat\gamma_\ell\right].
+\end{equation*}
+\begin{equation*}
+\mathrm{Var}(\hat\mu) = n^2\cdot\frac{\sigma^2/n}{nY} = \frac{\sigma^2}{Y}.
+\end{equation*}
+Checkpoint: (a) A fund reports a Sharpe ratio of 1.2 from three years of daily data and argues that ``with 750 observations the estimate is very precise''. Evaluate the argument. (b) Why does the standard error in Table 2 of the notes not fall when we move from monthly to daily data, while the standard error of the volatility does?
+
+\paragraph{Section 6: The sample as a research object.} Checkpoint: (a) A paper reports a premium for 1980 to 2020 without explaining the choice of window. Using Figure 4 of the notes, explain what additional information you would ask the authors to report. (b) Does the survivorship argument imply that the US premium is a biased estimate of the expected US premium, of the expected premium in a randomly chosen country, or both? Explain.
+
+\paragraph{Section 7: Reproducibility.} Checkpoint: A classmate computes the premium in a spreadsheet, deletes three months that ``look like data errors'', and copies the result into a report. List what a reader would need in order to reproduce the number, and say which of those items no longer exists.
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & Estimands and samples & 10 & Secs.~1--2 & W1.1 & \sheet{Factors\_Annual} & 20 \\
+2 & Which average? & 12 & Sec.~4 & W1.2 & \sheet{Summary}, \sheet{Factors\_Annual} & 24 \\
+3 & Precision & 12 & Sec.~5 & W1.3 & \sheet{Summary}, \sheet{Factors\_Monthly}, \sheet{Factors\_Daily} & 24 \\
+4 & The sample period & 10 & Sec.~6 & W1.4 & \sheet{Factors\_Monthly} & 20 \\
+5 & Which stocks? & 8 & Sec.~6 & W1.4 & \sheet{Size10\_VW}, \sheet{Size10\_EW} & 16 \\
+6 & Reproducibility & 8 & Sec.~7 & W1.5 & \sheet{Summary} & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (excel data, 3 parts).} For each claim below, write down the estimand (as a formula where possible), the estimator, and the population that the data must describe. Then answer the specific question.
+\paragraph{Problem 2 (excel data, 4 parts).} Use the \texttt{Factors\_Annual} sheet (calendar years 1927 to 2025). Returns are in percent per year.
+\paragraph{Problem 3 (excel data, 3 parts).} Use the ten calendar years 2016 to 2025.
+\paragraph{Problem 4 (excel data, 3 parts).} Fama and French (1992) study US stocks from July 1963 to December 1990 and find a strong relation between book-to-market and average returns. Use the \texttt{HML} column of \texttt{Factors\_Monthly}, the return on a portfolio long high book-to-market stocks and short low book-to-market stocks.
+\paragraph{Problem 5 (excel data, 3 parts).} Use \texttt{Size10\_VW}, \texttt{Size10\_EW} and the \texttt{RF} column for January 1975 to October 2026.
+\paragraph{Problem 6 (excel data, 2 parts).} A student reports: ``The US equity premium is 7.2\% per year (t = 3.7).'' The workflow was as follows. The student downloaded a CSV file from the French library in 2025 and saved it as \texttt{data\_final2.csv}; opened it in Excel and deleted the first six years because ``the 1920s were unusual''; corrected two monthly values that looked wrong by typing the values from a newspaper; computed the mean with a formula; and pasted the result into a Word document.
+
+\subsection{Excel data specification}
+Workbook \texttt{week01\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 34 \\
+\sheet{Summary} & statistics of Mkt-RF computed by formula, with an editable subperiod (yellow cells). & 21 \\
+\sheet{Factors\_Monthly} & 1204 rows, 1926-07-01 to 2026-10-01. & 1206 \\
+\sheet{Factors\_Annual} & 99 rows, 1927 to 2025. & 101 \\
+\sheet{Factors\_Daily} & 26360 rows, 1926-07-01 to 2026-10-30. & 26362 \\
+\sheet{Size10\_VW} & 1204 rows, 1926-07-01 to 2026-10-01. & 1206 \\
+\sheet{Size10\_EW} & 1204 rows, 1926-07-01 to 2026-10-01. & 1206 \\
+\sheet{Industry10\_VW} & 1204 rows, 1926-07-01 to 2026-10-01. & 1206 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Source. Integrity check: SHA-256 hashes of the source CSV files as downloaded.
+
+\subsection{Study case}
+\textbf{Question.} Estimands, samples and the precision of the equity premium
+
+\textbf{Setting.} An investment committee is told that ``the equity premium is 6\% per year'' and is asked to use that number for a strategic asset allocation. A second adviser says 8\%. Before asking who is right, we should ask whether they are estimating the same thing. Using the same century of US data, the average monthly excess return of stocks over Treasury bills, scaled to a year, is 8.31\%. The annual rate at which wealth in stocks outgrew wealth in bills is 6.83\%. The average difference in continuously compounded returns is 6.60\%. All three numbers are correct. They answer different questions, and the committee received one of them without being told which. Every empirical claim in finance rests on four objects. The \emph{question} is what a decision maker wants to know, stated in words. The \emph{estimand} is the precise population quantity that answers the question, written as a formula in terms of unobservable expectations or parameters \citep{LundbergJohnsonStewart2021}. The \emph{estimator} is a rule that turns data into a number, such as the sample mean. The \emph{estimate} is the number the rule produces on a particular sample. Errors can enter at each link. The estimand may not answer the question, the estimator may not target the estimand, and the sample may not come from the population the question is about. This course is organised around these three links: Weeks 1 to 5 concern measurement and inference, Weeks 6 to 12 concern identification, which is the link between the estimand and the economic question when the question is causal.
+
+\textbf{Method.} Section 2, Populations, samples and data-generating processes; Section 3, Estimators and their sampling distribution; Section 4, Which average? Three estimands for one premium; Section 5, Precision depends on the span of the data; Section 6, The sample as a research object; Section 7, Reproducibility; Section 8, Writing an empirical result.
+
+\textbf{Outputs.} Table: Question, estimand, estimator and sample in three classic papers; Figure: Sampling distribution of the annual arithmetic premium; Table: The US equity premium under three estimands, July 1926 to October 2026; Figure: Precision of the mean and of the volatility as the sampling frequency rises; Table: The arithmetic equity premium in subperiods; Figure: Trailing 30-year arithmetic premium with a 95\% interval from the iid standard error; Figure: Arithmetic premium in all 2,485 windows of at least 30 years that start in a January between 1927 and 1996 and end in a December up to 2025; Figure: Annual excess return on ten size deciles, value-weighted and equal-weighted within each decile, July 1926 to October 2026; Figure: Survivorship and the ``winning market'' bias.
+
+\textbf{Expected interpretation.} An empirical number is only meaningful together with its estimand, its estimator and its sample; disagreements about numbers are often disagreements about these three objects (W1.1). The arithmetic, geometric and log premia differ by about half the variance of returns, and the right one depends on the decision and its horizon (W1.2). The precision of a mean return depends on the span of the sample and not on the frequency of observation, so a century of data pins the premium down only to within about $\pm3.6$ percentage points (W1.3). Sample period, portfolio weights and survivorship each move the estimate by amounts comparable to its standard error, and a careful report states these choices and their consequences (W1.4). A result is reproducible only if code and a fixed vintage of data regenerate every number without manual steps (W1.5).
+
+\textbf{Discussion questions.} Our risk-free rate is a one-month Treasury bill. For a pension fund with liabilities 20 years away, is the bill the right benchmark asset for the premium? Which estimand would change, and in which direction would you expect the estimate to move? The population of ``US stocks'' changes when AMEX and NASDAQ stocks enter CRSP. Does this change make the full-sample mean an estimate of a well-defined quantity? How would you test whether the entry of NASDAQ stocks changed the value-weighted premium?
+
+\subsection{Readings}
+\citet{Harvey2017}; \citet{GentzkowShapiro2014}; \citet{Vilhuber2020}; \citet{Welch2019}.
+
+\section{Week 2: Financial Data and Return Construction}\label{sec:w2}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Week 1 (estimands, standard errors, reproducibility), introductory econometrics and asset pricing. It prepares: Weeks 7--9: return and firm panels; Week 6: returns around events.
+
+\begin{enumerate}[label={W2.\arabic*},leftmargin=3.8em]
+\item {\textbf{Compute} simple, log, price and total returns from prices, dividends and splits, and \textbf{aggregate} them correctly over time and across assets. (Apply; serves CLO1)}
+\item {\textbf{Build} a firm-month panel from a security file, a delisting file, an accounting file and a link table, and \textbf{document} each filter. (Apply; serves CLO1, CLO6)}
+\item {\textbf{Measure} how data errors, missing delisting returns and survivorship change an estimated premium. (Analyse; serves CLO1, CLO4)}
+\item {\textbf{Explain} look-ahead bias and \textbf{choose} a timing rule for accounting data from the distribution of filing dates. (Evaluate; serves CLO4)}
+\item {\textbf{Evaluate} whether to fix, winsorise or trim extreme observations, and state what each does to a mean. (Evaluate; serves CLO1)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & Why construction comes before estimation & Shows, in a market where the answer is known, that the way a panel is built can manufacture a premium that does not exist & 1 \\
+2 & From prices to returns & Defines the returns used in empirical finance and shows which one belongs in which calculation & 2 \\
+3 & Corporate actions and vendor conventions & Lists the conventions in security files that a researcher must handle before computing a single return & 1 \\
+4 & The architecture of a research panel & Describes the files that make up a firm-month panel and the filters that turn them into a sample & 1 \\
+5 & Data errors & Shows how a handful of wrong prices can create a large premium, and how to find them & 1 \\
+6 & Delisting returns and survivorship & Measures how much of a size premium comes from mishandling firms that leave the data & 2 \\
+7 & Timing: filing dates and look-ahead bias & Uses every 10-K filed in 2024 to measure when accounting data become public, and shows what happens when they are used earlier & 1 \\
+8 & Extreme observations: fix, winsorise or trim & Compares three treatments of extreme returns and shows that each changes the estimand & 1 \\
+9 & Documenting a panel & Turns the week into a routine for every panel built in this course & 1 \\
+10 & Key lessons &  & 1 \\
+11 & Questions for discussion &  & 2 \\
+\midrule
+ & Total, with references & & 11 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 2: From prices to returns.} Key equations:
+\begin{equation*}
+R_t = \frac{P_t f_t + D_t}{P_{t-1}} - 1, \qquad R^x_t = \frac{P_t f_t}{P_{t-1}} - 1.
+\end{equation*}
+Checkpoint: (a) A stock closes at 20 in one month and at 84 in the next, after a one-for-four reverse split ($f = 0.25$) and with no dividend. Compute the naive price change and the correct return. (b) Why must a portfolio return be computed from simple returns rather than log returns?
+
+\paragraph{Section 7: Timing: filing dates and look-ahead bias.} Checkpoint: (a) A firm's fiscal year ends in March 2023. Under the June rule, from which month is its book equity first used, and with the market equity of which month? (b) A data set contains quarterly earnings dated by the quarter-end. What would you need to know before using them in a monthly trading strategy?
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & Returns by hand & 10 & Sec.~2 & W2.1 & -- & 20 \\
+2 & Dividends over two half-centuries & 10 & Secs.~2--3 & W2.1 & \sheet{Shiller\_SP500} & 20 \\
+3 & One security in the panel & 12 & Secs.~4--5 & W2.2 & \sheet{CRSP\_Monthly}, \sheet{Delistings} & 24 \\
+4 & Filing dates & 10 & Sec.~7 & W2.4 & \sheet{SEC\_10K\_2024} & 20 \\
+5 & Delisting returns in the panel & 10 & Sec.~6 & W2.3 & \sheet{CRSP\_Monthly}, \sheet{Delistings} & 20 \\
+6 & Timing one firm's book equity & 8 & Sec.~7 & W2.4 & \sheet{CRSP\_Monthly}, \sheet{Compustat\_Annual}, \sheet{Link} & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (by hand, 3 parts).} Answer without a computer, showing every step.
+\paragraph{Problem 2 (excel data, 3 parts).} Use the \texttt{Shiller\_SP500} sheet. Monthly total return $= (P_t + D_t/12)/P_{t-1} - 1$, price return $= P_t/P_{t-1} - 1$.
+\paragraph{Problem 3 (excel data, 3 parts).} Use the \texttt{CRSP\_Monthly} and \texttt{Delistings} sheets for permno 10321, from September 2001 to its last month.
+\paragraph{Problem 4 (excel data, 3 parts).} Use the \texttt{SEC\_10K\_2024} sheet.
+\paragraph{Problem 5 (excel data, 3 parts).} Use \texttt{CRSP\_Monthly} (share codes 10 and 11, exchange codes 1 to 3) and \texttt{Delistings}.
+\paragraph{Problem 6 (excel data, 3 parts).} Use \texttt{Compustat\_Annual}, \texttt{Link} and \texttt{CRSP\_Monthly} for gvkey 1456.
+
+\subsection{Excel data specification}
+Workbook \texttt{week02\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 34 \\
+\sheet{Return\_Lab} & formula-driven example of computing a total return from prices, dividends and a split. & 48 \\
+\sheet{Shiller\_SP500} & Robert J. Shiller's monthly S\&P Composite data (ie\_data.xls, shillerdata.com), downloaded 18 December 2026. Used for teaching with citation of Shiller (2015), Irrational Exuberance. & 1874 \\
+\sheet{Market\_FF} & Kenneth R. French Data Library, research factors built from the October 2026 CRSP vintage, downloaded 18 December 2026. & 302 \\
+\sheet{SEC\_10K\_2024} & U.S. Securities and Exchange Commission, Financial Statement Data Sets 2024q1 to 2024q4 (sub.txt), https://www.sec.gov/dera/data/financial-statement-data-sets. Public domain. & 5740 \\
+\sheet{CRSP\_Monthly} & 117,535 rows & 117537 \\
+\sheet{Delistings} & 733 rows & 735 \\
+\sheet{Compustat\_Annual} & 9,689 rows & 9691 \\
+\sheet{Link} & 1,103 rows & 1105 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Shiller\_SP500: Robert J. Shiller's monthly S\&P Composite data (ie\_data.xls, shillerdata.com), downloaded 18 December 2026. Used for teaching with citation of Shiller (2015), Irrational Exuberance. Market\_FF: Kenneth R. French Data Library, research factors built from the October 2026 CRSP vintage, downloaded 18 December 2026. Simulated data (CRSP\_Monthly, Delistings, Compustat\_Annual, Link). SHA-256 of source files as downloaded.
+
+\subsection{Study case}
+\textbf{Question.} From raw files to a research panel, and the premia that construction errors create
+
+\textbf{Setting.} A small-cap fund shows its investment committee that, over 25 years, the smallest listed firms beat the largest by almost five percentage points a year, and that cheap stocks (high book-to-market) beat expensive ones by six. Both numbers come with $t$ statistics near 4 and 6. The lab notebook rebuilds this evidence in a simulated market whose structure copies the files of the Center for Research in Security Prices (CRSP) and Compustat, which are licensed and cannot be distributed. In that market every firm's expected return is the Treasury bill rate plus beta times the expected market excess return, and beta is unrelated to size and to book-to-market. The true size premium and the true value premium are therefore exactly zero. The small-firm premium of 4.74\% ($t = 3.93$) arises because the sample contains only the firms that survived to December 2024. The value premium of 5.99\% arises because book equity is used before it was published. Both are construction errors, and both are common in practice. The simulation sits on real inputs: the real US market return from 2000 to 2024, and the real distribution of 10-K filing delays in 2024. Two parts of these notes use real data directly: 150 years of S\&P Composite prices and dividends \citep{Shiller2015}, and all 5,738 annual reports on Form 10-K that US companies filed with the Securities and Exchange Commission (SEC) in 2024 \citep{SECFSDS2024}. Week 1 treated the sample as a research object. This week opens it up: a sample is the output of a chain of construction steps, and each step defines part of the estimand.
+
+\textbf{Method.} Section 2, From prices to returns; Section 3, Corporate actions and vendor conventions; Section 4, The architecture of a research panel; Section 5, Data errors; Section 6, Delisting returns and survivorship; Section 7, Timing: filing dates and look-ahead bias; Section 8, Extreme observations: fix, winsorise or trim; Section 9, Documenting a panel.
+
+\textbf{Outputs.} Table: S\&P Composite returns, February 1871 to September 2026; Figure: Value of one dollar invested in the S\&P Composite in February 1871, with and without reinvested dividends, and in real terms; Table: Construction of the simulated panel, January 2000 to December 2024; Table: Size premium under six constructions of the same panel (true premium: zero); Figure: Size premium under six constructions, with 95\% intervals; Table: Days from fiscal year-end to 10-K filing, filings made in 2024; Figure: Share of 10-Ks already public, by days since the fiscal year-end and filer status, for all 10-Ks filed in 2024; Figure: Value premium (high minus low book-to-market, NYSE 30\% and 70\% breakpoints, monthly rebalancing) when book equity is first used a given number of months after the fiscal year-end, with 95\% intervals; Table: Fixing, winsorising and trimming monthly returns.
+
+\textbf{Expected interpretation.} Returns must be computed from prices, dividends and split factors, aggregated across assets as simple returns and over time as log returns or compounded simple returns; over 150 years, dividends account for about half of the growth of stock market wealth (W2.1). A panel is the output of a chain of merges and filters, each of which belongs in the documentation, and NYSE breakpoints and value weights are part of the estimand (W2.2). Five data errors, missing delisting returns and survivorship can each turn a true premium of zero into a premium of one to nine percentage points, mostly in equal-weighted portfolios of small stocks (W2.3). Accounting data must be dated by when they were published, and in 2024 one 10-K in five was filed more than 90 days after the fiscal year-end; the June rule handles this, and using data at the fiscal year-end creates a large spurious premium (W2.4). Winsorising and trimming returns change the estimand in a direction the researcher does not control, so errors should be fixed and genuine extreme returns kept (W2.5).
+
+\textbf{Discussion questions.} The simulation assumes that the vendor's delisting returns are missing at random among performance-related delistings. Is that plausible? If missing returns were concentrated among the worst outcomes, would the $-30\%$ correction be too small or too large? The June rule waits at least six months for every firm, even for large firms that file within two months. What is lost by waiting, and could a researcher use actual filing dates instead? What new risks would that create?
+
+\subsection{Readings}
+\citet{BaliEngleMurray2016}; \citet{Shumway1997}.
+
+\section{Week 3: OLS, Inference and Dependence}\label{sec:w3}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Weeks 1 and 2; the linear regression model in matrix form. It prepares: Every later week: standard errors under dependence.
+
+\begin{enumerate}[label={W3.\arabic*},leftmargin=3.8em]
+\item {\textbf{State} what an OLS coefficient estimates and which assumption makes it consistent, separately from the question of its standard error. (Understand; serves CLO2)}
+\item {\textbf{Compute} iid, heteroskedasticity-robust, cluster-robust, two-way clustered and Newey-West standard errors from their formulas. (Apply; serves CLO2)}
+\item {\textbf{Predict} from the correlation of the regressor and of the residual how far the iid standard error understates the truth, and \textbf{measure} it by simulation. (Analyse; serves CLO2)}
+\item {\textbf{Choose} the clustering dimension for a finance panel and \textbf{recognise} when there are too few clusters. (Evaluate; serves CLO2)}
+\item {\textbf{Report} a regression with a standard error whose assumptions are stated and defensible. (Evaluate; serves CLO2, CLO6)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & Two seminars, one problem & Shows that the same default standard error can overstate the evidence by a factor of three in two very different panels & 1 \\
+2 & What OLS estimates, and what its standard error estimates & Separates two questions that are often merged: what the coefficient targets, and how precisely it is estimated & 1 \\
+3 & The estimators & States each estimator, what it allows and what it assumes & 1 \\
+4 & How large is the problem? & Derives the size of the bias of the iid standard error and checks it by simulation & 1 \\
+5 & Which dimension? Two real panels & Applies the estimators to the two panels of the opening example and explains the results with equation~(4.1) & 3 \\
+6 & Too few clusters & Explains why the number of clusters, not the number of observations, determines whether clustered inference works & 1 \\
+7 & Time series: Newey-West & Applies autocorrelation-robust standard errors to two real time-series regressions and to a simulation & 1 \\
+8 & Reporting standard errors & Turns the week into a reporting routine & 1 \\
+9 & Key lessons &  & 1 \\
+10 & Questions for discussion &  & 3 \\
+\midrule
+ & Total, with references & & 11 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 2: What OLS estimates, and what its standard error estimates.} Key equations:
+\begin{equation*}
+\mathrm{Var}(\hat\beta \mid X) = (X'X)^{-1}\, X'\Omega X\,(X'X)^{-1}, \qquad \Omega = \E[uu'\mid X].
+\end{equation*}
+\begin{equation*}
+\widehat{\mathrm{Var}}(\hat b) = \frac{\sum_i\sum_j (x_i-\bar x)(x_j-\bar x)\,\hat u_i \hat u_j\,\mathbf{1}[\text{$i$ and $j$ may be correlated}]}{S_{xx}^2}.
+\end{equation*}
+
+\paragraph{Section 3: The estimators.} Key equations:
+\begin{equation*}
+\hat V_{\text{cl}} = (X'X)^{-1}\Big(\sum_{g=1}^{G} s_g s_g'\Big)(X'X)^{-1}\cdot\frac{G}{G-1}\,\frac{n-1}{n-k}, \qquad s_g = \sum_{i\in g}x_i\hat u_i.
+\end{equation*}
+
+\paragraph{Section 4: How large is the problem?.} Key equations:
+\begin{equation*}
+\frac{\mathrm{Var}_{\text{true}}(\hat\beta)}{\mathrm{Var}_{\text{iid}}(\hat\beta)} \approx 1 + (T-1)\,\rho_x\,\rho_u.
+\end{equation*}
+Checkpoint: (a) A panel has 2,000 firms observed for 20 years. The within-firm correlation of the regressor is 0.6 and that of the residual is 0.4. By what factor does the iid standard error understate the true one? (b) Why does adding ten more years of data make the problem worse rather than better?
+
+\paragraph{Section 6: Too few clusters.} Checkpoint: A study regresses the returns of 3,000 stocks in 12 countries on a country-level governance index, clustering by country. List two problems with the reported standard errors and one remedy for each.
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & Predicting the correction & 10 & Sec.~4 & W3.3 & -- & 20 \\
+2 & Standard errors by hand in Excel & 12 & Sec.~3 & W3.2 & \sheet{SE\_Lab}, \sheet{SE\_Practice} & 24 \\
+3 & Capital structure with return on assets & 12 & Sec.~5 & W3.4 & \sheet{SEC\_Firm\_Panel} & 24 \\
+4 & Industry return reversal & 10 & Sec.~5 & W3.4 & \sheet{Ind49\_Returns}, \sheet{FF\_Factors} & 20 \\
+5 & Newey-West in a factor regression & 8 & Sec.~7 & W3.2 & \sheet{FF\_Factors} & 16 \\
+6 & Few clusters & 8 & Sec.~6 & W3.4 & -- & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (interpretation, 3 parts).} Answer without a computer.
+\paragraph{Problem 2 (by hand, 3 parts).} The sheet \texttt{SE\_Practice} holds a panel of 30 firms observed for 8 years. Following the formulas of the sheet \texttt{SE\_Lab}, regress $y$ on a constant and $x$.
+\paragraph{Problem 3 (excel data, 3 parts).} Use \texttt{SEC\_Firm\_Panel} with the sample rules of the lab (known SIC, excluding 6000--6999 and 4900--4999; assets at least \$10 million; leverage between 0 and 1.5; winsorise leverage, ROA and tangibility at the 1st and 99th percentiles within each year), but only fiscal years 2015 to 2024, and replace operating income by net income: ROA $=$ \texttt{net\_income}/\texttt{assets}.
+\paragraph{Problem 4 (excel data, 3 parts).} Using \texttt{Ind49\_Returns} and \texttt{FF\_Factors}, regress each industry's monthly excess return on its own return in the previous month, pooling all 49 industries from January 1990 to October 2026.
+\paragraph{Problem 5 (excel data, 2 parts).} Using \texttt{FF\_Factors} from January 1990 to October 2026, regress SMB on the market excess return.
+\paragraph{Problem 6 (interpretation, 3 parts).} A paper studies 12 countries, clusters by country, and reports a $t$ statistic of 2.1 for its main coefficient, with a $p$ value computed from the normal distribution.
+
+\subsection{Excel data specification}
+Workbook \texttt{week03\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 22 \\
+\sheet{SE\_Lab} & a 200-observation panel with formulas that compute the OLS slope and its iid, White, firm-clustered, year-clustered and two-way standard errors. & 204 \\
+\sheet{SE\_Practice} & a second simulated panel (data only) for the problem set. & 242 \\
+\sheet{SEC\_Firm\_Panel} & REAL firm-year accounting data for US SEC filers, 2010-2024, from the SEC XBRL frames API (data.sec.gov/api/xbrl/frames), downloaded 18 December 2026. Public domain. & 102943 \\
+\sheet{Ind49\_Returns} & , Ind49\_BEME, FF\_Factors: REAL data from the Kenneth R. French Data Library (CRSP vintage October 2026), downloaded 18 December 2026. & 1206 \\
+\sheet{Ind49\_BEME} & 101 rows & 103 \\
+\sheet{FF\_Factors} & 1,204 rows & 1206 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: SE\_Practice: a second simulated panel (data only) for the problem set. SEC\_Firm\_Panel: REAL firm-year accounting data for US SEC filers, 2010-2024, from the SEC XBRL frames API (data.sec.gov/api/xbrl/frames), downloaded 18 December 2026. Public domain. Ind49\_Returns, Ind49\_BEME, FF\_Factors: REAL data from the Kenneth R. French Data Library (CRSP vintage October 2026), downloaded 18 December 2026.
+
+\subsection{Study case}
+\textbf{Question.} What a standard error estimates, and which one to report in a finance panel
+
+\textbf{Setting.} Two research assistants present at the same seminar. The first regresses the book leverage of US companies on their profitability, using 45,039 firm-years of accounting data filed with the Securities and Exchange Commission (SEC) between 2010 and 2024 \citep{SECframes}. The coefficient is -0.101, with a $t$ statistic of -20.4. The second regresses the monthly excess returns of the 49 Fama-French industry portfolios on their log book-to-market ratio over 682 months \citep{FrenchLibrary}. The coefficient is 0.202 percentage points per month, with a $t$ statistic of 3.33. Both used the default OLS standard error. Both coefficients are computed correctly. The question is what their standard errors mean. Observations of the same firm in different years are not independent draws, and neither are the returns of different industries in the same month. Once the standard errors allow for this, the first $t$ statistic falls to -6.4, still clearly significant, and the second falls to 0.98, which is not significant at all. This week explains why, how to predict the size of the correction before computing it, and how to choose among the standard errors that software offers.
+
+\textbf{Method.} Section 2, What OLS estimates, and what its standard error estimates; Section 3, The estimators; Section 4, How large is the problem?; Section 5, Which dimension? Two real panels; Section 6, Too few clusters; Section 7, Time series: Newey-West; Section 8, Reporting standard errors.
+
+\textbf{Outputs.} Table: Rejection rates of a true null hypothesis under five standard errors; Figure: Left: true standard deviation of the slope relative to the average iid standard error, as the within-firm correlation of the error rises ($\rho_x = 0.5$, $T = 10$), with the prediction of equation~(4.1); Table: Construction of the SEC firm-year sample; Table: Book leverage regression: one coefficient, five standard errors; Figure: Standard errors relative to the iid standard error for the profitability coefficient in the leverage regression (SEC filers, 2010--2024) and the log book-to-market coefficient in the industry return regression (49 industries, 1970--2026); Table: Matching the standard error to the dependence in the data; Table: Rejection rates of a true null with few clusters (nominal 5\%); Table: Rejection rates of a true null in a time-series regression (nominal 5\%).
+
+\textbf{Expected interpretation.} OLS estimates a linear projection whatever the dependence in the data; dependence changes the standard error, not the coefficient (W3.1). All standard errors estimate the same sandwich and differ only in which covariances they allow; White's correction allows unequal variances but no correlation (W3.2). The iid standard error understates the true one by a factor of about $\sqrt{1+(T-1)\rho_x\rho_u}$, which reached two in the SEC leverage panel and three in the industry return panel (W3.3). Corporate finance panels typically need firm clustering and asset pricing panels time clustering; with few clusters, use $t(G-1)$ critical values or, better, the wild cluster bootstrap (W3.4). A reported standard error names its assumptions, its clustering dimensions and the number of clusters (W3.5).
+
+\textbf{Discussion questions.} In the leverage regression the year-clustered standard error for profitability exceeds the firm-clustered one, but it rests on 15 clusters. How would you decide whether the year dimension really matters? Which additional evidence would you collect? A colleague argues that, since the profitability coefficient is significant under every standard error in Table 3 of the notes, the choice of standard error does not matter for this paper. Under what circumstances would you agree, and what would you still require the paper to report?
+
+\subsection{Readings}
+\citet{Petersen2009}; \citet{CameronMiller2015}.
+
+\section{Week 4: Return Predictability}\label{sec:w4}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Weeks 1 to 3, in particular standard errors under serial correlation (Week 3). It prepares: Week 5: time-series models; Week 8: data mining.
+
+\begin{enumerate}[label={W4.\arabic*},leftmargin=3.8em]
+\item {\textbf{Build} the standard predictors of the equity premium and \textbf{estimate} predictive regressions with appropriate standard errors. (Apply; serves CLO3)}
+\item {\textbf{Explain and quantify} the Stambaugh bias in regressions on persistent predictors, and \textbf{test} predictability by simulation under the null hypothesis. (Analyse; serves CLO2, CLO4)}
+\item {\textbf{Explain} why long-horizon $R^2$ and $t$ statistics grow with the horizon even without predictability, and \textbf{compute} Hodrick standard errors. (Analyse; serves CLO2)}
+\item {\textbf{Produce} real-time out-of-sample forecasts and \textbf{evaluate} them with the out-of-sample $R^2$, the Clark-West test and the utility of a mean-variance investor. (Evaluate; serves CLO3)}
+\item {\textbf{Judge} a claim of return predictability by separating in-sample fit, statistical reliability and economic value. (Evaluate; serves CLO5)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & A pension fund's question & States the claim that the week evaluates & 1 \\
+2 & The predictive regression & Defines the regression, explains why valuation ratios should predict returns, and reports the in-sample evidence & 1 \\
+3 & Persistence and the Stambaugh bias & Shows that OLS slopes on persistent predictors are biased in small samples, and that for the dividend-price ratio the bias is as large as the estimate & 2 \\
+4 & Long horizons & Shows that the rising $R^2$ of long-horizon regressions is largely mechanical, and how to test such regressions correctly & 1 \\
+5 & Out of sample: can anything beat the historical average? & Reproduces the central exercise of \citet{WelchGoyal2008} on updated data & 2 \\
+6 & Economic value & Measures what the forecasts would have been worth to an investor & 1 \\
+7 & What to tell the committee & Turns the evidence into a recommendation & 1 \\
+8 & Key lessons &  & 1 \\
+9 & Questions for discussion &  & 2 \\
+\midrule
+ & Total, with references & & 10 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 2: The predictive regression.} Key equations:
+\begin{equation*}
+r_{t+1} = \alpha + \beta x_t + \varepsilon_{t+1}.
+\end{equation*}
+\begin{equation*}
+dp_t \approx \text{const} + \sum_{j=1}^{\infty}\kappa^{j-1}\,\E_t\left[r_{t+j} - \Delta d_{t+j}\right],
+\end{equation*}
+
+\paragraph{Section 3: Persistence and the Stambaugh bias.} Key equations:
+\begin{equation*}
+\E[\hat\beta - \beta] = \gamma\,\E[\hat\rho - \rho] \approx -\gamma\,\frac{1+3\rho}{T}, \qquad \gamma = \frac{\mathrm{Cov}(\varepsilon, v)}{\mathrm{Var}(v)}.
+\end{equation*}
+Checkpoint: (a) Which of the fourteen predictors should have the smallest Stambaugh bias, and why? Use the last column of Table 1 of the notes and the definition of $\gamma$. (b) Why does the bias shrink as the sample grows, while the Moulton bias of Week 3 does not?
+
+\paragraph{Section 5: Out of sample: can anything beat the historical average?.} Key equations:
+\begin{equation*}
+R^2_{OS} = 1 - \frac{\sum_t (r_{t+1}-\hat r_{t+1})^2}{\sum_t (r_{t+1}-\bar r_t)^2}.
+\end{equation*}
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & Three calculations by hand & 10 & Secs.~2--4 & W4.1, W4.3 & -- & 20 \\
+2 & The Excel out-of-sample lab & 12 & Sec.~5 & W4.4 & \sheet{OOS\_Lab\_Annual}, \sheet{GW\_Annual} & 24 \\
+3 & Persistence and bias for two predictors & 12 & Sec.~3 & W4.2 & \sheet{GW\_Monthly} & 24 \\
+4 & Long horizons after 1950 & 10 & Sec.~4 & W4.3 & \sheet{GW\_Annual} & 20 \\
+5 & Out of sample from 1965 & 8 & Secs.~5--6 & W4.4 & -- & 16 \\
+6 & Advice & 8 & Sec.~7 & W4.5 & -- & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (by hand, 3 parts).} Answer without a computer.
+\paragraph{Problem 2 (excel data, 3 parts).} Use the sheet \texttt{OOS\_Lab\_Annual}.
+\paragraph{Problem 3 (excel data, 2 parts).} Using monthly data from \texttt{GW\_Monthly} (predictors from January 1927, $T = 1,187$), estimate the predictive regression of the next month's log equity premium on (i) the log earnings-price ratio and (ii) the term spread $lty - tbl$.
+\paragraph{Problem 4 (excel data, 2 parts).} Using \texttt{GW\_Annual} from 1950 to 2025, regress the overlapping $k$-year log equity premium on the log dividend-price ratio for $k = 1$ and $k = 5$.
+\paragraph{Problem 5 (interpretation, 2 parts).} Repeat the monthly out-of-sample exercise of the lab with forecasts from January 1965 to December 2025 for the dividend-price ratio and the T-bill rate, and for the equal-weighted combination of four forecasts ($dp$, $ep$, $tbl$, $tms$).
+\paragraph{Problem 6 (memo, 0 parts).} Write a memo of at most 200 words to a pension fund that is considering a 15 percentage point cut in its equity allocation because the dividend yield is near a historical low. Use at least four numbers from the lecture notes or from your answers above, each with its source.
+
+\subsection{Excel data specification}
+Workbook \texttt{week04\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 17 \\
+\sheet{OOS\_Lab\_Annual} & an expanding-window out-of-sample forecast of the annual equity premium with the dividend-price ratio, entirely by formula, including the out-of-sample R2. & 103 \\
+\sheet{Predictors\_Monthly} & the fourteen predictors of Welch and Goyal (2008) and the log equity premium, built by formula from GW\_Monthly. & 1202 \\
+\sheet{GW\_Monthly} & (1200 rows) and GW\_Annual (100 rows): the source data, unchanged. & 1202 \\
+\sheet{GW\_Annual} &  & 102 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Source. Amit Goyal's data page (https://sites.google.com/view/agoyal145), file 'All data up to 2025 (includes data from GW (2008) and GWZ (2024) in one file)', downloaded 18 December 2026. SHA-256 of the downloaded file: be74347c37d387fcdeeaf1f24a1332a6382f47943dd331906a5f9de0a30fe480.
+
+\subsection{Study case}
+\textbf{Question.} Persistent predictors, overlapping horizons and the out-of-sample test
+
+\textbf{Setting.} At the end of December 2025 the dividends paid by S\&P 500 companies over the previous year amounted to 1.15\% of the index level. Since 1927 the ratio has averaged 3.62\%, and it was lower only in a few months of 1999 and 2000, when it reached its minimum of 1.08\%, and earlier in 2025 (Figure 1 of the notes). An adviser tells a pension fund's investment committee that a low dividend yield means low expected returns, and recommends a cut in the equity allocation. The argument rests on a regression of future returns on the dividend-price ratio. The committee should ask three questions before acting. Is the relation statistically reliable, given that the dividend-price ratio is one of the most persistent series in finance? Is the strength of long-horizon regressions real, or an artefact of overlapping data? And would an investor who had used the regression in real time, knowing only the past at each date, have done better than one who used the historical average return? The data come from \citet{WelchGoyal2008}, updated to December 2025 by \citet{GWZ2024} and distributed by \citet{GoyalData}. They contain the S\&P 500 return with dividends, interest rates, bond returns, inflation, and the accounting and issuance variables proposed as predictors in the literature, monthly from 1871 (with most series starting in 1926).
+
+\textbf{Method.} Section 2, The predictive regression; Section 3, Persistence and the Stambaugh bias; Section 4, Long horizons; Section 5, Out of sample: can anything beat the historical average?; Section 6, Economic value; Section 7, What to tell the committee.
+
+\textbf{Outputs.} Figure: Dividend-price ratio of the S\&P 500 (12-month dividends over the index level), monthly, January 1926 to December 2025; Table: Predictive regressions of the monthly log equity premium, 1927--2025; Figure: Slopes (left) and Newey-West $t$ statistics (right) of the monthly predictive regression on the dividend-price ratio in 2,000 histories simulated under the null of no predictability, with the estimated predictor dynamics and resampled pairs of innovations; Table: Long-horizon regressions of the log equity premium on the dividend-price ratio; Figure: $R^2$ of long-horizon regressions on the dividend-price ratio in the data and under the null of no predictability; Table: Out-of-sample forecasts of the monthly equity premium, January 1947 to December 2025; Figure: Cumulative sum of squared forecast errors of the historical mean minus that of the model, January 1947 to December 2025; Table: Certainty-equivalent gains from return forecasts, 1947--2025.
+
+\textbf{Expected interpretation.} Valuation ratios have an economic reason to predict returns, but monthly $R^2$ are small, and none of the fourteen classic predictors is significant over 1927--2025 with Newey-West standard errors (W4.1). With a predictor as persistent as the dividend-price ratio and innovations correlated at -0.98, the Stambaugh bias is about as large as the estimated slope, and a simulation under the null gives a $p$ value of 0.527 (W4.2). Long-horizon $R^2$ rise with the horizon even without predictability, Newey-West $t$ statistics over-reject badly at long horizons, and Hodrick standard errors give $t$ statistics of about 1 (W4.3). Out of sample, most predictors lose to the historical mean, the kitchen sink loses badly, and the Campbell-Thompson restrictions and forecast combination help (W4.4). A credible claim of predictability needs statistical reliability, out-of-sample performance and economic value, and the dividend-price ratio has none of the three over the full period (W4.5).
+
+\textbf{Discussion questions.} \citet{Cochrane2008} argues that since the dividend-price ratio barely predicts dividend growth, the present-value identity forces it to predict returns, so the absence of return predictability is itself implausible. How does this argument change your reading of Table 2 of the notes? The simulation in Section 3 of the notes keeps $\rho$ at its estimated value. Lewellen's argument uses the restriction $\rho < 1$. Under which value of $\rho$ would the test be most conservative, and is that value plausible for a ratio of dividends to prices?
+
+\subsection{Readings}
+\citet{WelchGoyal2008}; \citet{Stambaugh1999}.
+
+\section{Week 5: Volatility Modelling}\label{sec:w5}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Weeks 1 to 4; maximum likelihood estimation at the level of an introductory econometrics course. It prepares: Week 6: event-induced variance; Week 12: likelihoods.
+
+\begin{enumerate}[label={W5.\arabic*},leftmargin=3.8em]
+\item {\textbf{Document} volatility clustering, fat tails and the leverage effect in daily returns. (Apply; serves CLO3)}
+\item {\textbf{Write} the GARCH, GJR-GARCH and EGARCH likelihoods and \textbf{estimate} them by maximum likelihood. (Apply; serves CLO3)}
+\item {\textbf{Interpret} persistence, half-life and asymmetry, and \textbf{verify} an estimator on simulated data. (Analyse; serves CLO3)}
+\item {\textbf{Evaluate} volatility forecasts with Mincer-Zarnowitz regressions and robust loss functions, and \textbf{explain} why noisy proxies make good forecasts look poor. (Evaluate; serves CLO3)}
+\item {\textbf{Backtest} a Value-at-Risk model for the rate and the independence of its violations. (Evaluate; serves CLO3)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & Why the variance needs a model & States the risk manager's problem and the facts that make it hard & 1 \\
+2 & The GARCH family & Defines the models, explains their parameters and shows how they are estimated & 1 \\
+3 & Does the estimator work? & Checks the estimator on simulated data whose parameters are known & 1 \\
+4 & Estimates for 1990 to 2026 & Estimates the four models on 9,276 daily market excess returns & 1 \\
+5 & What does ``realised'' mean? & Explains why the evaluation of variance forecasts needs care, and what realised variance is & 1 \\
+6 & The forecast horse race, 2010 to 2026 & Compares forecasts out of sample with loss functions that are robust to the noise in the proxy & 1 \\
+7 & Value-at-Risk & Turns variance forecasts into a 1\% Value-at-Risk and tests it & 1 \\
+8 & Reporting a volatility study & Lists what a reader needs in order to reproduce and judge a volatility model & 1 \\
+9 & Key lessons &  & 1 \\
+10 & Questions for discussion &  & 3 \\
+\midrule
+ & Total, with references & & 11 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 2: The GARCH family.} Key equations:
+\begin{equation*}
+\sigma^2_t = \omega + \alpha\varepsilon^2_{t-1} + \beta\sigma^2_{t-1}.
+\end{equation*}
+\begin{equation*}
+\E_t[\sigma^2_{t+h}] = \bar\sigma^2 + (\alpha+\beta)^{h-1}(\sigma^2_{t+1}-\bar\sigma^2),
+\end{equation*}
+\begin{equation*}
+\ln\sigma^2_t = \omega + \alpha\big(|z_{t-1}|-\E|z|\big) + \gamma z_{t-1} + \beta\ln\sigma^2_{t-1},
+\end{equation*}
+
+\paragraph{Section 4: Estimates for 1990 to 2026.} Checkpoint: (a) A GARCH(1,1) model has $\alpha + \beta = 0.98$. Today's conditional variance is twice its unconditional level. By how much will the expected variance exceed the unconditional level in 20 trading days? (b) Why can EGARCH have a negative $\omega$ while GARCH cannot?
+
+\paragraph{Section 6: The forecast horse race, 2010 to 2026.} Key equations:
+\begin{equation*}
+L(\hat h,\hat\sigma^2) = \frac{\hat\sigma^2}{\hat h} - \ln\frac{\hat\sigma^2}{\hat h} - 1,
+\end{equation*}
+
+\paragraph{Section 7: Value-at-Risk.} Key equations:
+\begin{equation*}
+LR_{uc} = -2\Big[(T-N)\ln 0.99 + N\ln 0.01 - (T-N)\ln(1-\hat\pi) - N\ln\hat\pi\Big] \sim \chi^2_1 ,
+\end{equation*}
+Checkpoint: (a) A VaR model is breached 60 times in 4,000 days. Is the violation rate significantly different from 1\%? Compute the Kupiec statistic. (b) Why can a model pass Kupiec's test and still be a poor risk model?
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & A GARCH model by hand & 10 & Sec.~2 & W5.2 & -- & 20 \\
+2 & Maximum likelihood in Excel & 12 & Sec.~2 & W5.2 & \sheet{GARCH\_Lab} & 24 \\
+3 & Volatility before 1990 & 10 & Sec.~4 & W5.3 & \sheet{Daily\_Market} & 20 \\
+4 & Is the VIX a good forecast? & 10 & Sec.~6 & W5.4 & \sheet{Daily\_Market}, \sheet{VIX} & 20 \\
+5 & Backtesting by hand & 10 & Sec.~7 & W5.5 & -- & 20 \\
+6 & Advice & 8 & Sec.~8 & W5.4 & -- & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (by hand, 4 parts).} A GARCH(1,1) model for daily returns in percent has $\omega = 0.02$, $\alpha = 0.08$ and $\beta = 0.90$. Today's conditional variance is $\sigma^2_t = 2.5$ and today's residual is $\varepsilon_t = -3$.
+\paragraph{Problem 2 (excel data, 3 parts).} Use the sheet \texttt{GARCH\_Lab} of \texttt{week05\_data.xlsx} (daily market excess returns, January 2015 to October 2026, $T = 2,975$). The parameter cells are P4 to P7 and the log-likelihood is in P9.
+\paragraph{Problem 3 (excel data, 2 parts).} Using the sheet \texttt{Daily\_Market}, estimate GARCH(1,1) and GJR-GARCH(1,1) with Student $t$ innovations on daily market excess returns from July 1926 to December 1989 ($T = 17,084$), in Python (with the notebook's functions or the \texttt{arch} package).
+\paragraph{Problem 4 (excel data, 3 parts).} Using the sheets \texttt{Daily\_Market} and \texttt{VIX}, build non-overlapping 21-day windows from January 1990 to December 2009. For each window, the forecast is the VIX on the day before the window starts, converted to 21-day variance as $\text{VIX}^2\times 21/252$ (use the last available VIX if that day is blank), and the realised variance is the sum of the 21 squared daily excess returns.
+\paragraph{Problem 5 (by hand, 3 parts).} A bank's 1\% one-day VaR model is breached on $N = 18$ of $T = 1{,}000$ days. Among the 999 pairs of consecutive days, the counts of transitions are $n_{00} = 967$ (no violation followed by none), $n_{01} = 14$, $n_{10} = 14$ and $n_{11} = 4$ (violation followed by violation).
+\paragraph{Problem 6 (memo, 0 parts).} Write a memo of at most 200 words to the risk manager of the lecture's case, recommending (i) a model for daily volatility forecasts and (ii) a method for the 1\% VaR. Use at least four numbers from the lecture notes or your answers above, each with its source, and state one piece of evidence that would change your recommendation.
+
+\subsection{Excel data specification}
+Workbook \texttt{week05\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 14 \\
+\sheet{GARCH\_Lab} & a GARCH(1,1) model estimated by formula on 2,975 daily returns from January 2015; the parameters can be re-estimated with Solver. & 2979 \\
+\sheet{Daily\_Market} & 26,360 daily market excess returns and T-bill returns, July 1926 to October 2026. Source: Kenneth R. French Data Library, downloaded 18 December 2026. & 26362 \\
+\sheet{VIX} & 9,643 daily closes of the CBOE Volatility Index, January 1990 to December 2026. Source: CBOE via FRED (series VIXCLS). Copyrighted: cite the source when using it. & 9645 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Daily\_Market: 26,360 daily market excess returns and T-bill returns, July 1926 to October 2026. Source: Kenneth R. French Data Library, downloaded 18 December 2026. VIX: 9,643 daily closes of the CBOE Volatility Index, January 1990 to December 2026. Source: CBOE via FRED (series VIXCLS). Copyrighted: cite the source when using it.
+
+\subsection{Study case}
+\textbf{Question.} Conditional variance, realised variance and the evaluation of risk forecasts
+
+\textbf{Setting.} A risk manager must set tomorrow's 1\% Value-at-Risk for an equity portfolio and decide how much to scale positions next month. Three numbers compete: the volatility of the last month, a model-based forecast, and the VIX, the volatility implied by S\&P 500 option prices \citep{VIXFRED}. Weeks 1 to 4 concerned the mean of returns, which is hard to forecast. The variance is the opposite case. It is easy to forecast, but it is never observed, it changes quickly, and the quantity that matters for risk, the probability of a large loss, depends on its forecast and on the shape of the distribution around it. Three regularities in the 26,360 daily returns of the US market since 1926 \citep{FrenchLibrary} define the problem (Figure 1 of the notes). The first is \emph{volatility clustering}. Returns are almost uncorrelated from one day to the next (first-order autocorrelation 0.046), but their absolute values are strongly correlated (0.30 at one day and still 0.13 at a hundred days): calm and turbulent periods each last for weeks. The 21-day volatility, 17.1\% a year on average, reached about 99\% in 1929, and its other peaks are the crash of 1987, the financial crisis of 2008 and the pandemic of 2020. \citet{Schwert1989} documented these swings and found that they are only loosely related to the volatility of macroeconomic fundamentals. The second is \emph{fat tails}. The excess kurtosis is 16.1, and moves beyond four standard deviations occur on 0.74\% of days, about 117 times more often than under a normal distribution. The third is the \emph{leverage effect}. Today's return is negatively correlated with the size of tomorrow's (-0.093): volatility rises more after falls than after rises.
+
+\textbf{Method.} Section 2, The GARCH family; Section 3, Does the estimator work?; Section 4, Estimates for 1990 to 2026; Section 5, What does ``realised'' mean?; Section 6, The forecast horse race, 2010 to 2026; Section 7, Value-at-Risk; Section 8, Reporting a volatility study.
+
+\textbf{Outputs.} Figure: Left: annualised volatility of the US market over rolling 21-day windows, 1926--2026; Table: Maximum likelihood estimates of a known GARCH(1,1) process; Table: GARCH-family estimates, daily US market excess returns, January 1990 to October 2026; Figure: Left: news impact curves, the variance tomorrow as a function of today's shock with yesterday's variance at its sample mean; Figure: Annualised volatility of the cumulative return over the next $h$ trading days implied by the \texttt{GARCH\_Lab} GARCH(1,1) estimates, from the most turbulent and the calmest day of the 2015--2026 sample (log scale); Table: Out-of-sample variance forecasts, January 2010 to October 2026; Table: Backtest of one-day 1\% Value-at-Risk forecasts, January 2010 to October 2026; Figure: Daily excess returns and 1\% Value-at-Risk forecasts from GJR-GARCH-$t$ and from historical simulation, 2010--2026.
+
+\textbf{Expected interpretation.} Daily returns are nearly unpredictable, but their size is persistent, fat-tailed and larger after falls (W5.1). GARCH models describe this with a few parameters estimated by maximum likelihood; the Student $t$ likelihood and an asymmetric term fit US returns much better (W5.2). Persistence is close to one, so shocks to variance decay over weeks to months, and the estimator recovers known parameters reliably with a few thousand days of data (W5.3). Squared daily returns are too noisy to judge a variance forecast by $R^2$; robust losses such as QLIKE, or realised variance, rank forecasts reliably, and asymmetric GARCH models beat historical and EWMA variance out of sample, while the VIX is informative but biased upwards by the variance risk premium (W5.4). A good VaR model needs both a responsive volatility forecast and a realistic tail; backtests of the rate and the independence of violations reveal which part is missing (W5.5).
+
+\textbf{Discussion questions.} The GJR estimate of $\alpha$ (the response to positive shocks) is essentially zero. What economic mechanisms could make volatility respond to bad news but not to good news? Which of them is the ``leverage'' that gives the effect its name? All models were re-estimated once a year on an expanding window from 1990. What would you gain and lose by using a rolling ten-year window instead?
+
+\subsection{Readings}
+\citet{ABDL2003}; \citet{PoonGranger2003}.
+
+\section{Week 6: Event Studies}\label{sec:w6}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Weeks 1 to 5, in particular OLS inference and clustered standard errors (Week 3). It prepares: Week 10: event studies with a control group.
+
+\begin{enumerate}[label={W6.\arabic*},leftmargin=3.8em]
+\item {\textbf{Specify} estimation and event windows and \textbf{compute} abnormal returns under alternative normal-return models. (Apply; serves CLO3)}
+\item {\textbf{Compute} the cross-sectional, Patell and BMP test statistics and \textbf{explain} what each is robust to. (Apply; serves CLO2, CLO3)}
+\item {\textbf{Measure} the size and power of an event study by simulation on real returns, and \textbf{correct} for event clustering. (Analyse; serves CLO2, CLO4)}
+\item {\textbf{Run} a complete event study, with a CAR plot and a second-stage regression with appropriate standard errors. (Apply; serves CLO3)}
+\item {\textbf{Explain} why long-horizon abnormal returns are a different and harder problem. (Understand; serves CLO4)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & The committee's question & States the case and the logic of an event study & 1 \\
+2 & The design & Defines the windows, the abnormal return and the cumulative abnormal return, and applies them to one event & 1 \\
+3 & Test statistics & Presents four tests of the null hypothesis that the mean CAR is zero & 1 \\
+4 & Do the tests work? Size and power on real returns & Measures the size and power of the four tests in the way \citet{BrownWarner1985} did, by placing events at random in real data & 1 \\
+5 & The market's reaction to the Fed & Measures the market's reaction to the announcements and relates it to the surprise in each decision & 2 \\
+6 & Which industries are exposed? & Studies the cross-section of industry reactions and the second-stage regression that explains it & 2 \\
+7 & Long horizons & Explains why abnormal returns over months or years are much harder to measure than over days & 1 \\
+8 & Reporting an event study & Lists what a reader needs to reproduce and judge an event study & 1 \\
+9 & Key lessons &  & 1 \\
+10 & Questions for discussion &  & 3 \\
+\midrule
+ & Total, with references & & 12 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 2: The design.} Key equations:
+\begin{equation*}
+AR_{i\tau} = R_{i\tau} - \E[R_{i\tau}\mid X_\tau].
+\end{equation*}
+\begin{equation*}
+CAR_i(\tau_1,\tau_2) = \sum_{\tau=\tau_1}^{\tau_2} AR_{i\tau},
+\end{equation*}
+Checkpoint: (a) An industry with $\hat\alpha = 0.02\%$, $\hat\beta = 1.3$ and $s = 1.5\%$ returns $-1.0\%$ on a day when the market returns $-2.0\%$. Compute its abnormal return and $t$ statistic. (b) Why does the estimation window end at day $-31$ rather than day $-1$?
+
+\paragraph{Section 4: Do the tests work? Size and power on real returns.} Checkpoint: (a) A study of 40 firms that all announced on the same day reports a BMP $t$ of 2.6. The average residual correlation is 0.05. Is the effect significant at 5\% after the Kolari-Pynnönen adjustment? (b) Why does Patell's test over-reject when the event raises the variance, while the BMP test does not?
+
+\paragraph{Section 6: Which industries are exposed?.} Checkpoint: (a) Why is the abnormal return of the market model the right dependent variable for the question ``which industries are exposed?'', but the wrong one for ``did the market react?''. (b) In the pooled regression, which observations does clustering by announcement treat as correlated, and why is that assumption justified here?
+
+\paragraph{Section 7: Long horizons.} Key equations:
+\begin{equation*}
+BHAR_i = \prod_{\tau=1}^{H}(1+R_{i\tau}) - \prod_{\tau=1}^{H}(1+\hat R_{i\tau}),
+\end{equation*}
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & An event study by hand & 10 & Secs.~2--3 & W6.1 & -- & 20 \\
+2 & One event in Excel & 12 & Secs.~2--3 & W6.2 & \sheet{Event\_Lab} & 24 \\
+3 & Size and power with few events & 10 & Sec.~4 & W6.3 & -- & 20 \\
+4 & The market and the Fed in Excel & 10 & Sec.~5 & W6.4 & \sheet{Events} & 20 \\
+5 & The second stage and clustering & 10 & Sec.~6 & W6.4 & \sheet{Events} & 20 \\
+6 & Advice & 8 & Sec.~8 & W6.4, W6.5 & -- & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (by hand, 4 parts).} Answer without a computer.
+\paragraph{Problem 2 (excel data, 3 parts).} Use the sheet \texttt{Event\_Lab} of \texttt{week06\_data.xlsx}. On 18 September 2007 the FOMC cut its target by 50 basis points, more than many expected; the market rose by 2.90\%.
+\paragraph{Problem 3 (python, 2 parts).} Using the notebook's functions, repeat the simulation of Part 3 with samples of $N = 10$ and $N = 50$ random (industry, date) pairs, 1,000 samples each, for the abnormal return on day 0.
+\paragraph{Problem 4 (excel data, 3 parts).} Use the sheet \texttt{Events} and the raw market return on day 0 (column I), for the 83 scheduled meetings only.
+\paragraph{Problem 5 (excel data, 3 parts).} Second-stage regressions and clustered standard errors.
+\paragraph{Problem 6 (memo, 0 parts).} Write a memo of at most 200 words to the investment committee of the case on whether to tilt the portfolio towards cyclical industries ahead of FOMC meetings at which a cut is expected. Use at least four numbers from the lecture notes or your answers, each with its source, and state one piece of evidence that would change your advice.
+
+\subsection{Excel data specification}
+Workbook \texttt{week06\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 22 \\
+\sheet{Event\_Lab} & a one-event study with the market model (estimation window, abnormal returns, CAR, t statistics, chart). Change the yellow cells. & 41 \\
+\sheet{Daily} & 9,276 trading days, January 1990 to October 2026. Fama-French daily factors (Mkt-RF, SMB, HML, RF; Mkt = Mkt-RF + RF) and 48 value-weighted industry portfolios. Source: Kenneth R. French Data Library, CRSP vintage October 2026, downloaded 18 December 2026. & 9279 \\
+\sheet{H15} & daily 3-month Treasury bill rate (secondary market) and 2-year and 10-year constant-maturity Treasury yields. Source: Board of Governors of the Federal Reserve System, statistical release H.15, Data Download Program, downloaded 18 December 2026. & 9249 \\
+\sheet{Events} & the 92 changes in the FOMC's target federal funds rate from February 1994 to September 2026, with formulas that look up rate changes and returns on the announcement day. & 104 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Daily: 9,276 trading days, January 1990 to October 2026. Fama-French daily factors (Mkt-RF, SMB, HML, RF; Mkt = Mkt-RF + RF) and 48 value-weighted industry portfolios. Source: Kenneth R. French Data Library, CRSP vintage October 2026, downloaded 18 December 2026. H15: daily 3-month Treasury bill rate (secondary market) and 2-year and 10-year constant-maturity Treasury yields. Source: Board of Governors of the Federal Reserve System, statistical release H.15, Data Download Program, downloaded 18 December 2026.
+
+\subsection{Study case}
+\textbf{Question.} How does the stock market react to the Federal Reserve?
+
+\textbf{Setting.} After every meeting of the Federal Open Market Committee (FOMC), an investment committee asks two questions: did the decision move the stock market, and which industries are exposed to monetary policy? Answering them requires a counterfactual. Stock prices move every day; the question is whether they moved \emph{more} on announcement days than they would have without the announcement. The \emph{event study} provides that counterfactual. \citet{FFJR1969} introduced it to study stock splits, and it has since become the standard design for measuring the value of a corporate action, a regulation or a piece of news \citep{MacKinlay1997,KothariWarner2007}. It rests on market efficiency: if prices adjust quickly to new information, the effect of an event shows up in returns over a few days around it, and can be separated from the returns that would have occurred anyway. The design has three ingredients: a date on which news arrives, a model of normal returns, and a test of whether the difference is too large to be chance. It is also the template for the second half of this course, where a dated intervention, a counterfactual and a difference between the two return in difference-in-differences (Week 10).
+
+\textbf{Method.} Section 2, The design; Section 3, Test statistics; Section 4, Do the tests work? Size and power on real returns; Section 5, The market's reaction to the Fed; Section 6, Which industries are exposed?; Section 7, Long horizons; Section 8, Reporting an event study.
+
+\textbf{Outputs.} Figure: Cumulative market-model abnormal returns of the Banks and Chips industry portfolios around the unscheduled cut of 3 January 2001, with the 95\% band under the null for Chips; Table: Rejection rates of 5\% tests in simulated event studies on real industry returns (\%); Figure: Power of the BMP test as a function of the true abnormal return on day 0, for three event windows; Table: Market abnormal returns around changes in the federal funds target, 1994--2026; Figure: Average cumulative abnormal return of the market from day $-5$ around scheduled hikes, scheduled cuts and unscheduled cuts that are not confounded by other news, with 95\% bands based on the cross-sectional standard error; Table: Market abnormal return on day 0 regressed on the change in Treasury yields; Figure: Market-model abnormal return on the announcement day per 25 bp fall in the 3-month T-bill rate, by industry, with 95\% intervals (HC1); Table: Second-stage regressions: industry responses and ordinary-day rate sensitivity; Figure: Response to a 25 bp surprise cut against the ordinary-day sensitivity of each industry to the 10-year yield, with the fitted line of the second-stage regression; Table: Short-horizon and long-horizon abnormal returns at random dates (no true effect).
+
+\textbf{Expected interpretation.} An event study compares returns around a dated piece of news with a model of what returns would have been without it. The windows, the normal-return model and the date itself are design choices that must be defended (W6.1). The cross-sectional, Patell and BMP tests differ in how they standardise and estimate the variance; BMP is robust to event-induced variance and the Kolari-Pynnönen adjustment to common event dates (W6.2). Simulations on real data show that each test has the right size only under its assumptions, and that short event windows have much more power (W6.3). Fed announcements move the market only through their surprise, which our proxy measures with error; cyclical industries gain and defensive industries lose on surprise cuts, and the second stage needs standard errors clustered by event (W6.4). Over long horizons, small errors in the normal return accumulate and compounded abnormal returns are skewed, so long-run results are fragile (W6.5).
+
+\textbf{Discussion questions.} Our surprise measure is the change in the 3-month T-bill rate over the whole announcement day. What other news on the same day could move the T-bill rate? How would a measure based on federal funds futures in a 30-minute window around the announcement change the results, and what would it still miss? For many years, FOMC statements were released at about 2:15 pm and moved markets within minutes. Is a daily event window too long or too short for these events? What would intraday data add?
+
+\subsection{Readings}
+\citet{MacKinlay1997}; \citet{KothariWarner2007}.
+
+\section{Week 7: The Cross-Section of Returns I}\label{sec:w7}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Weeks 1 to 4, in particular return construction (Week 2) and standard errors with dependent data (Week 3). It prepares: Week 8: factor models and alphas.
+
+\begin{enumerate}[label={W7.\arabic*},leftmargin=3.8em]
+\item {\textbf{Form} and \textbf{evaluate} univariate and bivariate portfolio sorts, and \textbf{explain} the choice of breakpoints and weights. (Apply; serves CLO3)}
+\item {\textbf{Run} Fama-MacBeth regressions on characteristics and \textbf{compute} their standard errors. (Apply; serves CLO2, CLO3)}
+\item {\textbf{Show} that a Fama-MacBeth slope is the return of a long-short portfolio, and \textbf{reconcile} it with a sort. (Analyse; serves CLO3)}
+\item {\textbf{Estimate} factor risk premia with the two-pass procedure and \textbf{correct} their standard errors for estimated betas. (Apply; serves CLO2, CLO3)}
+\item {\textbf{Judge} the evidence for a premium across samples, weighting schemes and methods. (Evaluate; serves CLO5)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & The committee's question & States the case and the two questions that the methods of this week answer & 1 \\
+2 & Portfolio sorts & Defines a sort, explains the choice of breakpoints and weights, and measures the two premia & 1 \\
+3 & Bivariate sorts: where do the premia come from? & Uses two-way sorts to ask whether the premia survive among stocks of similar size & 1 \\
+4 & Fama-MacBeth regressions on characteristics & Introduces the Fama-MacBeth procedure and applies it to the size-B/M and size-momentum portfolios & 2 \\
+5 & Reconciling sorts and regressions & Shows that a Fama-MacBeth slope is a portfolio return and compares it with the sorts & 1 \\
+6 & Risk premia: the two-pass procedure & Asks whether the premia reward exposure to risk factors, and how estimated betas affect inference & 2 \\
+7 & Reporting a cross-sectional study & Lists what a reader needs to judge a reported premium & 1 \\
+8 & Key lessons &  & 1 \\
+9 & Questions for discussion &  & 2 \\
+\midrule
+ & Total, with references & & 11 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 2: Portfolio sorts.} Checkpoint: (a) Why does French form B/M portfolios in June with book equity of the previous fiscal year, rather than in January with book equity of the current one? (b) The value spread is 0.44\% with value weights and 1.11\% with equal weights. Which number should the pension fund use to estimate what it can earn, and why?
+
+\paragraph{Section 4: Fama-MacBeth regressions on characteristics.} Key equations:
+\begin{equation*}
+r_{it} = \gamma_{0t} + \gamma_t' x_{i,t-1} + u_{it}, \qquad i = 1,\dots,N,
+\end{equation*}
+\begin{equation*}
+\hat\gamma = \frac1T\sum_{t=1}^T \hat\gamma_t, \qquad \widehat{\mathrm{se}}(\hat\gamma) = \frac{\hat\sigma(\hat\gamma_t)}{\sqrt T}.
+\end{equation*}
+
+\paragraph{Section 5: Reconciling sorts and regressions.} Key equations:
+\begin{equation*}
+\hat\gamma_t = \sum_i w_{it} r_{it}, \qquad w_{it} = \frac{x_{i,t-1}-\bar x_{t-1}}{\sum_j (x_{j,t-1}-\bar x_{t-1})^2}.
+\end{equation*}
+Checkpoint: (a) Three assets have $\ln(B/M)$ of $-1$, $0$ and $1$. Compute the weights $w_i$ of the Fama-MacBeth slope portfolio and check that they sum to zero and have unit exposure. (b) Why does a Fama-MacBeth regression on individual stocks behave more like an equal-weighted than a value-weighted sort?
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & Calculations by hand & 10 & Secs.~2--5 & W7.1, W7.3 & -- & 20 \\
+2 & Sorts in Excel & 12 & Sec.~2 & W7.1 & \sheet{Sorts\_Lab}, \sheet{Deciles}, \sheet{Firms} & 24 \\
+3 & Fama-MacBeth in Excel and Python & 10 & Secs.~4--5 & W7.2, W7.3 & \sheet{FM\_Lab} & 20 \\
+4 & Bivariate sorts & 10 & Sec.~3 & W7.1 & \sheet{SBM25}, \sheet{SMOM25} & 20 \\
+5 & Risk premia with different test assets & 10 & Sec.~6 & W7.4 & -- & 20 \\
+6 & Advice & 8 & Sec.~7 & W7.5 & -- & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (by hand, 4 parts).} Answer without a computer, showing each step.
+\paragraph{Problem 2 (excel data, 3 parts).} Use the sheets \texttt{Sorts\_Lab}, \texttt{Deciles} and \texttt{Firms} of \texttt{week07\_data.xlsx}.
+\paragraph{Problem 3 (excel data, 3 parts).} Use the sheet \texttt{FM\_Lab} (25 size-B/M portfolios).
+\paragraph{Problem 4 (excel data, 3 parts).} Use the 25 size-B/M and 25 size-momentum portfolios (sheets \texttt{SBM25} and \texttt{SMOM25}), July 1963 to October 2026.
+\paragraph{Problem 5 (interpretation, 2 parts).} Repeat the two-pass procedure of the lab with the 25 size-B/M portfolios alone as test assets, July 1963 to October 2026, for the CAPM and the three-factor model.
+\paragraph{Problem 6 (memo, 0 parts).} Write a memo of at most 200 words to the investment committee of the case on whether to add value and momentum tilts to the fund's large-cap US portfolio. Use at least four numbers from the lecture notes or your answers, each with its source, and state one piece of evidence that would change your advice.
+
+\subsection{Excel data specification}
+Workbook \texttt{week07\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 22 \\
+\sheet{Sorts\_Lab} & mean returns of decile portfolios and the high-minus-low spread for any period (formulas on Deciles). & 18 \\
+\sheet{FM\_Lab} & Fama-MacBeth regressions by formula, one cross-sectional SLOPE per month across the 25 size-B/M portfolios, July 1963 to October 2026. & 772 \\
+\sheet{Deciles} & monthly value- and equal-weighted returns of B/M deciles and prior-return (momentum) deciles, January 1927 to October 2026. & 1201 \\
+\sheet{SBM25} & , SMOM25, SBM100: returns and characteristics of the 25 size-B/M, 25 size-momentum and 100 size-B/M portfolios, July 1963 to October 2026. & 763 \\
+\sheet{SMOM25} &  & 763 \\
+\sheet{SBM100} &  & 763 \\
+\sheet{Firms} & number of firms and average firm size in each decile. Factors: Mkt-RF, SMB, HML, RF and Mom, July 1926 to October 2026. & 1201 \\
+\sheet{Factors} &  & 1207 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Source and timing. Kenneth R. French Data Library, CRSP vintage October 2026, downloaded 18 December 2026. B/M portfolios are formed in June of year t with book equity of the fiscal year ending in t-1 and market equity of December t-1. Momentum portfolios are formed monthly on returns from month -12 to -2. The average market cap of each portfolio is lagged one month so that it is known when the return is earned.
+
+\subsection{Study case}
+\textbf{Question.} Portfolio sorts and Fama-MacBeth regressions: is there a value premium and a momentum premium?
+
+\textbf{Setting.} A pension fund's equity team proposes to add value and momentum tilts to its passive US portfolio. A \emph{value} tilt overweights stocks with a high ratio of book equity to market equity (B/M); a \emph{momentum} tilt overweights stocks with high returns over the past year. \citet{FF1992} documented that high-B/M stocks earned higher average returns than low-B/M stocks, and \citet{JegadeeshTitman1993} that recent winners continued to outperform recent losers. The investment committee asks four questions: how large are the two premia, do they come from small or large stocks, does a regression give the same answer as a sort, and are the premia compensation for risk? The first three questions concern the relation between expected returns and \emph{characteristics}, and are answered with portfolio sorts and Fama-MacBeth regressions. The fourth concerns the relation between expected returns and \emph{risk}, measured by betas on factors, and is answered with the two-pass procedure of \citet{FamaMacBeth1973}. \citet{BEM2016} give a textbook treatment of both. Our data are the portfolios of the French data library \citep{FrenchLibrary}: decile portfolios sorted on B/M and on prior return from January 1927 (1,198 months), and 25 and 100 portfolios formed on size and a second characteristic from July 1963 (760 months).
+
+\textbf{Method.} Section 2, Portfolio sorts; Section 3, Bivariate sorts: where do the premia come from?; Section 4, Fama-MacBeth regressions on characteristics; Section 5, Reconciling sorts and regressions; Section 6, Risk premia: the two-pass procedure; Section 7, Reporting a cross-sectional study.
+
+\textbf{Outputs.} Table: High-minus-low decile returns, January 1927 to October 2026; Figure: Mean monthly return of the B/M deciles (left) and prior-return deciles (right), value-weighted and equal-weighted, July 1963 to October 2026; Figure: Cumulative log return of the value-weighted high-minus-low strategies, January 1927 to October 2026; Table: Mean monthly returns of 25 value-weighted portfolios formed on size and B/M or prior return, July 1963 to October 2026 (\%); Table: Fama-MacBeth regressions of monthly portfolio returns on characteristics, July 1963 to October 2026; Table: Five estimates of the value and momentum premia, July 1963 to October 2026; Table: Two-pass estimates of factor risk premia, 50 portfolios, July 1963 to October 2026; Figure: Actual against predicted mean excess returns of the 50 portfolios under the CAPM (left) and the four-factor model (right); Table: Two-pass estimates in simulated samples from the four-factor model.
+
+\textbf{Expected interpretation.} A portfolio sort measures a premium without assuming linearity; its result depends on timing, breakpoints and weights, and equal-weighted results are dominated by small firms (W7.1). A Fama-MacBeth regression averages monthly cross-sectional slopes, and its standard error is robust to correlation across assets within a month (W7.2). The slope is the return of a long-short portfolio with linear weights, so sorts and regressions on the same assets and the same scale give nearly the same premium (W7.3). The two-pass procedure estimates risk premia from betas; Shanken's correction fixes the standard errors, but errors in variables bias the estimates in short samples, and a high cross-sectional $R^2$ on sorted portfolios proves little (W7.4). The value premium is concentrated in small stocks and weak since 2000; momentum is larger but crash-prone and also weaker recently. A tilt should be judged on big-stock, value-weighted evidence (W7.5).
+
+\textbf{Discussion questions.} The value spread among big stocks is 0.18\% per month and insignificant. Does that mean there is no value premium for a large investor, or that we cannot detect it? How many years of data would be needed to detect a true premium of that size with a $t$ statistic of 2? French's B/M portfolios use NYSE breakpoints. What would change if the breakpoints were computed from all NYSE, AMEX and NASDAQ stocks? Which choice is right for the pension fund, and which for a researcher who wants to know whether investors price B/M?
+
+\subsection{Readings}
+\citet{FamaMacBeth1973}; \citet{BaliEngleMurray2016}.
+
+\section{Week 8: The Cross-Section of Returns II}\label{sec:w8}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Week 7 (sorts, Fama-MacBeth and two-pass regressions) and Week 1 (forking paths). It prepares: Weeks 11--12: research design and prediction.
+
+\begin{enumerate}[label={W8.\arabic*},leftmargin=3.8em]
+\item {\textbf{Interpret} an alpha as a pricing error and \textbf{test} all alphas jointly with the GRS statistic. (Apply; serves CLO3)}
+\item {\textbf{Relate} the GRS statistic to the maximum Sharpe ratio and \textbf{explain} how its size and power depend on the test assets. (Analyse; serves CLO3)}
+\item {\textbf{Run} spanning regressions and \textbf{decide} whether a factor is redundant. (Evaluate; serves CLO3)}
+\item {\textbf{Compute} multiple-testing thresholds and \textbf{explain} why the best of many strategies looks significant even in noise. (Analyse; serves CLO4)}
+\item {\textbf{Quantify} the decay of published anomalies and \textbf{judge} a new one. (Evaluate; serves CLO4, CLO5)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & The committee's question & States the case and the two problems of the week & 1 \\
+2 & Testing a model: the GRS statistic & Defines pricing errors and the joint test, and applies it to five models and five sets of test assets & 2 \\
+3 & Size and power of the GRS test & Asks how the test behaves when its assumptions fail and how its power depends on the number of test assets & 1 \\
+4 & Spanning: is a factor redundant? & Tests whether each factor adds to the others & 1 \\
+5 & Multiple testing & Shows how many tests turn noise into discoveries, and how thresholds correct for them & 3 \\
+6 & Reporting a factor study & Lists what a reader needs to judge a new factor or model & 1 \\
+7 & Key lessons &  & 1 \\
+8 & Questions for discussion &  & 2 \\
+\midrule
+ & Total, with references & & 10 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 2: Testing a model: the GRS statistic.} Key equations:
+\begin{equation*}
+r_{it} = \alpha_i + \beta_i' f_t + \varepsilon_{it}, \qquad t = 1,\dots,T.
+\end{equation*}
+\begin{equation*}
+GRS = \frac{T-N-K}{N}\cdot\frac{\hat\alpha'\hat\Sigma^{-1}\hat\alpha}{1+\bar f'\hat\Omega^{-1}\bar f} \sim F(N,\,T-N-K),
+\end{equation*}
+
+\paragraph{Section 3: Size and power of the GRS test.} Checkpoint: (a) With $T = 708$, $N = 25$ and $K = 3$, a model gives $\hat\alpha'\hat\Sigma^{-1}\hat\alpha = 0.10$ and the factors have $\bar f'\hat\Omega^{-1}\bar f = 0.04$. Compute the GRS statistic. (b) Explain why adding 100 correctly priced portfolios to a set of 25 can make a rejected model look acceptable.
+
+\paragraph{Section 4: Spanning: is a factor redundant?.} Key equations:
+\begin{equation*}
+f_{jt} = a_j + b_j' F_t + e_{jt},
+\end{equation*}
+
+\paragraph{Section 5: Multiple testing.} Checkpoint: (a) With $M = 300$ tests, compute the Bonferroni threshold for a two-sided 5\% test. (b) A new anomaly has an in-sample return of 0.8\% per month and $t = 2.5$. Using the decay estimates of this section, what return would you expect after publication, and how would you judge its $t$ statistic?
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & Calculations by hand & 10 & Secs.~2--5 & W8.1, W8.4 & -- & 20 \\
+2 & The GRS test in Excel and Python & 12 & Secs.~2--3 & W8.1, W8.2 & \sheet{GRS\_Lab} & 24 \\
+3 & The factor zoo in Excel & 10 & Sec.~5 & W8.5 & \sheet{Zoo\_Lab} & 20 \\
+4 & Spanning & 10 & Sec.~4 & W8.3 & \sheet{Factors} & 20 \\
+5 & Data mining & 10 & Sec.~5 & W8.4 & -- & 20 \\
+6 & Advice & 8 & Sec.~6 & W8.5 & -- & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (by hand, 4 parts).} Answer without a computer, showing each step. Use $\Phi^{-1}(0.99975) = 3.48$ and $\Phi^{-1}(0.999917) = 3.76$ where needed.
+\paragraph{Problem 2 (excel data, 3 parts).} Use the sheet \texttt{GRS\_Lab} of \texttt{week08\_data.xlsx}.
+\paragraph{Problem 3 (excel data, 3 parts).} Use the sheet \texttt{Zoo\_Lab}.
+\paragraph{Problem 4 (excel data, 3 parts).} Using the \texttt{Factors} sheet, regress CMA on the market, SMB, HML and RMW factors for 1967--2025, 1967--1995 and 1996--2025.
+\paragraph{Problem 5 (interpretation, 3 parts).} Repeat the data-mining exercise of the lab with 200 noise signals (seed of your choice), using 1967--1999 to select and 2000--2025 to test.
+\paragraph{Problem 6 (memo, 0 parts).} Write a memo of at most 200 words to the investment committee of the case on (i) which model to use as a benchmark and (ii) whether to invest in the new anomaly fund (in-sample return 0.8\% per month, $t = 2.5$). Use at least four numbers from the lecture notes or your answers, each with its source, and state one piece of evidence that would change your advice.
+
+\subsection{Excel data specification}
+Workbook \texttt{week08\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 25 \\
+\sheet{GRS\_Lab} & the Gibbons-Ross-Shanken test of the Fama-French three-factor model on the six size-B/M portfolios, entirely by formula (LINEST, MINVERSE, SUMPRODUCT, F.DIST.RT). & 720 \\
+\sheet{Zoo\_Lab} & published and replicated t statistics of 212 published predictors, in-sample and post-publication returns, and multiple-testing thresholds. & 223 \\
+\sheet{Factors} & Fama-French five factors, momentum and q5 factors, January 1967 to December 2025. & 711 \\
+\sheet{P6} & , SBM25, SOP25, SINV25, SMOM25: value-weighted test portfolios from the French library, January 1967 to December 2025. & 711 \\
+\sheet{SBM25} &  & 711 \\
+\sheet{SOP25} &  & 711 \\
+\sheet{SINV25} &  & 711 \\
+\sheet{SMOM25} &  & 711 \\
+\sheet{Predictors} & monthly long-short returns of the 212 predictors of Chen and Zimmermann (2022), January 1926 to December 2025. & 1203 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Sources. Kenneth R. French Data Library, CRSP vintage October 2026, downloaded 18 December 2026. Hou, Xue and Zhang q5 factors, global-q.org, 2025 release, downloaded 19 December 2026. Chen, A. Y. and Zimmermann, T. (2022), Open source cross-sectional asset pricing, Critical Finance Review 11(2), 207-264; data release 2026.10 (openassetpricing.com), original-paper portfolios, downloaded 19 December 2026 with the openassetpricing package.
+
+\subsection{Study case}
+\textbf{Question.} Factor models, spanning tests and multiple testing: which factors are real?
+
+\textbf{Setting.} A pension fund is offered two products. The first is a multi-factor fund that claims to capture ``all priced factors'': market, size, value, profitability, investment and momentum. The second is built on a recently published anomaly with a $t$ statistic of 2.5. The investment committee asks three questions. Which factor model should serve as the benchmark for evaluating its managers? Does each factor of the multi-factor fund add something the others do not? And how sceptical should it be about the new anomaly? Week 7 estimated the premium attached to a characteristic. This week asks two different questions. The first is whether a \emph{model} prices a set of assets, which is a joint test of all its pricing errors \citep{GRS1989}, and whether a \emph{factor} is needed given the others, which is a spanning test \citep{HubermanKandel1987,BarillasShanken2017}. The second is what a $t$ statistic means when it is the survivor of hundreds of attempts. \citet{HLZ2016} count more than 300 factors published by 2012, and \citet{HXZ2020} and \citet{ChenZimmermann2022} re-examine hundreds of them. We use the Fama-French and momentum factors and test portfolios \citep{FrenchLibrary}, the $q^5$ factors of \citet{HMXZ2021} \citep{GlobalQ}, both from January 1967 to December 2025 (708 months), and the 212 published predictors reconstructed by \citet{ChenZimmermann2022} \citep{OSAP}.
+
+\textbf{Method.} Section 2, Testing a model: the GRS statistic; Section 3, Size and power of the GRS test; Section 4, Spanning: is a factor redundant?; Section 5, Multiple testing; Section 6, Reporting a factor study.
+
+\textbf{Outputs.} Table: GRS tests of five factor models, January 1967 to December 2025; Figure: Alphas (\% per month) of the 25 size-B/M portfolios under the CAPM, the three-factor model and the five-factor model with momentum, January 1967 to December 2025; Figure: Rejection rate of the GRS test at 5\% as a function of the number of test assets, $T = 240$ months, residual standard deviation 2\% and correlation 0.3, one factor; Table: Spanning regressions, January 1967 to December 2025; Figure: Left: in-sample $t$ statistics of 1,000 noise signals, 1967--1999, with the standard normal density; Table: Multiple-testing thresholds and the 212 published predictors; Figure: Published $t$ statistics of 186 predictors (left) and replicated $t$ statistics over the original sample period for all 212 (right); Table: Mean monthly long-short returns of the published predictors in three periods (\%); Figure: Post-publication against in-sample mean long-short returns of the published predictors, with the 45-degree line and the OLS fit.
+
+\textbf{Expected interpretation.} An alpha is a pricing error, and the GRS statistic tests all of them jointly by asking whether the test assets improve the factors' maximum Sharpe ratio (W8.1). The test has close to the right size with real returns, but its power depends on how mispricing is spread across assets, so the test assets must be fixed in advance (W8.2). Spanning regressions show that HML is redundant given profitability and investment, and that the $q^5$ factors span the Fama-French factors but not the reverse (W8.3). With many attempts, pure noise produces $t$ statistics near 3, so thresholds must account for the number of tests; even so, most published predictors survive strict corrections (W8.4). Published anomalies lose about half their return after publication, so a new anomaly's in-sample return overstates what an investor can expect (W8.5).
+
+\textbf{Discussion questions.} The GRS test assumes normal, homoskedastic residuals. Our bootstrap suggests the size is close to correct with real returns. What feature of the bootstrap might hide a problem, and how would you check? The $q^5$ model is not rejected on the profitability portfolios but is rejected on all others. Should the committee choose the model that is rejected least often? What other criteria matter for a benchmark?
+
+\subsection{Readings}
+\citet{HLZ2016}; \citet{FF2015}.
+
+\section{Week 9: Panel Methods in Corporate Finance}\label{sec:w9}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Week 3 (OLS, clustered standard errors) and Week 2 (data construction). It prepares: Week 10: two-way fixed effects.
+
+\begin{enumerate}[label={W9.\arabic*},leftmargin=3.8em]
+\item {\textbf{Decompose} the variation of a panel variable into between and within components and \textbf{state} what each fixed effect removes. (Analyse; serves CLO1, CLO3)}
+\item {\textbf{Estimate} regressions with one, two and high-dimensional fixed effects and \textbf{interpret} their coefficients. (Apply; serves CLO3)}
+\item {\textbf{Explain} why adjusting the dependent variable by group means is biased while fixed effects are not. (Understand; serves CLO4)}
+\item {\textbf{Recognise} the Nickell bias in dynamic panels and \textbf{estimate} a speed of adjustment with instrumental variables. (Analyse; serves CLO4)}
+\item {\textbf{Choose} and \textbf{defend} a fixed-effects specification for a given research question. (Evaluate; serves CLO3, CLO4)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & The CFO's question & States the case and the problem that fixed effects address & 1 \\
+2 & Data & Describes the panel and its construction & 1 \\
+3 & Where is the variation? & Splits each variable into a between-firm and a within-firm part & 1 \\
+4 & A sequence of fixed effects & Estimates the leverage regression under seven specifications & 3 \\
+5 & The variation that remains & Asks how much variation identifies each coefficient, and what measurement error does to it & 1 \\
+6 & Industry-adjusting is not a substitute for fixed effects & Compares adjusting the dependent variable by group means with fixed effects & 1 \\
+7 & Dynamic panels and the speed of adjustment & Estimates how fast firms move towards a target leverage, where fixed effects create their own bias & 1 \\
+8 & High-dimensional fixed effects & Explains how regressions with thousands of fixed effects are computed & 1 \\
+9 & What fixed effects do not fix & Lists the problems that remain after fixed effects, which the rest of the course addresses & 1 \\
+10 & Choosing and reporting a specification & Turns the evidence into rules for practice & 1 \\
+11 & Key lessons &  & 1 \\
+12 & Questions for discussion &  & 2 \\
+\midrule
+ & Total, with references & & 10 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 4: A sequence of fixed effects.} Key equations:
+\begin{equation*}
+\text{lev}_{it} = \beta' x_{it} + f_i + \varepsilon_{it}.
+\end{equation*}
+\begin{equation*}
+\text{lev}_{it} - \overline{\text{lev}}_i = \beta'(x_{it} - \bar x_i) + (\varepsilon_{it} - \bar\varepsilon_i),
+\end{equation*}
+Checkpoint: (a) A regression of leverage on size with firm fixed effects gives a negative coefficient; without fixed effects the coefficient is positive. Describe a pattern in the data that produces both results. (b) Why does the within $R^2$ stay low when the overall $R^2$ rises to 0.73?
+
+\paragraph{Section 7: Dynamic panels and the speed of adjustment.} Key equations:
+\begin{equation*}
+\text{lev}_{it} = \rho\,\text{lev}_{i,t-1} + \beta' x_{i,t-1} + f_i + \tau_t + \varepsilon_{it},
+\end{equation*}
+Checkpoint: (a) In a panel with $T = 6$ years per firm and true $\rho = 0.8$, what bias does the Nickell approximation predict for the fixed-effects estimator? (b) Why is $\text{lev}_{i,t-2}$ a valid instrument for $\Delta\text{lev}_{i,t-1}$, and when would it stop being valid?
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & Calculations by hand & 10 & Secs.~3--7 & W9.1 & -- & 20 \\
+2 & Fixed effects in Excel & 12 & Sec.~4 & W9.2 & \sheet{FE\_Lab} & 24 \\
+3 & Clustering with fixed effects & 10 & Secs.~4--5 & W9.2 & -- & 20 \\
+4 & Industry-adjusting & 10 & Sec.~6 & W9.3 & -- & 20 \\
+5 & Speed of adjustment over time & 10 & Sec.~7 & W9.4 & -- & 20 \\
+6 & Advice & 8 & Sec.~10 & W9.5 & -- & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (by hand, 4 parts).} Answer without a computer, showing each step.
+\paragraph{Problem 2 (excel data, 3 parts).} Use the sheet \texttt{FE\_Lab} of \texttt{week09\_data.xlsx}.
+\paragraph{Problem 3 (interpretation, 2 parts).} Using the full sample of the lab, estimate the regression with firm and year fixed effects.
+\paragraph{Problem 4 (interpretation, 2 parts).} Repeat the comparison of the lab with two-digit industry (not industry-year) groups.
+\paragraph{Problem 5 (interpretation, 2 parts).} Estimate the dynamic model of the lab separately for fiscal years up to 2017 and from 2018 on (lags may come from the previous period).
+\paragraph{Problem 6 (memo, 0 parts).} Write a memo of at most 200 words to the CFO of the case, answering whether her firm's leverage is out of line with its fundamentals and which estimates support your method. Use at least four numbers from the lecture notes or your answers, each with its source, and state one piece of evidence that would change your advice.
+
+\subsection{Excel data specification}
+Workbook \texttt{week09\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 19 \\
+\sheet{FE\_Lab} & pooled OLS, one-way and two-way fixed-effects estimates of a leverage regression by formula, on a balanced panel of 40 firms. & 612 \\
+\sheet{Panel} & 35,747 firm-years of 5,349 US non-financial firms, fiscal years 2010-2024, with the raw accounting items in \$ million. & 35750 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Source.
+
+\subsection{Study case}
+\textbf{Question.} What determines leverage? Fixed effects and the variation that remains
+
+\textbf{Setting.} A CFO asks whether her firm's leverage is out of line with its fundamentals. An analyst estimates the classic regression of leverage on profitability, asset tangibility, size and market-to-book across all US non-financial firms \citep{RajanZingales1995,FrankGoyal2009}. A colleague then adds firm fixed effects ``to control for unobserved heterogeneity'', and the coefficient on size changes sign. Which estimate answers the CFO's question? Panel data, which follow the same firms over several years, allow us to control for any characteristic of a firm that does not change over time, observed or not: management style, industry structure, the founder's preferences. A firm fixed effect does this by comparing each firm with itself. The price is that everything that differs \emph{between} firms is discarded, and the coefficients are identified only from changes \emph{within} firms. \citet{GormleyMatsa2014} argue that the most common error is not to ask what variation remains after the fixed effects. This week we estimate the leverage regression on 29,281 firm-years of 4,408 firms built from the SEC's XBRL filings for 2010--2024 \citep{SECframes}, under a sequence of specifications, and trace how the coefficients move as variation is removed.
+
+\textbf{Method.} Section 2, Data; Section 3, Where is the variation?; Section 4, A sequence of fixed effects; Section 5, The variation that remains; Section 6, Industry-adjusting is not a substitute for fixed effects; Section 7, Dynamic panels and the speed of adjustment; Section 8, High-dimensional fixed effects; Section 9, What fixed effects do not fix; Section 10, Choosing and reporting a specification.
+
+\textbf{Outputs.} Table: Between and within variation, US non-financial firms, 2010--2024; Table: Leverage regressions under seven fixed-effects specifications, 2010--2024; Figure: Coefficients and 95\% confidence intervals (firm-clustered) of the leverage regression under seven fixed-effects specifications; Figure: Leverage against size between firms (firm averages, left) and within firms (deviations from firm and year means, right), in 20 bins of equal size; Table: Variation remaining after fixed effects and illustrative attenuation; Table: Industry-adjusting the dependent variable: simulation with a known coefficient; Table: Estimates of leverage persistence and speed of adjustment, 2010--2024; Table: Estimators of $\rho$ in simulated panels with $\rho = 0.70$; Figure: Distribution of $\hat\rho$ across 200 simulated panels (true $\rho = 0.70$, 8 years).
+
+\textbf{Expected interpretation.} Most of the variation in leverage, tangibility and size is between firms, so firm fixed effects discard most of the information in these variables (W9.1). Coefficients estimated with different fixed effects answer different questions; the sign change of size is a difference in the comparison, not an error (W9.2). Adjusting only the dependent variable by group means is biased, while fixed effects, which adjust both sides, are not (W9.3). In dynamic panels, fixed effects bias the persistence parameter down and OLS biases it up; an instrumental-variables estimator gives an adjustment speed between them (W9.4). The specification should be chosen for the question and reported with the variation it leaves (W9.5).
+
+\textbf{Discussion questions.} Our market-to-book ratio has liabilities in the numerator, as does leverage. How could this create a mechanical relation between the two, and how would you redesign the variable? With firm fixed effects, a firm that appears only once is dropped. Which firms are these likely to be, and how might their exclusion affect the results?
+
+\subsection{Readings}
+\citet{GormleyMatsa2014}; \citet{Wooldridge2010}.
+
+\section{Week 10: Difference-in-Differences}\label{sec:w10}
+
+\subsection{Position and objectives}
+Status: built. The week assumes: Week 9 (fixed effects) and Week 3 (clustered standard errors); Week 6 (event studies). It prepares: Week 11: other designs for causal effects.
+
+\begin{enumerate}[label={W10.\arabic*},leftmargin=3.8em]
+\item {\textbf{Compute} a 2x2 difference-in-differences and \textbf{state} parallel trends as an assumption about counterfactuals. (Apply; serves CLO3)}
+\item {\textbf{Estimate} and \textbf{read} an event-study plot, and \textbf{explain} what pre-treatment coefficients can and cannot show. (Analyse; serves CLO3, CLO4)}
+\item {\textbf{Choose} standard errors for a DiD with serially correlated outcomes. (Evaluate; serves CLO2)}
+\item {\textbf{Decompose} a two-way fixed effects estimate in a staggered design and \textbf{explain} why it can have the wrong sign. (Analyse; serves CLO4)}
+\item {\textbf{Apply} a heterogeneity-robust estimator and \textbf{report} a DiD study. (Evaluate; serves CLO3, CLO6)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{longtable}{@{}lp{0.40\linewidth}p{0.40\linewidth}r@{}}
+\toprule
+Sec. & Title & Purpose & Pages \\
+\midrule
+\endhead
+1 & The tax policy unit's question & States the case and the logic of the design & 1 \\
+2 & The 2x2 design & Defines the estimator and its identifying assumption & 1 \\
+3 & The event study and parallel trends & Examines the pre-treatment evidence and shows how the selection of the treated group can mimic an effect & 2 \\
+4 & Inference with serially correlated outcomes & Shows why DiD standard errors must account for persistence over time & 1 \\
+5 & Staggered adoption & Shows how the standard two-way fixed effects regression fails when units are treated at different times and effects change over time & 3 \\
+6 & Choosing the comparison group & Discusses the choices that determine what a DiD estimate compares & 1 \\
+7 & Reporting a DiD study & Lists what a reader needs to judge a difference-in-differences estimate & 1 \\
+8 & Key lessons &  & 1 \\
+9 & Questions for discussion &  & 2 \\
+\midrule
+ & Total, with references & & 10 \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Section 2: The 2x2 design.} Key equations:
+\begin{equation*}
+\hat\delta = (\bar y_{T,\text{post}} - \bar y_{T,\text{pre}}) - (\bar y_{C,\text{post}} - \bar y_{C,\text{pre}}).
+\end{equation*}
+\begin{equation*}
+\E[y_{it}(0) \mid T,\text{post}] - \E[y_{it}(0)\mid T,\text{pre}] = \E[y_{it}(0)\mid C,\text{post}] - \E[y_{it}(0)\mid C,\text{pre}],
+\end{equation*}
+
+\paragraph{Section 3: The event study and parallel trends.} Key equations:
+\begin{equation*}
+y_{it} = f_i + \tau_t + \sum_{k\ne 2017}\delta_k\,(T_i\times\mathbf{1}[t=k]) + \varepsilon_{it}.
+\end{equation*}
+Checkpoint: (a) Using the means of Table 1 of the notes, compute the 2x2 DiD for leverage. (b) Explain why selecting firms on a high ratio of interest to EBITDA in 2015--2017 can create a fall in that ratio after 2018 even if the law had no effect.
+
+\paragraph{Section 5: Staggered adoption.} Key equations:
+\begin{equation*}
+ATT(g,t) = \big(\bar y_{g,t} - \bar y_{g,g-1}\big) - \big(\bar y_{c,t} - \bar y_{c,g-1}\big),
+\end{equation*}
+Checkpoint: (a) With cohorts treated in 2014 and 2020 and effects that grow over time, explain in words why the comparison ``2020 cohort against 2014 cohort, 2014--2023'' is negative. (b) Why can no estimator identify the effect of the last cohort when there is no never-treated group?
+
+\subsection{Problem set outline}
+\begin{footnotesize}
+\begin{longtable}{@{}lp{0.22\linewidth}lp{0.11\linewidth}p{0.11\linewidth}p{0.29\linewidth}r@{}}
+\toprule
+No. & Title & Marks & Notes & Obj. & Sheets & Min \\
+\midrule
+\endhead
+1 & Calculations by hand & 10 & Secs.~2, 4, 5 & W10.1, W10.3, W10.4 & -- & 20 \\
+2 & The 2x2 design in Excel & 12 & Sec.~2 & W10.1 & \sheet{DiD\_Lab}, \sheet{Firms163j}, \sheet{Panel163j} & 24 \\
+3 & The event study and pre-trends & 10 & Sec.~3 & W10.2 & \sheet{Panel163j} & 20 \\
+4 & Inference with serially correlated outcomes & 10 & Sec.~4 & W10.3 & \sheet{Panel163j} & 20 \\
+5 & Staggered adoption & 10 & Sec.~5 & W10.4, W10.5 & \sheet{Bacon\_Lab}, \sheet{SimPanel} & 20 \\
+6 & Memo & 8 & Sec.~7 & W10.5 & -- & 16 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+\paragraph{Problem 1 (by hand, 3 parts).} Answer without a computer, showing each step.
+\paragraph{Problem 2 (excel data, 3 parts).} Use the sheets \texttt{Firms163j}, \texttt{Panel163j} and \texttt{DiD\_Lab} of \texttt{week10\_data.xlsx}.
+\paragraph{Problem 3 (excel data, 3 parts).} Use the notebook \texttt{week10\_case\_study.ipynb}, Part 3, and the sheet \texttt{Panel163j}.
+\paragraph{Problem 4 (excel data, 3 parts).} Use \texttt{week10\_case\_study.ipynb}, Part 4, and the sheet \texttt{Panel163j}.
+\paragraph{Problem 5 (excel data, 3 parts).} Use the sheets \texttt{SimPanel} and \texttt{Bacon\_Lab}, and \texttt{week10\_case\_study.ipynb}, Part 5.
+\paragraph{Problem 6 (memo, 0 parts).} Write a memo of at most one page to the tax policy unit that asked whether the 2018 limit on interest deductions reduced corporate borrowing. Report the estimates with their uncertainty, state what the evidence can and cannot establish, and recommend one further analysis that would help to answer the question.
+
+\subsection{Excel data specification}
+Workbook \texttt{week10\_data.xlsx}.
+\begin{footnotesize}
+\begin{longtable}{@{}p{0.24\linewidth}p{0.62\linewidth}r@{}}
+\toprule
+Sheet & Content (from the README sheet) & Rows \\
+\midrule
+\endhead
+\sheet{README} &  & 19 \\
+\sheet{DiD\_Lab} & the 2x2 difference-in-differences of interest expense / assets for firms affected and unaffected by the 2018 limit on interest deductibility, by formula and by LINEST. & 30 \\
+\sheet{Bacon\_Lab} & the Goodman-Bacon decomposition of a two-way fixed-effects estimate in a staggered design, by formula, on the simulated panel. & 22 \\
+\sheet{Firms163j} & and Panel163j: 938 firms and 10,135 firm-years, 2012-2023 (REAL DATA). RegData: the non-blank rows used by LINEST. & 941 \\
+\sheet{Panel163j} &  & 10138 \\
+\sheet{RegData} &  & 9662 \\
+\sheet{SimPanel} & 18,108 firm-years of 1,509 firms observed every year 2012-2023, real leverage with a SIMULATED staggered treatment. & 18111 \\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+Sources stated in the README sheet: Bacon\_Lab: the Goodman-Bacon decomposition of a two-way fixed-effects estimate in a staggered design, by formula, on the simulated panel. SimPanel: 18,108 firm-years of 1,509 firms observed every year 2012-2023, real leverage with a SIMULATED staggered treatment. Source.
+
+\subsection{Study case}
+\textbf{Question.} Did limiting interest deductions reduce corporate borrowing?
+
+\textbf{Setting.} The Tax Cuts and Jobs Act of 2017 limited, for tax years from 2018, the deduction of net business interest to 30\% of ``adjusted taxable income'' \citep{IRC163j}. Until 2021 adjusted taxable income was close to EBITDA; from 2022 it is close to EBIT, which tightens the limit. The CARES Act raised the limit to 50\% for 2019 and 2020. A tax policy unit asks whether firms that the limit affected reduced their borrowing. Firms whose interest is high relative to their earnings lost part of their tax shield, so trade-off theory predicts that they would borrow less. Comparing affected firms before and after 2018 is not enough, because many things changed after 2017, including interest rates and the pandemic. Comparing affected with unaffected firms after 2018 is not enough either, because the two groups differ in many ways. \emph{Difference-in-differences} (DiD) combines the two comparisons. It uses the change in unaffected firms as the counterfactual change for affected firms. The design extends the event study of Week 6, which compared returns with a model of normal returns, to outcomes measured over years and to a control group \citep{RobertsWhited2013}.
+
+\textbf{Method.} Section 2, The 2x2 design; Section 3, The event study and parallel trends; Section 4, Inference with serially correlated outcomes; Section 5, Staggered adoption; Section 6, Choosing the comparison group; Section 7, Reporting a DiD study.
+
+\textbf{Outputs.} Table: Difference-in-differences estimates of the effect of the 2018 interest limit; Figure: Event-study coefficients $\delta_k$ of Equation~(3.1) with 95\% confidence intervals (standard errors clustered by firm), for two definitions of the treated group; Table: DiD estimates under alternative treatment definitions and fixed effects; Table: Rejection rates of a placebo law with no effect; Table: Goodman-Bacon decomposition of the static TWFE estimate; Figure: The six 2x2 comparisons of Table 4 of the notes: estimate against weight; Figure: Event-study estimates in the simulated staggered design, with 95\% intervals; Table: Static TWFE and Callaway-Sant'Anna estimates in 200 random cohort assignments.
+
+\textbf{Expected interpretation.} A DiD estimate compares changes, and it identifies an effect only under parallel trends, an untestable assumption about counterfactuals (W10.1). Event-study plots show whether groups moved together before treatment. Selecting the treated group on the pre-period outcome creates pre-trends and can mimic an effect, as in the case of the interest limit (W10.2). With persistent outcomes, standard errors must be clustered at the level of treatment: OLS standard errors reject a placebo law 33.4\% of the time (W10.3). With staggered adoption and effects that grow, TWFE uses already-treated units as controls and can have the wrong sign: -0.043 against a true 0.110 (W10.4). Robust estimators such as Callaway-Sant'Anna recover the truth for the effects they can identify and make clear which effects they cannot (W10.5).
+
+\textbf{Discussion questions.} Our treatment indicator uses gross interest and EBITDA, while the law uses net interest and adjusted taxable income. How would this measurement error affect the estimate? Could it bias it away from zero? Firms with negative EBITDA were excluded, although they were the most constrained by the law. How would including them change the comparison, and what new problems would it create?
+
+\subsection{Readings}
+\citet{BLW2022}; \citet{RobertsWhited2013}.
+
+\section{Week 11: Instrumental Variables and Discontinuities}\label{sec:w11}
+Status: planned, not built.
+
+\subsection{Position and objectives}
+The week builds on OLS consistency (Week 3) and on the identification problems of Weeks 9 and 10, and prepares the contrast between causal and predictive questions of Week 12.
+
+\begin{enumerate}[label={W11.\arabic*},leftmargin=3.8em]
+\item {Estimate a two-stage least squares regression and interpret its coefficient as a local average treatment effect. (Apply; serves CLO3)}
+\item {Diagnose weak instruments with the first-stage $F$ statistic and use inference that remains valid when they are weak. (Evaluate; serves CLO2, CLO4)}
+\item {Argue for or against an exclusion restriction in a published finance application. (Evaluate; serves CLO4, CLO5)}
+\item {Estimate a regression discontinuity and test for manipulation of the running variable. (Apply; serves CLO3, CLO4)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lp{0.3\linewidth}Xr@{}}
+\toprule
+Ch. & Title & Content & Pages \\
+\midrule
+1 & The question & Why OLS fails when the regressor is chosen; the case & 1 \\
+2 & Two-stage least squares & Exclusion, relevance, the Wald estimator, 2SLS & 3 \\
+3 & Whose effect? & Heterogeneous effects, compliers, LATE & 2 \\
+4 & Weak instruments & First-stage $F$, Stock-Yogo critical values, the $tF$ procedure & 2 \\
+5 & Regression discontinuity & Sharp and fuzzy designs, bandwidth, density test & 3 \\
+6 & Study cases & Monetary policy and stocks; the \$75 million public float threshold & 3 \\
+ & References & & 0.5 \\
+\midrule
+ & Total & & 14.5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Chapter 2: Two-stage least squares.} With outcome $y_i$, endogenous regressor $x_i$ and instrument $z_i$, the instrumental variable estimator with one instrument is
+\begin{equation}
+\hat\beta_{IV} = \frac{\widehat{\mathrm{Cov}}(z_i, y_i)}{\widehat{\mathrm{Cov}}(z_i, x_i)},
+\end{equation}
+and with several instruments $Z$ and regressors $X$, $\hat\beta_{2SLS} = (X'P_ZX)^{-1}X'P_Zy$ with $P_Z = Z(Z'Z)^{-1}Z'$. Assumptions: relevance, $\mathrm{Cov}(z_i, x_i) \neq 0$, and exclusion, $\mathrm{Cov}(z_i, \varepsilon_i) = 0$. Toy illustration: a binary instrument with group means of $x$ of 0.2 and 0.6 and of $y$ of 1.0 and 1.8, so $\hat\beta_{IV} = 0.8/0.4 = 2$. Checkpoint: why can the exclusion restriction not be tested with one instrument?
+
+\paragraph{Chapter 3: Whose effect?} With a binary instrument and monotonicity, the IV estimand is the average effect for compliers \citep{ImbensAngrist1994}:
+\begin{equation}
+\beta_{IV} = \frac{\mathbb{E}[y_i \mid z_i = 1] - \mathbb{E}[y_i \mid z_i = 0]}{\mathbb{E}[x_i \mid z_i = 1] - \mathbb{E}[x_i \mid z_i = 0]} = \mathbb{E}[y_i(1) - y_i(0) \mid \text{complier}].
+\end{equation}
+Checkpoint: which firms are the compliers when the instrument is a change in a regulation?
+
+\paragraph{Chapter 4: Weak instruments.} The bias of 2SLS relative to OLS is approximately $1/F$, where $F$ is the first-stage statistic for the excluded instruments \citep{StockYogo2005}; with one instrument, a valid 5\% test of $\beta$ requires a critical value that depends on $F$ \citep{LMMP2022}. Checkpoint: why is $F > 10$ not a guarantee of valid inference?
+
+\paragraph{Chapter 5: Regression discontinuity.} With running variable $s_i$ and cutoff $c$, the sharp design estimates
+\begin{equation}
+\tau = \lim_{s \downarrow c} \mathbb{E}[y_i \mid s_i = s] - \lim_{s \uparrow c} \mathbb{E}[y_i \mid s_i = s]
+\end{equation}
+by local linear regression within a bandwidth $h$ on each side; the fuzzy design divides by the jump in the probability of treatment \citep{LeeLemieux2010,CIT2020}. Manipulation is tested by a jump in the density of $s_i$ at $c$ \citep{McCrary2008}. Checkpoint: why does bunching below a threshold invalidate the design?
+
+\subsection{Problem set outline}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXllllr@{}}
+\toprule
+No. & Title & Type & Ch. & Obj. & Sheet & Min \\
+\midrule
+1 & IV by hand & By hand & 2--3 & W11.1 & -- & 20 \\
+2 & 2SLS in Excel & Excel data & 2 & W11.1 & \sheet{IV\_Lab} & 24 \\
+3 & Weak instruments by simulation & Python & 4 & W11.2 & -- & 20 \\
+4 & Exclusion restrictions in published papers & Interpretation & 2--3 & W11.3 & -- & 20 \\
+5 & A discontinuity in Excel & Excel data & 5 & W11.4 & \sheet{RD\_Lab} & 20 \\
+6 & Memo & Memo & 1--5 & W11.3 & -- & 16 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\paragraph{Problems.} Problem 1 computes the Wald estimator from four group means and states the complier share. Problem 2 runs both stages with \texttt{LINEST} on the event-day data of the case and compares the 2SLS slope with OLS. Problem 3 simulates first stages of decreasing strength and records the rejection rate of a true null with the usual $t$ test. Problem 4 asks students to judge the exclusion restriction of three instruments used in finance. Problem 5 estimates the jump at a cutoff by local linear regression and runs a density test. Problem 6 is a memo to a regulator on what the threshold evidence can establish.
+
+\subsection{Excel data specification}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}llXp{0.16\linewidth}@{}}
+\toprule
+Sheet & Variable & Definition & Unit \\
+\midrule
+\sheet{README} & -- & Sources, retrieval dates, variable dictionary & -- \\
+\sheet{IV\_Lab} & ret, dy2, event & Daily market excess return, change in the two-year Treasury yield, FOMC announcement indicator, 1994--2026 & \%, pp, 0/1 \\
+\sheet{RD\_Lab} & float, filer, outcome & Public float of SEC filers around \$75 million, accelerated-filer status, outcome of the case & \$ million, 0/1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Sources: the Fama-French daily factors \citep{FrenchLibrary}, the Federal Reserve's H.15 release \citep{FedH15} and the FOMC dates of Week 6; public float from the SEC XBRL frames \citep{SECframes}, as in Week 9. A simulated sheet with a known effect accompanies each design.
+
+\subsection{Study case}
+\textbf{Question.} How much do stock prices fall when short-term interest rates rise, and do small firms manage their public float to avoid regulation? \textbf{Setting.} OLS of returns on yield changes mixes monetary news with news that moves both; identification through the higher variance of policy news on FOMC days gives an instrument \citep{RigobonSack2004}. The second case uses the \$75 million public float threshold for accelerated filers, which triggers the auditor attestation of Section 404 of the Sarbanes-Oxley Act \citep{Iliev2010,GWZ2009}. \textbf{Method.} Event-day IV estimator with first-stage diagnostics (Chapters 2 and 4); density test and local linear regression at the threshold (Chapter 5). \textbf{Outputs.} First-stage table; OLS and IV estimates with weak-instrument-robust intervals; histogram of public float around the threshold with the density test. \textbf{Expected interpretation.} The IV estimate is larger in magnitude than OLS and its interval depends on the strength of the first stage; bunching below the threshold shows that firms respond to the rule, which invalidates a naive discontinuity design on outcomes. \textbf{Discussion questions.} Is the FOMC-day instrument excluded if the Fed reacts to the stock market? Which outcome could still be studied at the threshold?
+
+\subsection{Readings}
+\citet{RobertsWhited2013}; \citet{AngristPischke2009}, chapters 4 and 6; \citet{StockYogo2005}; \citet{LeeLemieux2010}.
+
+\section{Week 12: Discrete Outcomes and Machine Learning}\label{sec:w12}
+Status: planned, not built.
+
+\subsection{Position and objectives}
+The week builds on likelihood estimation (Week 5) and out-of-sample evaluation (Week 4), and closes the course by contrasting prediction with the causal designs of Weeks 9 to 11.
+
+\begin{enumerate}[label={W12.\arabic*},leftmargin=3.8em]
+\item {Estimate logit and probit models and report marginal effects rather than coefficients. (Apply; serves CLO3)}
+\item {Estimate a discrete-time hazard model on a firm-year panel. (Apply; serves CLO3)}
+\item {Evaluate predictions out of sample with time-ordered cross-validation and the area under the ROC curve. (Evaluate; serves CLO4, CLO6)}
+\item {Distinguish a prediction question from a causal question and state what each can answer. (Evaluate; serves CLO5)}
+\end{enumerate}
+
+\subsection{Lecture notes outline}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lp{0.3\linewidth}Xr@{}}
+\toprule
+Ch. & Title & Content & Pages \\
+\midrule
+1 & The question & Predicting recessions and defaults & 1 \\
+2 & Binary outcomes & Linear probability, logit and probit models; marginal effects & 3 \\
+3 & Hazard models & Discrete-time hazard on a firm-year panel & 2 \\
+4 & Prediction & Penalised regression, trees, overfitting, time-ordered cross-validation & 3 \\
+5 & Evaluating predictions & ROC curve, AUC, calibration, out-of-sample comparison & 2 \\
+6 & Study case & Does the yield curve predict recessions, and does machine learning help? & 3 \\
+ & References & & 0.5 \\
+\midrule
+ & Total & & 14.5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Chapter 2: Binary outcomes.} With $y_i \in \{0, 1\}$, the logit model is
+\begin{equation}
+\Pr(y_i = 1 \mid x_i) = \Lambda(x_i'\beta) = \frac{1}{1 + e^{-x_i'\beta}},
+\end{equation}
+estimated by maximum likelihood; the marginal effect of regressor $k$ is $\partial \Pr / \partial x_{ik} = \Lambda(x_i'\beta)\,[1 - \Lambda(x_i'\beta)]\,\beta_k$. Toy illustration: $x_i'\beta = 0$ gives a probability of 0.5 and a marginal effect of $\beta_k/4$. Checkpoint: why do logit and probit coefficients differ by a factor of about 1.6 while their marginal effects agree?
+
+\paragraph{Chapter 3: Hazard models.} The discrete-time hazard is the probability of failure in year $t$ given survival to $t$; \citet{Shumway2001} shows that it equals a logit on firm-years, with standard errors that account for the panel:
+\begin{equation}
+h_{it} = \Pr(y_{it} = 1 \mid y_{i,t-1} = 0, x_{i,t-1}) = \Lambda(x_{i,t-1}'\beta).
+\end{equation}
+Checkpoint: why does a single-period model with one observation per firm bias the estimates?
+
+\paragraph{Chapter 4: Prediction.} The lasso minimises $\sum_i \ell(y_i, x_i'\beta) + \lambda \sum_k |\beta_k|$ \citep{Tibshirani1996}; random forests average trees grown on resampled data \citep{Breiman2001}. The penalty $\lambda$ is chosen by cross-validation in which every validation period follows its training period \citep{GKX2020}. Checkpoint: why is random $k$-fold cross-validation invalid for monthly predictors?
+
+\paragraph{Chapter 5: Evaluating predictions.} The ROC curve plots the true-positive rate against the false-positive rate over all cut-offs, and the AUC is the probability that a random positive receives a higher score than a random negative. Checkpoint: why can a model with a high AUC still give badly calibrated probabilities?
+
+\subsection{Problem set outline}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXllllr@{}}
+\toprule
+No. & Title & Type & Ch. & Obj. & Sheet & Min \\
+\midrule
+1 & Marginal effects by hand & By hand & 2 & W12.1 & -- & 20 \\
+2 & A probit in Excel & Excel data & 2 & W12.1 & \sheet{Probit\_Lab} & 24 \\
+3 & A hazard model on simulated firms & Python & 3 & W12.2 & \sheet{Hazard} & 20 \\
+4 & Cross-validation done wrong & Python & 4 & W12.3 & \sheet{Predictors} & 20 \\
+5 & ROC and AUC by hand & By hand & 5 & W12.3 & -- & 20 \\
+6 & Memo: prediction or cause? & Memo & 1--5 & W12.4 & -- & 16 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\paragraph{Problems.} Problem 1 computes probabilities and marginal effects from given coefficients. Problem 2 maximises the probit likelihood of a recession indicator on the term spread with Solver. Problem 3 estimates a hazard model on a simulated firm-year panel with a known effect and compares it with a single-period logit. Problem 4 shows how random cross-validation overstates out-of-sample accuracy. Problem 5 builds an ROC curve from ten scores. Problem 6 asks which of two questions about distress can be answered by a predictive model.
+
+\subsection{Excel data specification}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}llXp{0.16\linewidth}@{}}
+\toprule
+Sheet & Variable & Definition & Unit \\
+\midrule
+\sheet{README} & -- & Sources, retrieval dates, variable dictionary & -- \\
+\sheet{Probit\_Lab} & rec12, spread & Recession within 12 months (NBER dates); 10-year minus 3-month Treasury yield & 0/1, pp \\
+\sheet{Predictors} & 14 predictors & The monthly predictors of Week 4, aligned with the recession indicator & as in Week 4 \\
+\sheet{Hazard} & fail, x1--x3 & Simulated firm-year panel with known hazard coefficients, seed stated & 0/1, as defined \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Sources: Treasury yields from the Federal Reserve's H.15 release \citep{FedH15}; recession dates from the NBER business cycle chronology; predictors from \citet{GoyalData}. The hazard panel is simulated.
+
+\subsection{Study case}
+\textbf{Question.} Does the slope of the yield curve predict US recessions, and do penalised regressions or trees on many predictors predict them better out of sample? \textbf{Setting.} A probit on the term spread is the classic recession model \citep{EstrellaMishkin1998}; machine learning promises more predictors and non-linear effects \citep{GKX2020}. \textbf{Method.} Probit with marginal effects (Chapter 2); expanding-window forecasts from 1970 with lasso logit and a random forest (Chapter 4); ROC curves and AUC (Chapter 5). \textbf{Outputs.} Recession probabilities over time; ROC curves of the three models; a table of out-of-sample AUC and calibration. \textbf{Expected interpretation.} The term spread carries most of the predictive content; the gains from many predictors are small and unstable with few recessions, and none of the models says what would happen if the yield curve were changed by policy. \textbf{Discussion questions.} How many recessions does the sample contain, and what does that imply for model selection? Can a predictive model of default be used to estimate the effect of leverage on default?
+
+\subsection{Readings}
+\citet{Shumway2001}; \citet{GKX2020}.
+
+
+\section{Assessment plan}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}lp{0.16\linewidth}p{0.22\linewidth}X@{}}
+\toprule
+Component & Weight & Due & Covers & Objectives \\
+\midrule
+Problem set 1 & 15\% & Week 5 & Weeks 1--4 & CLO1, CLO2, CLO3 \\
+Problem set 2 & 15\% & Week 9 & Weeks 6--9 & CLO2, CLO3, CLO4 \\
+Replication report & 25\% & Week 11 & Paper assigned in Week 6 & CLO1, CLO4, CLO5, CLO6 \\
+Research project & 35\% & Two weeks after the last session & Whole course & CLO3, CLO4, CLO5, CLO6 \\
+Lab participation & 10\% & Weekly & Weekly problem sets and notebooks & CLO1, CLO2, CLO3, CLO4, CLO6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Each week also has a 60-mark problem set with a solution set. The weekly problem sets are the lab deliverable assessed under lab participation; the instructor decides whether problem sets 1 and 2 are drawn from them or written separately.
+
+\section{Open questions for the instructor}
+The course has no code, and the academic year is 2026--2027. The policies of the syllabus are placeholders. The relation between the weekly problem sets and the two assessed problem sets, and therefore whether solution sets are released to students before the deadlines, is to be decided. The lecture notes of weeks 1--10 have 10 to 14 pages, as asked when they were built; the course-builder default is 15 to 20. The workbooks keep the sheet names used in their notes and problem sets and have no sheet called \sheet{Case}. Weeks 11 and 12 are planned only: their study cases, data and expected interpretations are to be confirmed when the weeks are built. The Week 5 workbook contains the VIX, whose rights belong to Cboe; check its terms before publishing the workbook.
+
+\bibliography{references}
+\end{document}
