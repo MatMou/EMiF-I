@@ -1,0 +1,99 @@
+% Problems and solutions of week 10 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{Calculations by hand [10 marks]}{Sections 2, 4, 5}{W10.1, W10.3, W10.4}{20 min}
+Answer without a computer, showing each step.
+\begin{parts}
+\item Before a tax reform, the mean interest burden (interest expense over assets, in \%) is 4.0 for treated firms and 1.5 for control firms. After the reform it is 3.2 and 1.6. Compute the before-after change of treated firms, the treated-control difference after the reform, and the difference-in-differences. State the assumption under which only the last one identifies the effect of the reform. \marksof{4}
+\item A placebo law switches on half-way through a 12-year panel. The regression residuals of each firm follow an AR(1) process with autocorrelation 0.6. Using the approximation that the variance of a mean of many AR(1) observations is $(1+\rho)/(1-\rho)$ times the variance under independence, by what factor does the OLS standard error understate the true one? A researcher reports $t = 3.0$; what is the approximate correct $t$ statistic? \marksof{3}
+\item Two equal-sized cohorts are treated in 2014 and 2020; the panel runs from 2012 to 2023 and has no never-treated firms. The 2x2 comparison ``2014 cohort against the not-yet-treated 2020 cohort'' gives 0.12 and has weight 1/3 in the two-way fixed effects (TWFE) estimate. The comparison ``2020 cohort against the already-treated 2014 cohort'' gives $-0.09$ and has weight 2/3. Compute the TWFE estimate. Both cohorts have positive effects that grow over time; explain why the second comparison is negative. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) Before-after change of treated firms: $3.2 - 4.0 = \aBefAft$. Treated-control difference after the reform: $3.2 - 1.6 = \aCross$. DiD: $(3.2-4.0)-(1.6-1.5) = \mathbf{\aDid}$ percentage points. The DiD identifies the effect under parallel trends: without the reform, the interest burden of treated firms would have changed by the same amount as that of control firms ($+0.1$). The before-after change also attributes to the reform everything else that changed after it, and the cross-sectional difference mixes the effect with the permanent difference between the groups. \textit{Marking:} 1 per number, 1 for the assumption.
+
+(b) The variance of the pre-post contrast is understated by a factor of about $(1+0.6)/(1-0.6) = \aInfl$, so the standard error is understated by $\sqrt{\aInfl} = \mathbf{\aSeFac}$. The correct $t$ is about $3.0/\aSeFac = \mathbf{\aTrueT}$, not significant at 5\%. \textit{Marking:} 2 for the factor, 1 for the corrected $t$.
+
+(c) TWFE $= \tfrac13(0.12) + \tfrac23(-0.09) = \mathbf{\aTwfe}$. In the second comparison the 2014 cohort serves as the control group from 2014 to 2023. Its effect keeps growing after 2020, so its leverage rises during the 2020 cohort's post-period. The DiD subtracts this rise from the 2020 cohort's change, and the growth of the control's own treatment effect is counted as a negative effect of the 2020 treatment. \textit{Marking:} 1 for the number, 2 for the explanation.
+\end{solution}
+
+\problem{The 2x2 design in Excel [12 marks]}{Section 2}{W10.1}{24 min}
+Use the sheets \texttt{Firms163j}, \texttt{Panel163j} and \texttt{DiD\_Lab} of \texttt{week10\_data.xlsx}.
+\begin{parts}
+\item Explain how column E of \texttt{Firms163j} and column G of \texttt{Panel163j} assign firms to the treated group. Why are the ratios computed over 2015--2017 and not over the full sample? \marksof{3}
+\item With the threshold at 0.30, report the four means of the 2x2 table, the DiD estimate and the \texttt{LINEST} coefficient in cell B15. Explain why the regression coefficient equals the DiD of means exactly. \marksof{4}
+\item Change the threshold in B4 to 0.20 and then to 0.50. Report the number of treated firms and the DiD estimate in each case, and interpret the pattern. Give two explanations, one causal and one not, for why the estimate changes with the threshold. \marksof{5}
+\end{parts}
+\begin{solution}
+(a) Column E of \texttt{Firms163j} sets treated to 1 when the ratio of 2015--2017 interest expense to 2015--2017 EBITDA (columns B to D, \texttt{SUMIFS} on \texttt{Panel163j}) exceeds the threshold in \texttt{DiD\_Lab!B4}; column G of \texttt{Panel163j} copies this indicator to every firm-year with \texttt{INDEX/MATCH}. The ratio is measured before the law, because a treatment indicator built from post-period data would be affected by the law itself: firms that reduced their borrowing in response would be classified as untreated. \textit{Marking:} 2 for the mechanics, 1 for the reason.
+
+(b) Treated firms: \bMeanTPre\ before and \bMeanTPost\ after; control firms: \bMeanCPre\ and \bMeanCPost. The DiD is \textbf{\bDidThirty} percentage points and the \texttt{LINEST} coefficient is the same. With one binary treatment indicator, one binary period indicator and their product, the regression is saturated: its four coefficients reproduce the four cell means exactly, and the interaction coefficient is the DiD of these means. \textit{Marking:} 2 for the numbers, 2 for the argument.
+
+(c) Threshold 0.20: \bNTTwenty\ treated firms, DiD \bDidTwenty. Threshold 0.30: \bNTThirty\ firms, \bDidThirty. Threshold 0.50: \bNTFifty\ firms, \bDidFifty. The estimate is largest at 0.30 and does not rise monotonically with the threshold. Causal reading: the limit binds harder for firms further above 30\%, which should produce a larger response for them, so the decline at 0.50 argues against a pure dose-response. Non-causal reading: firms selected on a high ratio in 2015--2017 include many whose EBITDA was temporarily low; their ratio and their interest burden revert towards the mean whatever the law, and the amount of reversion depends on where the threshold cuts. The group at 0.50 is also small (\bNTFifty\ firms), so its estimate is the least precise. \textit{Marking:} 2 for the numbers, 3 for the two explanations.
+\end{solution}
+
+\problem{The event study and pre-trends [10 marks]}{Section 3}{W10.2}{20 min}
+Use the notebook \texttt{week10\_case\_study.ipynb}, Part 3, and the sheet \texttt{Panel163j}.
+\begin{parts}
+\item Report the event-study coefficients for interest over assets in 2012 and 2023 (reference year 2017) for the baseline treatment definition (2015--2017) and for the alternative definition (2012--2014), and the $p$-values of the joint pre-trend tests. \marksof{3}
+\item Using only fiscal years 2012--2017 and the baseline definition, compute a placebo DiD that pretends the law took effect in 2015 (pre: 2012--2014; post: 2015--2017). Report the estimate and explain what it shows. \marksof{4}
+\item Explain why the sign of the 2012 coefficient differs between the two definitions. What does this imply for the choice of the selection window? \marksof{3}
+\end{parts}
+\begin{solution}
+(a) Baseline definition: 2012 coefficient \EsIntBaseTwelve, 2023 coefficient \EsIntBaseTwentyThree, pre-trend test $p = \PreIntBaseP$. Alternative definition: 2012 coefficient \EsIntEarlyTwelve, 2023 coefficient \EsIntEarlyTwentyThree, pre-trend test $p = \PreIntEarlyP$. \textit{Marking:} 0.5 per number, rounded up.
+
+(b) Placebo DiD $= \mathbf{\cPlacebo}$ percentage points. The interest burden of the treated firms rose relative to the control firms in 2015--2017, before the law, because the firms were selected on high interest relative to EBITDA in exactly those years. A DiD that compares 2018--2023 with 2012--2017 therefore starts from a peak of the treated firms, and part of the post-2018 decline would have happened without the law. \textit{Marking:} 2 for the estimate, 2 for the interpretation.
+
+(c) Each definition selects firms whose interest burden is high during the selection window, so the coefficients are high during that window and lower outside it. With the 2015--2017 window the 2012 coefficient lies before the peak and is negative; with the 2012--2014 window, 2012 is inside the selection window and the coefficient is positive. Selection on the outcome, or on a variable correlated with it, produces mean reversion that looks like a treatment effect. The window should be as far as possible from the period studied, and the analysis should show that the conclusion does not depend on it, for example by bounding the effect under trends extrapolated from the pre-period (Rambachan and Roth, 2023). \textit{Marking:} 2 for the mechanism, 1 for the implication.
+\end{solution}
+
+\problem{Inference with serially correlated outcomes [10 marks]}{Section 4}{W10.3}{20 min}
+Use \texttt{week10\_case\_study.ipynb}, Part 4, and the sheet \texttt{Panel163j}.
+\begin{parts}
+\item Report the rejection rates of the placebo law in Table 3 of the notes under the three methods and explain the result for observations treated as independent. Use the residual autocorrelation reported in the notebook and the approximation of Part A(b) to predict by how much OLS standard errors are too small. \marksof{4}
+\item Collapse the 163(j) data (threshold 0.30, unwinsorised interest over assets) into one pre-period mean and one post-period mean per firm, keeping firms observed in both periods. Compute the DiD as the difference between the mean changes of treated and control firms, its standard error under independence across firms, and the $t$ statistic. \marksof{4}
+\item Compare your collapsed estimate with the 2x2 estimate of Part B and with the clustered TWFE estimate of the notes. Give two reasons for the differences. \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Independent: \BdmIid\%; clustered by firm: \BdmFirm\%; collapsed: \BdmCol\%. With autocorrelated residuals, each firm's twelve observations carry much less information than twelve independent draws, so OLS standard errors are too small and placebo laws appear significant far more often than 5\%. With residual autocorrelation \RhoRes, the factor is about $\sqrt{(1+\RhoRes)/(1-\RhoRes)} = \dInfl$. \textit{Marking:} 1 for the rates, 2 for the explanation, 1 for the factor.
+
+(b) \dCollN\ firms are observed in both periods. The collapsed DiD is $\mathbf{\dColl}$, with standard error \dCollSe\ and $t = \dCollT$. \textit{Marking:} 2 for the estimate, 2 for the standard error and $t$.
+
+(c) The collapsed estimate is much smaller than the 2x2 estimate \bDidThirty\ and is not significant. First, weighting: the collapsed estimator weights every firm equally, while the means of Part B weight firms by their number of firm-years. Second, outliers: the unwinsorised changes have heavy tails (one treated firm's interest burden rises by \dMaxT\ points), and the median change is almost the same for treated (\dMedT) and control firms (\dMedC). With winsorised data (1\% and 99\%), the collapsed estimate is \dCollW\ ($t = \dCollWT$). The clustered TWFE estimate (\TwfeInt, $t = \TwfeIntT$) uses winsorised data and firm fixed effects. The evidence for a decline in the interest burden is therefore weaker than the 2x2 table suggests. \textit{Marking:} 1 per reason.
+\end{solution}
+
+\problem{Staggered adoption [10 marks]}{Section 5}{W10.4, W10.5}{20 min}
+Use the sheets \texttt{SimPanel} and \texttt{Bacon\_Lab}, and \texttt{week10\_case\_study.ipynb}, Part 5.
+\begin{parts}
+\item With the default slopes (0.03, 0.02 and 0.01 per year since treatment for the 2014, 2017 and 2020 cohorts), report the TWFE estimate in G21 and the true average effect in G22. Then set all three slopes to 0.02, then to 0.01, 0.02 and 0.03, then to zero, and report both numbers each time. \marksof{4}
+\item Explain why the TWFE estimate is not zero when all effects are zero, and why it is closest to the truth when the early cohorts have the smallest slopes. \marksof{3}
+\item The Callaway-Sant'Anna estimator gives \CsAll\ in the default simulation, against a true value of \TrueCs\ for the cohort-years it covers, while the overall true average is \TrueAtt. Explain why the two true values differ and what a researcher should report. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) Default: TWFE \eTwBase, true \eAttBase. Equal slopes: TWFE \eTwEqual, true \eAttEqual. Reversed slopes: TWFE \eTwRev, true \eAttRev. Zero effects: TWFE \eTwZero, true \eAttZero. \textit{Marking:} 0.5 per pair, rounded up.
+
+(b) With zero effects, the TWFE estimate reflects only the real leverage data: the cohorts are random draws of real firms, so their leverage paths differ by chance, and TWFE picks up \eTwZero. The bias from forbidden comparisons is the growth of the already-treated cohort's effect during the later cohort's post-period. It is largest when the early cohorts, which serve as forbidden controls, have the steepest effects, and smallest when they have the flattest. Even with reversed slopes TWFE recovers only a fraction of the true effect, because dynamic effects are always partly subtracted. \textit{Marking:} 1 for the zero case, 2 for the slope pattern.
+
+(c) Without a never-treated group, an effect can be estimated only for cohort-years for which some cohort is still untreated: up to 2019. The large effects of the 2014 cohort after 2019, and all effects of the 2020 cohort, are not identified, so the true value for the covered cells (\TrueCs) is below the overall average (\TrueAtt). A researcher should report which cohorts and horizons the estimate covers, show the event-study estimates by horizon, and avoid presenting the covered average as the average effect of the policy. \textit{Marking:} 2 for the reason, 1 for the reporting.
+\end{solution}
+
+\problem{Memo [8 marks]}{Section 7}{W10.5}{16 min}
+Write a memo of at most one page to the tax policy unit that asked whether the 2018 limit on interest deductions reduced corporate borrowing. Report the estimates with their uncertainty, state what the evidence can and cannot establish, and recommend one further analysis that would help to answer the question.
+\begin{solution}
+A good memo states that treated firms' interest burden fell relative to control firms after 2018 (2x2 \bDidThirty\ points; TWFE \TwfeInt, $t = \TwfeIntT$; leverage \TwfeLev, $t = \TwfeLevT$). It then states that the treated firms were selected on a high interest burden in 2015--2017, that their interest burden was already rising relative to controls before the law (pre-trend $p = \PreIntBaseP$; placebo DiD \cPlacebo), and that part of the decline is reversion to the mean. It notes that the estimate depends on the threshold and on the weighting of firms, and that the median firm shows almost no relative change. It concludes that the evidence is consistent with a modest reduction in interest burden but does not establish the size of the effect. The recommended analysis may be a design with a treatment measure far from the outcome window, a dose-response analysis around the 30\% threshold using net interest and adjusted taxable income as the law defines them, the 2022 change from EBITDA to EBIT, or bounds on the effect under trends extrapolated from the pre-period. \textit{Marking:} 3 for the estimates with uncertainty, 3 for the limits of identification, 2 for a feasible recommendation.
+\end{solution}
+
+\section*{References}
+{\small
+Bertrand, M., Duflo, E. and Mullainathan, S. (2004). How much should we trust differences-in-differences estimates? \textit{Quarterly Journal of Economics}, 119(1), 249--275. doi:10.1162/003355304772839588
+
+Callaway, B. and Sant'Anna, P. H. C. (2021). Difference-in-differences with multiple time periods. \textit{Journal of Econometrics}, 225(2), 200--230. doi:10.1016/j.jeconom.2020.12.001
+
+Goodman-Bacon, A. (2021). Difference-in-differences with variation in treatment timing. \textit{Journal of Econometrics}, 225(2), 254--277. doi:10.1016/j.jeconom.2021.03.014
+
+Rambachan, A. and Roth, J. (2023). A more credible approach to parallel trends. \textit{Review of Economic Studies}, 90(5), 2555--2591. doi:10.1093/restud/rdad018
+\par}

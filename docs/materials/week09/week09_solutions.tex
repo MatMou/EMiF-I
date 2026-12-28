@@ -1,0 +1,131 @@
+% Problem set / solution set wrapper (course-builder skill).
+% Filled by scripts/build_problem_set.py; do not edit the %%MARKERS%%.
+\documentclass[11pt,a4paper]{article}
+\usepackage[solutions]{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 9}{Solution set}
+\InputIfFileExists{solution_numbers.tex}{}{}
+
+\title{\textbf{Week 9: Panel Methods in Corporate Finance}\\[4pt]\large Solution set}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\noindent Worked solutions to the problem set of week 9. Equation numbers refer to the lecture notes. Numerical answers are computed from \texttt{week09\_data.xlsx}; final answers are highlighted.
+
+% Problems and solutions of week 9 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{Calculations by hand [10 marks]}{Sections 3--7}{W9.1}{20 min}
+Answer without a computer, showing each step.
+\begin{parts}
+\item A constructed panel has two firms observed for three years. Firm A has size (log assets) 4.0, 4.2 and 4.4 and leverage 0.34, 0.32 and 0.30; firm B has size 7.0, 7.2 and 7.4 and leverage 0.62, 0.60 and 0.58. Without calculating it exactly, state the sign of the pooled OLS slope of leverage on size. Then compute the firm fixed-effects slope with the within transformation. \marksof{4}
+\item A dynamic panel has $T = 6$ years per firm and true persistence $\rho = 0.8$. What bias does the Nickell approximation predict for the fixed-effects estimate of $\rho$, and what speed of adjustment would the fixed-effects estimate imply? \marksof{2}
+\item The true coefficient of $x$ is 0.5 and 40\% of the variance of $x$ is between industries. Approximately what coefficient would a regression of industry-adjusted $y$ on unadjusted $x$ give? \marksof{2}
+\item After firm fixed effects, 10\% of the variance of a regressor remains. Measurement error accounts for 2\% of its total variance and is independent over time. What is the attenuation factor of the fixed-effects estimate? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Positive: firm B is larger and more levered than firm A, and the pooled slope (\aPool) is dominated by this difference between firms. Firm means: A has size \aSizeMeanA\ and leverage \aLevMeanA; B has size \aSizeMeanB\ and leverage \aLevMeanB. Deviations of size are $-0.2, 0, 0.2$ in each firm and of leverage $0.02, 0, -0.02$. $\sum \tilde x\tilde y = \aSxy$, $\sum\tilde x^2 = \aSxx$, so the within slope is $\mathbf{\aFe}$: within each firm, growing larger goes with lower leverage. \textit{Marking:} 1 for the sign, 3 for the within slope.
+
+(b) Bias $\approx -(1+0.8)/(6-1) = \mathbf{\aNickell}$, so $\hat\rho\approx\aNickellRho$, implying a speed of adjustment of about 0.56 a year instead of 0.20. \textit{Marking:} 1 and 1.
+
+(c) AvgE is biased towards zero by roughly the between share: $0.5\times(1-0.4) = \mathbf{\aAvge}$. \textit{Marking:} 2.
+
+(d) The observed within variance is 10\% of the total, of which 2 points are noise: $\lambda = (10-2)/10 = \mathbf{\aAtt}$. \textit{Marking:} 2.
+\end{solution}
+
+\problem{Fixed effects in Excel [12 marks]}{Section 4}{W9.2}{24 min}
+Use the sheet \texttt{FE\_Lab} of \texttt{week09\_data.xlsx}.
+\begin{parts}
+\item Explain the formula in column S (two-way demeaning) and why it removes both firm and year effects exactly in this panel but not in an unbalanced one. \marksof{3}
+\item Report the profitability coefficient under pooled OLS, firm fixed effects and firm and year fixed effects, and the standard error that \texttt{LINEST} reports for the firm fixed-effects coefficient. \marksof{4}
+\item The \texttt{LINEST} standard error is wrong in two ways. Correct it first for the degrees of freedom used by the 40 firm means, then compute the firm-clustered standard error in Python, and comment. \marksof{5}
+\end{parts}
+\begin{solution}
+(a) Column S subtracts the firm mean and the year mean of leverage and adds back the grand mean. In a balanced panel every firm is observed in every year, so the firm means and the year means are orthogonal, and one pass removes both sets of effects exactly. In an unbalanced panel, the year means are computed over different sets of firms, so subtracting them reintroduces firm differences, and the demeaning must be iterated until it converges. \textit{Marking:} 1 for the formula, 2 for the argument.
+
+(b) Pooled \bProfPool; firm fixed effects \textbf{\bProf}; firm and year fixed effects \bProfTwo. \texttt{LINEST} standard error of the firm fixed-effects coefficient: \bSeLinest. \textit{Marking:} 1 per number.
+
+(c) \texttt{LINEST} divides the residual sum of squares by $n-k$, but 40 firm means were also estimated: multiplying by $\sqrt{(n-k)/(n-k-40)} = \bDfFactor$ gives \textbf{\bSeDf}. It also assumes independent errors, while a firm's errors are correlated over time; the firm-clustered standard error is \textbf{\bSeCl}, about one and a half times the \texttt{LINEST} value. The degrees-of-freedom correction is small; the clustering correction is the important one. \textit{Marking:} 2, 2, 1.
+\end{solution}
+
+\problem{Clustering with fixed effects [10 marks]}{Sections 4--5}{W9.2}{20 min}
+Using the full sample of the lab, estimate the regression with firm and year fixed effects.
+\begin{parts}
+\item Report the four coefficients with standard errors clustered by firm, by year, and by firm and year (two-way: $V_{\text{firm}} + V_{\text{year}} - V_{\text{firm}\times\text{year}}$). \marksof{6}
+\item Which clustering would you report, and why is clustering by year alone unreliable here? \marksof{4}
+\end{parts}
+\begin{solution}
+(a) \begin{tabular}[t]{lcccc}
+& Coefficient & s.e.\ firm & s.e.\ year & s.e.\ two-way\\
+Profitability & \cProf & \cProfFirm & \cProfYear & \cProfTwo\\
+Tangibility & \cTang & \cTangFirm & \cTangYear & \cTangTwo\\
+Size & \cSize & \cSizeFirm & \cSizeYear & \cSizeTwo\\
+Market-to-book & \cMb & \cMbFirm & \cMbYear & \cMbTwo\\
+\end{tabular}
+
+\textit{Marking:} 1.5 per row.
+
+(b) Firm clustering accounts for the persistence of a firm's errors, the dominant source of dependence; two-way clustering adds common shocks within a year that the year fixed effects do not remove (for example, shocks that affect industries differently). The two-way standard errors are somewhat larger for profitability, size and market-to-book (size: $t = \cSizeTTwo$ against \cSizeTFirm), so two-way clustering is the safer choice. Clustering by year alone uses only \cYears\ clusters, too few for the cluster-robust variance to be reliable (Week 3), and ignores the within-firm correlation. \textit{Marking:} 2 and 2.
+\end{solution}
+
+\problem{Industry-adjusting [10 marks]}{Section 6}{W9.3}{20 min}
+Repeat the comparison of the lab with two-digit industry (not industry-year) groups.
+\begin{parts}
+\item Report the four coefficients from a regression of industry-adjusted leverage on unadjusted regressors (AvgE) and from a regression with industry fixed effects, and the share of each regressor's variance that is between industries. Check that adjusting both sides gives the fixed-effects estimates. \marksof{6}
+\item Explain the pattern of differences between the two estimators using the between shares. \marksof{4}
+\end{parts}
+\begin{solution}
+(a) \begin{tabular}[t]{lccc}
+& AvgE & Industry FE & Between share\\
+Profitability & \dAvgeProf & \dFeProf & \dShareProf\\
+Tangibility & \dAvgeTang & \dFeTang & \dShareTang\\
+Size & \dAvgeSize & \dFeSize & \dShareSize\\
+Market-to-book & \dAvgeMb & \dFeMb & \dShareMb\\
+\end{tabular}
+
+Demeaning both leverage and the regressors by industry reproduces the fixed-effects coefficients exactly. \textit{Marking:} 1 per row, 2 for the check.
+
+(b) AvgE removes the industry mean of $\beta x$ from $y$ but not from $x$, so it is biased roughly in proportion to the between-industry share of the regressor (and to correlations between regressors). The largest gap is for tangibility, whose between share is \dShareTang: AvgE gives less than half the fixed-effects coefficient. The gaps for size and market-to-book, whose between shares are small, are minor. \textit{Marking:} 4.
+\end{solution}
+
+\problem{Speed of adjustment over time [10 marks]}{Section 7}{W9.4}{20 min}
+Estimate the dynamic model of the lab separately for fiscal years up to 2017 and from 2018 on (lags may come from the previous period).
+\begin{parts}
+\item Report $\hat\rho$ and the implied speed of adjustment with firm and year fixed effects and with Anderson-Hsiao, the average number of years per firm in each subsample, and the Nickell bias predicted with the Anderson-Hsiao estimate of $\rho$. \marksof{6}
+\item Why do the fixed-effects estimates suggest faster adjustment in the subsamples than in the full sample? What would you conclude about a change in the speed of adjustment between the two periods? \marksof{4}
+\end{parts}
+\begin{solution}
+(a) Up to 2017: FE $\hat\rho = \eEarlyFe$ (speed \eEarlySoaFe), Anderson-Hsiao \eEarlyAh\ (speed \eEarlySoaAh), \eEarlyT\ years per firm, predicted Nickell bias \eEarlyNick. From 2018: FE \eLateFe\ (speed \eLateSoaFe), Anderson-Hsiao \eLateAh\ (speed \eLateSoaAh), \eLateT\ years per firm, predicted bias \eLateNick. \textit{Marking:} 3 per period.
+
+(b) The subsamples are shorter panels, so the Nickell bias, about $-(1+\rho)/(T-1)$, is larger, which pushes $\hat\rho$ down and the implied speed up. The fixed-effects estimates are dominated by this bias. The Anderson-Hsiao estimates suggest slower adjustment before 2018 than after, but they are imprecise in short panels; a change in the speed should be tested with the same estimator on comparable panels, with standard errors. \textit{Marking:} 2 and 2.
+\end{solution}
+
+\problem{Advice [8 marks]}{Section 10}{W9.5}{16 min}
+Write a memo of at most 200 words to the CFO of the case, answering whether her firm's leverage is out of line with its fundamentals and which estimates support your method. Use at least four numbers from the lecture notes or your answers, each with its source, and state one piece of evidence that would change your advice.
+\begin{solution}
+A good memo (i) explains that the question compares her firm with peers, so the relevant estimates come from cross-sectional comparisons within industry and year (Table 2, column 4 of the notes), not from firm fixed effects, which compare each firm with itself; (ii) cites the coefficients that would be used to predict her leverage (for example profitability \BProfIy\ and tangibility \BTangIy) and the low $R^2$ (\RsqIy), so that a large deviation from the prediction is common; (iii) explains why the size coefficient changes sign with firm effects (\BSizePool\ against \BSizeFy) and why that does not contradict the peer comparison; (iv) notes that leverage is persistent and adjusts slowly (speed about \SoaAh\ a year, Anderson-Hsiao), so a deviation is not necessarily a problem; (v) warns that the regressions are associations, not targets; and (vi) names evidence that would change the advice, such as a persistent deviation over several years or distress costs specific to her industry. \textit{Marking:} 1 per element (6), 2 for quality of argument and correct citation of numbers.
+\end{solution}
+
+\section*{References}
+{\small
+Anderson, T. W. and Hsiao, C. (1982). Formulation and estimation of dynamic models using panel data. \textit{Journal of Econometrics}, 18(1), 47--82. doi:10.1016/0304-4076(82)90095-1
+
+Gormley, T. A. and Matsa, D. A. (2014). Common errors: How to (and not to) control for unobserved heterogeneity. \textit{Review of Financial Studies}, 27(2), 617--661. doi:10.1093/rfs/hht047
+
+Nickell, S. (1981). Biases in dynamic models with fixed effects. \textit{Econometrica}, 49(6), 1417--1426. doi:10.2307/1911408
+
+Petersen, M. A. (2009). Estimating standard errors in finance panel data sets: Comparing approaches. \textit{Review of Financial Studies}, 22(1), 435--480. doi:10.1093/rfs/hhn053
+\par}
+
+
+\end{document}

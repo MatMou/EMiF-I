@@ -1,0 +1,255 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 9}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week09_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 9: Panel Methods in Corporate Finance}\\[4pt]\large What determines leverage? Fixed effects and the variation that remains}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week09\_case\_study.ipynb} from the workbook \texttt{week09\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\sloppy
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W9.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Decompose} the variation of a panel variable into between and within components and \textbf{state} what each fixed effect removes.
+\item \textbf{Estimate} regressions with one, two and high-dimensional fixed effects and \textbf{interpret} their coefficients.
+\item \textbf{Explain} why adjusting the dependent variable by group means is biased while fixed effects are not.
+\item \textbf{Recognise} the Nickell bias in dynamic panels and \textbf{estimate} a speed of adjustment with instrumental variables.
+\item \textbf{Choose} and \textbf{defend} a fixed-effects specification for a given research question.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Week 3 (OLS, clustered standard errors) and Week 2 (data construction).
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{The CFO's question}
+
+This section states the case and the problem that fixed effects address.
+
+A CFO asks whether her firm's leverage is out of line with its fundamentals. An analyst estimates the classic regression of leverage on profitability, asset tangibility, size and market-to-book across all US non-financial firms \citep{RajanZingales1995,FrankGoyal2009}. A colleague then adds firm fixed effects ``to control for unobserved heterogeneity'', and the coefficient on size changes sign. Which estimate answers the CFO's question?
+
+Panel data, which follow the same firms over several years, allow us to control for any characteristic of a firm that does not change over time, observed or not: management style, industry structure, the founder's preferences. A firm fixed effect does this by comparing each firm with itself. The price is that everything that differs \emph{between} firms is discarded, and the coefficients are identified only from changes \emph{within} firms. \citet{GormleyMatsa2014} argue that the most common error is not to ask what variation remains after the fixed effects. This week we estimate the leverage regression on \NObs\ firm-years of \NFirms\ firms built from the SEC's XBRL filings for 2010--2024 \citep{SECframes}, under a sequence of specifications, and trace how the coefficients move as variation is removed.
+
+\section{Data}\label{sec:data}
+
+This section describes the panel and its construction.
+
+The SEC's XBRL frames provide, for every filer and calendar year, the reported value of an accounting item. We combine total assets, total liabilities, net property, plant and equipment (PP\&E), operating income and the public float (the market value of shares held by non-affiliates), and take SIC codes from the SEC's financial statement data sets. We keep non-financial, non-utility firms with all items available (\NRaw\ firm-years), assets of at least \$10 million and a positive public float (\NOne), leverage between 0 and 1.5, and market-to-book between 0 and 20. The last filter removes \NMbBad\ observations in which the public float is reported on an impossible scale, the kind of data error discussed in Week 2. Ratios are winsorised at the 1st and 99th percentiles. The median firm appears in \MedYears\ of the 15 years: the panel is unbalanced.
+
+The variables are \emph{leverage}, total liabilities over total assets, which includes non-debt liabilities as recommended by \citet{Welch2011}; \emph{profitability}, operating income over assets; \emph{tangibility}, PP\&E over assets; \emph{size}, the log of assets; and \emph{market-to-book}, liabilities plus public float over assets.
+
+\section{Where is the variation?}\label{sec:variation}
+
+This section splits each variable into a between-firm and a within-firm part.
+
+Write each variable as the firm's average plus a deviation, $x_{it} = \bar x_i + (x_{it}-\bar x_i)$. The dispersion of the firm averages $\bar x_i$ is the \textbf{between} variation; the dispersion of the deviations is the \textbf{within} variation. A firm fixed effect removes the between variation entirely. Table~\ref{tab:variation} reports both, and the share of each variable's variance explained by year, industry (two-digit SIC), industry-by-year and firm fixed effects.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Between and within variation, US non-financial firms, 2010--2024}\label{tab:variation}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab1_variation.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Between s.d.: standard deviation of firm averages. Within s.d.: standard deviation of deviations from firm averages. Last four columns: $R^2$ of a regression of the variable on the indicated fixed effects alone. \NObs\ firm-years, \NFirms\ firms. Source: \texttt{week09\_case\_study.ipynb}, Part 2.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Firm fixed effects alone explain \RsqLevFirm\% of the variance of leverage, \RsqTangFirm\% of tangibility and \RsqSizeFirm\% of size, while year effects explain almost nothing. \citet{LRZ2008} documented the same persistence of leverage over decades: firms with high leverage tend to stay highly levered. For the regression, this means that with firm fixed effects the coefficient on size is identified from the \RemSize\% of its variance that is within firms.
+
+\section{A sequence of fixed effects}\label{sec:sequence}
+
+This section estimates the leverage regression under seven specifications.
+
+\subsection{The within transformation}
+
+The model with firm fixed effects is
+\begin{equation}
+\text{lev}_{it} = \beta' x_{it} + f_i + \varepsilon_{it}.
+\end{equation}
+Averaging over time for each firm and subtracting gives
+\begin{equation}
+\text{lev}_{it} - \overline{\text{lev}}_i = \beta'(x_{it} - \bar x_i) + (\varepsilon_{it} - \bar\varepsilon_i),
+\end{equation}
+which no longer contains $f_i$. OLS on the demeaned data is the \emph{within} estimator. By the Frisch-Waugh-Lovell theorem it gives exactly the same $\hat\beta$ as OLS with one dummy variable per firm. With two sets of fixed effects in a balanced panel, subtracting firm means and year means and adding back the grand mean removes both. In an unbalanced panel, or with more sets of effects, the demeaning is repeated until it converges (Section~\ref{sec:hdfe}). Observations alone in their group (\emph{singletons}) are fitted exactly by their own dummy, contribute nothing to $\hat\beta$, and are dropped \citep{Correia2015}. Standard errors are clustered by firm, because the residuals of a firm are correlated over time even after the fixed effect is removed \citep{Petersen2009}.
+
+\subsection{A worked example in Excel}
+
+The sheet \texttt{FE\_Lab} holds 40 firms observed in every year from 2010 to 2024. It builds the variables, subtracts firm means with \texttt{AVERAGEIF}, and subtracts firm and year means for the two-way version, then estimates each regression with \texttt{LINEST}. The profitability coefficient is \LabProfPool\ in pooled OLS, \LabProfFirm\ with firm fixed effects and \LabProfTwo\ with firm and year fixed effects. \texttt{LINEST} on demeaned data gives the right coefficients but the wrong standard errors: it does not count the 40 absorbed firm means as estimated parameters, and it ignores the correlation within firms. For size, its standard error is \LabSizeSeFirm, while the firm-clustered standard error is \LabSizeSeCl, three times larger.
+
+\subsection{Results}
+
+Table~\ref{tab:sequence} and Figure~\ref{fig:sequence} report the seven specifications.
+
+\begin{table}[ht]
+\centering\scriptsize
+\begin{threeparttable}
+\caption{Leverage regressions under seven fixed-effects specifications, 2010--2024}\label{tab:sequence}
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab2_sequence.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Dependent variable: total liabilities over total assets. $t$ statistics in parentheses, standard errors clustered by firm. Fixed effects absorbed by alternating projections; singletons dropped. Within $R^2$: $R^2$ of the demeaned regression. Source: \texttt{week09\_case\_study.ipynb}, Part 3.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_sequence.pdf}
+\caption{Coefficients and 95\% confidence intervals (firm-clustered) of the leverage regression under seven fixed-effects specifications. Source: \texttt{week09\_case\_study.ipynb}, Part 3.}\label{fig:sequence}
+\end{figure}
+
+The \emph{profitability} coefficient is negative in every specification and becomes more negative with firm fixed effects (\BProfPool\ pooled, \BProfFirm\ with firm effects): in years when a firm is more profitable, its leverage is lower, as the pecking-order view predicts. \emph{Tangibility} is positive throughout, but with firm effects alone it is estimated less precisely ($t = \TTangFirm$). \emph{Size} changes sign. Across firms, larger firms have higher leverage (\BSizePool, $t = \TSizePool$). Within a firm, growing larger goes with lower leverage once common year effects are removed (\BSizeFy, $t = \TSizeFy$). The $R^2$ rises from \RsqPool\ to \RsqFirm\ with firm effects, but almost all of the increase comes from the fixed effects: the within $R^2$ stays below 0.1.
+
+Figure~\ref{fig:size} shows the two relations directly. Across firms, average leverage rises with average size, although not linearly: the smallest firms are more levered than mid-sized ones, and a linear regression of firm averages gives a slope of \BetweenSlope. Within firms, after removing firm and year means, the relation is clearly negative, with a slope of \WithinSlope.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig1b_size.pdf}
+\caption{Leverage against size between firms (firm averages, left) and within firms (deviations from firm and year means, right), in 20 bins of equal size. Source: \texttt{week09\_case\_study.ipynb}, Part 3.}\label{fig:size}
+\end{figure}
+
+Neither size coefficient is wrong; they answer different questions. The cross-sectional coefficient describes how leverage differs between large and small firms, which is the relevant comparison for the CFO who asks whether her firm is out of line with its peers. The within coefficient describes how a firm's leverage changes as it grows, which is relevant for predicting what will happen to her firm. With firm effects, any variable that differs between firms but changes little over time is identified from little variation. Its coefficient may also reflect the timing of growth, for example equity issues that finance growth, rather than a target relation.
+
+\begin{checkpoint}
+(a) A regression of leverage on size with firm fixed effects gives a negative coefficient; without fixed effects the coefficient is positive. Describe a pattern in the data that produces both results. (b) Why does the within $R^2$ stay low when the overall $R^2$ rises to \RsqFirm?
+\end{checkpoint}
+
+\section{The variation that remains}\label{sec:remain}
+
+This section asks how much variation identifies each coefficient, and what measurement error does to it.
+
+Table~\ref{tab:remaining} reports the share of each regressor's variance that remains after the fixed effects. Only \RemTang\% of the variance of tangibility and \RemSize\% of size remain after firm fixed effects, against \RemProf\% for profitability and \RemMb\% for market-to-book.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Variation remaining after fixed effects and illustrative attenuation}\label{tab:remaining}
+\input{tables/tab3_remaining.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Share of each variable's variance that remains after demeaning by the fixed effects. Attenuation factor: $\text{var}(x^*)/(\text{var}(x^*)+\sigma_u^2)$ for classical measurement error with variance equal to 2\% of the variable's total variance, in a pooled regression and in a regression with firm fixed effects. Source: \texttt{week09\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Little remaining variation has two costs. Standard errors are larger, as Figure~\ref{fig:sequence} shows for tangibility. And measurement error matters more. If a regressor is observed with classical error, $x = x^* + u$, OLS is biased towards zero by the factor $\lambda = \text{var}(x^*)/(\text{var}(x^*)+\sigma_u^2)$. Error that is independent over time survives the within transformation almost intact, while the true signal loses its between part \citep{GrilichesHausman1986}. With an error variance of 2\% of the total variance, the attenuation factor is 0.98 in a pooled regression but \AttTang\ for tangibility and \AttSize\ for size with firm fixed effects. A small or insignificant fixed-effects coefficient on a slow-moving variable is therefore weak evidence that the variable does not matter.
+
+\section{Industry-adjusting is not a substitute for fixed effects}\label{sec:avge}
+
+This section compares adjusting the dependent variable by group means with fixed effects.
+
+A common shortcut subtracts the industry-year mean from the dependent variable (``industry-adjusted leverage'') and regresses it on the unadjusted regressors. \citet{GormleyMatsa2014} call this estimator AvgE and show that it is biased whenever the regressors are correlated with their own group means, which is almost always. The reason is simple. Subtracting the group mean of $y$ removes the group effect, but it also removes the group mean of $\beta x$; the regressor $x$, which still contains its group mean, is then correlated with an omitted term. Fixed effects subtract the group means from \emph{both} sides, which by the Frisch-Waugh-Lovell theorem is exactly equivalent to adding group dummies.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Industry-adjusting the dependent variable: simulation with a known coefficient}\label{tab:avgesim}
+\input{tables/tab4_avge_sim.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: 500 simulations of 200 groups of 30 observations; $y = x + f_g + e$, where $x$ has a group component (one third of its variance) and the group effect $f_g$ is correlated with it. Source: \texttt{week09\_case\_study.ipynb}, Part 5.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:avgesim} illustrates with a true coefficient of one. Pooled OLS is biased upwards (\SimOls), because the group effect is correlated with $x$. AvgE is biased towards zero (\SimAvge), by roughly the share of the variance of $x$ that is between groups (\SimShare). Fixed effects recover the truth (\SimFe). On our data, regressing industry-year-adjusted leverage on the raw regressors gives a profitability coefficient of \AvgeProf\ and a tangibility coefficient of \AvgeTang, against \BProfIy\ and \BTangIy\ with industry-by-year fixed effects (Table~\ref{tab:sequence}, column 4). The tangibility coefficient is less than half the fixed-effects estimate, because tangibility varies strongly across industries.
+
+\begin{errorbox}
+``We control for industry by using industry-adjusted leverage.'' Adjusting only the dependent variable does not control for industry; it biases every coefficient whose regressor varies across industries. Either include industry fixed effects or adjust both sides of the regression.
+\end{errorbox}
+
+\section{Dynamic panels and the speed of adjustment}\label{sec:dynamic}
+
+This section estimates how fast firms move towards a target leverage, where fixed effects create their own bias.
+
+Trade-off theory predicts that firms move towards a target leverage. A partial-adjustment model writes
+\begin{equation}
+\text{lev}_{it} = \rho\,\text{lev}_{i,t-1} + \beta' x_{i,t-1} + f_i + \tau_t + \varepsilon_{it}, \label{eq:dyn}
+\end{equation}
+where $1-\rho$ is the share of the gap to the target closed each year \citep{FlanneryRangan2006}. Three estimators have different biases. Pooled OLS omits $f_i$, which is positively correlated with $\text{lev}_{i,t-1}$, and overstates $\rho$. Firm fixed effects remove $f_i$, but the demeaned lag $\text{lev}_{i,t-1}-\overline{\text{lev}}_i$ is correlated with the demeaned error, because $\overline{\text{lev}}_i$ contains the later errors. The resulting \citet{Nickell1981} bias is approximately $-(1+\rho)/(T-1)$ and is large in short panels. The \citet{AndersonHsiao1982} estimator first-differences Equation~\eqref{eq:dyn} to remove $f_i$ and instruments $\Delta\text{lev}_{i,t-1}$ with $\text{lev}_{i,t-2}$, which is uncorrelated with $\Delta\varepsilon_{it}$ if the errors are not serially correlated. \citet{ArellanoBond1991} use all available lags as instruments, and \citet{FlanneryHankins2013} compare these estimators in corporate finance panels.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Estimates of leverage persistence and speed of adjustment, 2010--2024}\label{tab:dynamic}
+\input{tables/tab5_dynamic.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Equation~\eqref{eq:dyn} with lagged profitability, tangibility, size and market-to-book and year effects; firm-clustered standard errors. Anderson-Hsiao: first differences, $\Delta\text{lev}_{i,t-1}$ instrumented by $\text{lev}_{i,t-2}$; first-stage $F = \AhF$. Source: \texttt{week09\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Estimators of $\rho$ in simulated panels with $\rho = 0.70$}\label{tab:nickell}
+\input{tables/tab6_nickell_sim.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: 200 simulated panels of 2,000 firms and 8 years with firm effects and an exogenous regressor. Source: \texttt{week09\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Tables~\ref{tab:dynamic} and \ref{tab:nickell} show the three estimators ordered as their biases predict. On our data, pooled OLS gives $\hat\rho = \RhoOls$, an adjustment speed of \SoaOls\ a year; firm fixed effects give \RhoFe, a speed of \SoaFe; and Anderson-Hsiao gives \RhoAh\ (standard error \RhoAhSe), a speed of \SoaAh. In the simulation, where the truth is 0.70, the estimates are \SimRhoOls, \SimRhoFe\ and \SimRhoAh, and the Nickell approximation predicts a fixed-effects bias of \NickellApprox. The fixed-effects estimator is the most precise and the most biased (Figure~\ref{fig:nickell}). The speed of adjustment, a central quantity in the capital-structure debate, depends more on the estimator than on the data.
+
+\begin{checkpoint}
+(a) In a panel with $T = 6$ years per firm and true $\rho = 0.8$, what bias does the Nickell approximation predict for the fixed-effects estimator? (b) Why is $\text{lev}_{i,t-2}$ a valid instrument for $\Delta\text{lev}_{i,t-1}$, and when would it stop being valid?
+\end{checkpoint}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/fig2_nickell.pdf}
+\caption{Distribution of $\hat\rho$ across 200 simulated panels (true $\rho = 0.70$, 8 years). Source: \texttt{week09\_case\_study.ipynb}, Part 6.}\label{fig:nickell}
+\end{figure}
+
+\section{High-dimensional fixed effects}\label{sec:hdfe}
+
+This section explains how regressions with thousands of fixed effects are computed.
+
+The specification with firm and industry-by-year effects absorbs \NFirms\ firm effects and \NIndYr\ industry-year effects. Building a dummy matrix of that width is slow and memory-hungry. Instead, the method of alternating projections subtracts firm means, then industry-year means, then firm means again, until the data stop changing; the slope estimates then equal those of the dummy-variable regression \citep{GuimaraesPortugal2010,Gaure2013,Correia2016}. On a subsample of \HdN\ observations, the two methods give identical coefficients, and alternating projections converge in \HdIter\ iterations while the dummy-variable regression needs \HdCols\ columns; on the full sample it takes \HdFullIter\ iterations. Software such as \texttt{reghdfe} in Stata and \texttt{fixest} in R implement this method with accelerations.
+
+\section{What fixed effects do not fix}\label{sec:limits}
+
+This section lists the problems that remain after fixed effects, which the rest of the course addresses.
+
+Fixed effects remove omitted variables that are constant within the group, and only those. Four problems remain. First, \emph{time-varying omitted variables}: a firm whose investment opportunities improve may both borrow more and become more profitable, and a firm fixed effect does nothing about a shock that arrives in a particular year. Second, \emph{reverse causality}: leverage may affect the regressors as well as respond to them. Higher leverage raises the cost of financial distress and can reduce investment in tangible assets; a firm that issues equity to finance growth grows larger and less levered in the same year. Third, \emph{bad controls}: a regressor that is itself an outcome of the dependent variable, such as a market-to-book ratio that contains liabilities, can create a mechanical relation. Fourth, \emph{measurement error}, which Section~\ref{sec:remain} showed to be amplified by the within transformation.
+
+None of these problems is solved by adding more fixed effects. Each requires variation in the regressor that is unrelated to the error term: a change imposed from outside, such as a regulation that affects some firms and not others (difference-in-differences, Week 10), an instrument that moves the regressor but has no direct effect on the outcome, or a threshold that assigns treatment as if at random (Week 11). Fixed effects are a tool for removing one kind of confounding, not a research design. The regressions of this week describe how leverage co-moves with its determinants under different comparisons; they do not establish that changing profitability would change leverage.
+
+\section{Choosing and reporting a specification}
+
+This section turns the evidence into rules for practice.
+
+A fixed effect is a choice about which comparison identifies the coefficient. Firm effects compare a firm with itself, industry-by-year effects compare firms within the same industry and year, and year effects remove common shocks. The choice should follow from the question: the CFO's question about peers calls for comparisons across firms within industry and year, while a question about how a firm responds to a change calls for firm effects. A report states the fixed effects, the number of observations and singletons dropped, the level of clustering, and the within $R^2$ rather than only the overall $R^2$. It also shows how much variation in the regressor of interest remains after the fixed effects \citep{GormleyMatsa2014}. Dynamic specifications with fixed effects should be estimated with an instrumental-variables or bias-corrected estimator, or at least report the expected Nickell bias.
+
+\section{Key lessons}
+
+Most of the variation in leverage, tangibility and size is between firms, so firm fixed effects discard most of the information in these variables (W9.1). Coefficients estimated with different fixed effects answer different questions; the sign change of size is a difference in the comparison, not an error (W9.2). Adjusting only the dependent variable by group means is biased, while fixed effects, which adjust both sides, are not (W9.3). In dynamic panels, fixed effects bias the persistence parameter down and OLS biases it up; an instrumental-variables estimator gives an adjustment speed between them (W9.4). The specification should be chosen for the question and reported with the variation it leaves (W9.5).
+
+\section{Questions for discussion}
+
+1. Our market-to-book ratio has liabilities in the numerator, as does leverage. How could this create a mechanical relation between the two, and how would you redesign the variable?
+
+2. With firm fixed effects, a firm that appears only once is dropped. Which firms are these likely to be, and how might their exclusion affect the results?
+
+3. Total liabilities include accounts payable and pensions. Would the conclusions about profitability and size change with financial debt over assets? What does \citet{Welch2011} argue?
+
+4. The Anderson-Hsiao estimator assumes that the errors are not serially correlated. How would you test this, and what would you do if the test failed?
+
+5. A colleague includes firm fixed effects in every regression ``to be safe''. Give an example of a question for which this is the wrong choice.
+
+\bibliography{references}
+
+\end{document}

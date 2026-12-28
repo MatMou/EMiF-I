@@ -1,0 +1,249 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 10}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week10_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 10: Difference-in-Differences}\\[4pt]\large Did limiting interest deductions reduce corporate borrowing?}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week10\_case\_study.ipynb} from the workbook \texttt{week10\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\sloppy
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W10.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Compute} a 2x2 difference-in-differences and \textbf{state} parallel trends as an assumption about counterfactuals.
+\item \textbf{Estimate} and \textbf{read} an event-study plot, and \textbf{explain} what pre-treatment coefficients can and cannot show.
+\item \textbf{Choose} standard errors for a DiD with serially correlated outcomes.
+\item \textbf{Decompose} a two-way fixed effects estimate in a staggered design and \textbf{explain} why it can have the wrong sign.
+\item \textbf{Apply} a heterogeneity-robust estimator and \textbf{report} a DiD study.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Week 9 (fixed effects) and Week 3 (clustered standard errors); Week 6 (event studies).
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{The tax policy unit's question}
+
+This section states the case and the logic of the design.
+
+The Tax Cuts and Jobs Act of 2017 limited, for tax years from 2018, the deduction of net business interest to 30\% of ``adjusted taxable income'' \citep{IRC163j}. Until 2021 adjusted taxable income was close to EBITDA; from 2022 it is close to EBIT, which tightens the limit. The CARES Act raised the limit to 50\% for 2019 and 2020. A tax policy unit asks whether firms that the limit affected reduced their borrowing. Firms whose interest is high relative to their earnings lost part of their tax shield, so trade-off theory predicts that they would borrow less.
+
+Comparing affected firms before and after 2018 is not enough, because many things changed after 2017, including interest rates and the pandemic. Comparing affected with unaffected firms after 2018 is not enough either, because the two groups differ in many ways. \emph{Difference-in-differences} (DiD) combines the two comparisons. It uses the change in unaffected firms as the counterfactual change for affected firms. The design extends the event study of Week 6, which compared returns with a model of normal returns, to outcomes measured over years and to a control group \citep{RobertsWhited2013}.
+
+The data are US non-financial, non-utility firms in the SEC's XBRL filings \citep{SECframes}. We keep firms with interest expense, EBITDA (operating income plus depreciation and amortisation) and assets in each of 2015, 2016 and 2017, positive interest and EBITDA, and average assets of at least \$100 million: \NFirmsJ\ firms and \NObsJ\ firm-years from 2012 to 2023. A firm is \emph{treated} if its interest expense over 2015--2017 exceeded 30\% of its EBITDA (\NTreated\ firms); the other \NControl\ firms form the control group. This definition is a proxy. The law uses net interest and taxable income, which the filings do not report consistently, and firms with negative EBITDA are excluded.
+
+\section{The 2x2 design}\label{sec:2x2}
+
+This section defines the estimator and its identifying assumption.
+
+With two groups and two periods, the DiD estimate is
+\begin{equation}
+\hat\delta = (\bar y_{T,\text{post}} - \bar y_{T,\text{pre}}) - (\bar y_{C,\text{post}} - \bar y_{C,\text{pre}}). \label{eq:did}
+\end{equation}
+Write the potential outcome without treatment as $y_{it}(0)$. The first difference removes any fixed difference between the groups; the second removes any change common to both. The estimate equals the average effect of the treatment on the treated if
+\begin{equation}
+\E[y_{it}(0) \mid T,\text{post}] - \E[y_{it}(0)\mid T,\text{pre}] = \E[y_{it}(0)\mid C,\text{post}] - \E[y_{it}(0)\mid C,\text{pre}],
+\end{equation}
+the \textbf{parallel-trends assumption}: without the law, treated firms' outcomes would have changed by as much as control firms' outcomes. The assumption concerns $y(0)$ for treated firms after 2018, which is never observed, so it cannot be tested. It can be made more or less plausible by evidence and argument.
+
+Equation~\eqref{eq:did} equals the coefficient $\delta$ in the regression $y_{it} = \alpha + \beta T_i + \gamma\,\text{Post}_t + \delta\,(T_i\times\text{Post}_t) + \varepsilon_{it}$. With firm and year fixed effects, $y_{it} = f_i + \tau_t + \delta\,(T_i\times\text{Post}_t) + \varepsilon_{it}$, it is the same estimate in a balanced panel and a weighted version in an unbalanced one.
+
+\subsection{A worked example in Excel}
+
+The sheet \texttt{DiD\_Lab} computes Equation~\eqref{eq:did} with \texttt{AVERAGEIFS} for interest expense over assets. The treatment indicator is itself a formula: \texttt{SUMIFS} add each firm's interest and EBITDA over 2015--2017 in the sheet \texttt{Firms163j}, so the threshold in cell B4 can be changed. Treated firms' interest burden fell from \IntTPre\% of assets before 2018 to \IntTPost\% after, while control firms' rose from \IntCPre\% to \IntCPost\%. Without winsorising, the 2x2 estimate is \DidRaw\ percentage points, and \texttt{LINEST} on the treated, post and interaction indicators gives the same number.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Difference-in-differences estimates of the effect of the 2018 interest limit}\label{tab:2x2}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab1_twobytwo.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Means of interest expense over assets (\%) and liabilities over assets, winsorised at 1\% and 99\%. Pre: 2012--2017; post: 2018--2023. Treated: interest expense above 30\% of EBITDA over 2015--2017. TWFE: firm and year fixed effects, $t$ statistic with standard errors clustered by firm. Source: \texttt{week10\_case\_study.ipynb}, Part 2.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:2x2} reports both outcomes. With firm and year fixed effects, the estimates are \TwfeInt\ percentage points of assets for interest expense ($t = \TwfeIntT$) and \TwfeLev\ for leverage ($t = \TwfeLevT$). Taken at face value, affected firms reduced their borrowing.
+
+\section{The event study and parallel trends}\label{sec:es}
+
+This section examines the pre-treatment evidence and shows how the selection of the treated group can mimic an effect.
+
+\subsection{The event-study regression}
+
+The event-study regression replaces the single interaction by one interaction per year, relative to the last pre-treatment year:
+\begin{equation}
+y_{it} = f_i + \tau_t + \sum_{k\ne 2017}\delta_k\,(T_i\times\mathbf{1}[t=k]) + \varepsilon_{it}. \label{eq:es}
+\end{equation}
+The post-treatment coefficients trace the effect over time. The pre-treatment coefficients show whether the groups moved in parallel before the law. Parallel pre-trends make the assumption more plausible but do not prove it, since the groups could diverge after 2017 for other reasons. Their absence does not rescue a design either. Pre-trend tests have low power, and conditioning on passing one biases the estimates that follow \citep{Roth2022}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_event_study.pdf}
+\caption{Event-study coefficients $\delta_k$ of Equation~\eqref{eq:es} with 95\% confidence intervals (standard errors clustered by firm), for two definitions of the treated group. Source: \texttt{week10\_case\_study.ipynb}, Part 3.}\label{fig:es}
+\end{figure}
+
+\subsection{Selection on the pre-period}
+
+Figure~\ref{fig:es} shows a problem that the 2x2 table hides. Treated firms are selected on high interest relative to EBITDA in 2015--2017. Some firms are in that position permanently; others only temporarily, because of a bad year for EBITDA or a debt-financed acquisition. The temporary ones would revert even without the law. With the 2015--2017 definition (navy), treated firms' interest burden \emph{rises} relative to controls before 2017. The coefficient is \EsIntBaseTwelve\ in 2012, and a joint test of the pre-period coefficients rejects zero ($p = \PreIntBaseP$). The selection window itself produces the hump, and the decline after 2018 could partly be its reversal.
+
+An alternative defines treatment on 2012--2014 data (amber), so that the selection years come before a clean pre-period. \Overlap\% of firms are classified the same way. Now treated firms' interest burden and leverage \emph{fall} relative to controls throughout 2012--2017, the reversal of the earlier selection, and the leverage pre-trend is significant ($p = \PreLevEarlyP$). In both cases the decline continues after 2018 and is larger than the pre-trend alone would predict. If the linear pre-trend of the 2012--2014 definition is extrapolated, the average post-2018 effect on interest expense is \AdjIntEarly\ percentage points instead of \PostAvgIntEarly, and the effect on leverage almost disappears (\AdjLevEarly). \citet{RambachanRoth2023} formalise this kind of sensitivity analysis, bounding how far post-treatment violations of parallel trends may differ from pre-treatment ones.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{threeparttable}
+\caption{DiD estimates under alternative treatment definitions and fixed effects}\label{tab:specs}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab2_specs.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Coefficient on treated $\times$ (year $\ge$ 2018); $t$ statistics clustered by firm. Size tercile: tercile of assets in 2017. Source: \texttt{week10\_case\_study.ipynb}, Part 3.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:specs} shows that the static estimates are larger with the 2012--2014 definition and insensitive to comparing firms within size terciles. Static estimates average the pre-trend into the effect, however, so the table cannot settle the question. The honest conclusion for the tax policy unit is that affected firms' interest burden fell after 2018, but the data do not cleanly separate the law from the reversal of temporarily high interest burdens.
+
+\begin{errorbox}
+``The pre-trend coefficients are individually insignificant, so parallel trends holds.'' Insignificant pre-trends are absence of evidence, often with wide confidence intervals; a joint test, a plot of the confidence intervals and a sensitivity analysis are needed. And when the treated group is selected on the outcome or a related variable in the pre-period, a pre-trend is expected by construction.
+\end{errorbox}
+
+\begin{checkpoint}
+(a) Using the means of Table~\ref{tab:2x2}, compute the 2x2 DiD for leverage. (b) Explain why selecting firms on a high ratio of interest to EBITDA in 2015--2017 can create a fall in that ratio after 2018 even if the law had no effect.
+\end{checkpoint}
+
+\section{Inference with serially correlated outcomes}\label{sec:bdm}
+
+This section shows why DiD standard errors must account for persistence over time.
+
+DiD regressions typically use many years of a persistent outcome and a treatment indicator that is switched on for several consecutive years. The errors of a firm are then positively correlated over time, and OLS standard errors that treat each firm-year as independent are far too small. \citet{BDM2004} showed this with placebo laws assigned at random to US states. We do the same with the real leverage of \NSimFirms\ firms observed every year from 2012 to 2023: half of them, chosen at random, are ``treated'' from 2017 by a law that does nothing. The two-way demeaned leverage has a first-order autocorrelation of \RhoRes.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Rejection rates of a placebo law with no effect}\label{tab:bdm}
+\input{tables/tab3_bdm.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: \NPlacebo\ placebo laws assigned to a random half of \NSimFirms\ firms from 2017, leverage 2012--2023, firm and year fixed effects. Source: \texttt{week10\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+With observations treated as independent, the placebo law is ``significant'' in \BdmIid\% of samples, more than six times the nominal rate (Table~\ref{tab:bdm}). Clustering by firm (\BdmFirm\%) or collapsing each firm's data into one pre-period and one post-period mean (\BdmCol\%) restores the correct rate. The rule is to cluster at the level at which treatment is assigned. A law that varies by state requires clustering by state, and with few states a wild cluster bootstrap (Week 3).
+
+\section{Staggered adoption}\label{sec:staggered}
+
+This section shows how the standard two-way fixed effects regression fails when units are treated at different times and effects change over time.
+
+\subsection{The problem}
+
+Many treatments are adopted at different times: states pass laws in different years, firms adopt practices one after another. The workhorse estimator has been the two-way fixed effects (TWFE) regression $y_{it} = f_i + \tau_t + \delta D_{it} + \varepsilon_{it}$, where $D_{it} = 1$ once unit $i$ is treated. \citet{GoodmanBacon2021} shows that its estimate is a weighted average of all 2x2 DiDs that compare groups treated at different times. Some of these comparisons use units treated \emph{earlier} as controls for units treated later. If the effect on the earlier units grows over time, their outcomes rise during the later unit's post-period, and the comparison subtracts that growth from the later unit's effect. With effects that differ across cohorts, the TWFE estimate need not lie between the smallest and largest true effect and can have the wrong sign \citep{dCDH2020,BLW2022}.
+
+\subsection{A simulation on real data}
+
+To see the problem with a known truth, the notebook takes the real leverage of the \NSimFirms\ firms and assigns each at random to a cohort first treated in 2014, 2017 or 2020; no firm is never treated. Each firm's leverage rises by 3, 2 or 1 percentage points, according to its cohort, for each year since treatment, so every treated firm-year has a positive effect. The average effect over treated firm-years is \TrueAtt. The sheet \texttt{SimPanel} holds the data and \texttt{Bacon\_Lab} the decomposition, with the effects as inputs.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Goodman-Bacon decomposition of the static TWFE estimate}\label{tab:bacon}
+\input{tables/tab4_bacon.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Simulated staggered treatment on the real leverage of \NSimFirms\ firms, 2012--2023. Each row is a 2x2 DiD between two cohorts over the years in which one is treated and the other is not, or is already treated. Weights follow \citet{GoodmanBacon2021}, Theorem 1. Source: \texttt{week10\_case\_study.ipynb}, Part 5; \texttt{Bacon\_Lab}.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig2_bacon.pdf}
+\caption{The six 2x2 comparisons of Table~\ref{tab:bacon}: estimate against weight. Source: \texttt{week10\_case\_study.ipynb}, Part 5.}\label{fig:bacon}
+\end{figure}
+
+The static TWFE estimate is \TwStatic\ ($t = \TwStaticT$), negative and significant, against a true average effect of \TrueAtt. Table~\ref{tab:bacon} and Figure~\ref{fig:bacon} show why. The three comparisons with not-yet-treated controls are all positive and contribute \ContribClean. The three comparisons with already-treated controls are all negative, carry \WForbidden\% of the weight and contribute \ContribForbidden. In 200 random assignments of firms to cohorts, the static TWFE estimate is negative in \McTwNeg\% of draws (mean \McTw).
+
+\subsection{One forbidden comparison, step by step}
+
+Take the comparison of the 2020 cohort with the 2014 cohort over 2014--2023, in which the 2014 cohort is already treated throughout. The ``pre'' period for the 2020 cohort is 2014--2019 and the ``post'' period is 2020--2023. The 2020 cohort's simulated effect averages \WeEffLatePost\ in its post period. The 2014 cohort, used as the control, has an effect averaging \WeEffEarlyPre\ in 2014--2019 and \WeEffEarlyPost\ in 2020--2023, because its effect keeps growing. The 2x2 DiD subtracts the control's change, so the effect part of the comparison is
+\[
+\WeEffLatePost - (\WeEffEarlyPost - \WeEffEarlyPre) = \WeEffPart.
+\]
+The real leverage data add \WeNoisePart, for a total of \WeTotal\ (Table~\ref{tab:bacon}). A positive effect for the 2020 cohort is turned into a large negative estimate because the control group is itself on a rising path caused by its own treatment. This is a violation of parallel trends that is created by the estimator, not by the data.
+
+\subsection{Heterogeneity-robust estimators}
+
+The remedy is never to use already-treated units as controls. \citet{CallawaySantAnna2021} estimate a separate effect for each cohort $g$ and year $t$,
+\begin{equation}
+ATT(g,t) = \big(\bar y_{g,t} - \bar y_{g,g-1}\big) - \big(\bar y_{c,t} - \bar y_{c,g-1}\big),
+\end{equation}
+where $c$ are the cohorts not yet treated in year $t$ (or never treated), and average these effects with explicit weights, for example by years since treatment. The \emph{stacked} estimator of \citet{CDLZ2019} builds one clean dataset per cohort, with only not-yet-treated controls within a fixed window, and estimates an event study on the stacked data with dataset-specific fixed effects. \citet{SunAbraham2021} interact relative-time indicators with cohort indicators, and \citet{BJS2024} impute each treated unit's untreated outcome from untreated observations. All four avoid the forbidden comparisons.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig3_staggered_es.pdf}
+\caption{Event-study estimates in the simulated staggered design, with 95\% intervals. TWFE: relative-time indicators with firm and year fixed effects. Callaway-Sant'Anna: not-yet-treated controls, firm bootstrap. Stacked: one dataset per cohort, window $-3$ to $+2$. The true effect averages over all cohorts observed at each horizon; at long horizons only the 2014 cohort is observed. Source: \texttt{week10\_case\_study.ipynb}, Part 5.}\label{fig:stag}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Static TWFE and Callaway-Sant'Anna estimates in 200 random cohort assignments}\label{tab:mc}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab5_mc.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Real leverage of \NSimFirms\ firms with simulated effects; firms reassigned at random to cohorts 2014, 2017 and 2020 in each draw. The Callaway-Sant'Anna overall effect averages $ATT(g,t)$ over the cohort-years that have not-yet-treated controls, weighted by cohort size; its true value is the average effect over the same cells. Source: \texttt{week10\_case\_study.ipynb}, Part 5.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Figure~\ref{fig:stag} and Table~\ref{tab:mc} compare the estimators. The Callaway-Sant'Anna overall effect is \CsAll\ (standard error \CsAllSe), against a true value of \TrueCs\ for the same cohort-years, and it is unbiased across the 200 draws. The stacked and Callaway-Sant'Anna event studies track the true dynamic effects (\CsETwo\ and \StETwo\ two years after treatment, against \TrETwo\ averaged over all cohorts). Here the dynamic TWFE event study is much closer to the truth than the static regression, because it does not average early and late effects into one coefficient. It is still a weighted mixture of cohorts and can be contaminated by effects at other horizons \citep{SunAbraham2021}. With no never-treated group, robust estimators can only identify effects while some cohort remains untreated, here until 2019. The effects of the 2020 cohort, and long-run effects, are not identified without further assumptions. Robust estimators make this visible, whereas TWFE silently fills the gap with forbidden comparisons.
+
+\begin{checkpoint}
+(a) With cohorts treated in 2014 and 2020 and effects that grow over time, explain in words why the comparison ``2020 cohort against 2014 cohort, 2014--2023'' is negative. (b) Why can no estimator identify the effect of the last cohort when there is no never-treated group?
+\end{checkpoint}
+
+\section{Choosing the comparison group}
+
+This section discusses the choices that determine what a DiD estimate compares.
+
+Three choices matter beyond the estimator. \emph{Never-treated or not-yet-treated controls.} Never-treated units allow effects to be estimated at all horizons, but they may differ more from the treated units; not-yet-treated units are often more similar, because they eventually choose or receive the same treatment, but they disappear as adoption spreads. \emph{Anticipation.} If firms adjust before the treatment takes effect, for example after the law is passed in December 2017 but before it applies in 2018, the reference period is already contaminated, and the base year should be moved earlier. \emph{Spillovers.} If treatment affects control units, through competition, prices or credit supply, the control group no longer measures the counterfactual, and the estimate mixes the direct effect with the spillover. In the 163(j) case, a lender that reprices credit for all borrowers after the law would violate this assumption.
+
+Finally, many treatments have an intensity: the interest limit binds more for a firm whose interest is 80\% of EBITDA than for one at 35\%. A dose-response design, which compares firms with different intensities, can strengthen a causal interpretation if the effect rises with the dose, but it requires a stronger version of parallel trends across doses.
+
+\section{Reporting a DiD study}
+
+This section lists what a reader needs to judge a difference-in-differences estimate.
+
+A credible DiD study explains why treatment was assigned when and where it was, and why that assignment is unrelated to future changes in the outcome. It shows the event-study plot with confidence intervals for the full pre-period, a joint test of the pre-period coefficients, and a sensitivity analysis for violations of parallel trends. It defines the treated group from information that predates the outcome window and is not mechanically related to the outcome. It clusters standard errors at the level of treatment assignment. With staggered timing it reports a heterogeneity-robust estimator, a Goodman-Bacon decomposition of any TWFE estimate, and the cohorts and horizons that are identified. It discusses concurrent events, here the CARES Act changes in 2019--2020, the switch to EBIT in 2022, the pandemic and rising interest rates, and asks whether they affected treated and control firms differently.
+
+\section{Key lessons}
+
+A DiD estimate compares changes, and it identifies an effect only under parallel trends, an untestable assumption about counterfactuals (W10.1). Event-study plots show whether groups moved together before treatment. Selecting the treated group on the pre-period outcome creates pre-trends and can mimic an effect, as in the case of the interest limit (W10.2). With persistent outcomes, standard errors must be clustered at the level of treatment: OLS standard errors reject a placebo law \BdmIid\% of the time (W10.3). With staggered adoption and effects that grow, TWFE uses already-treated units as controls and can have the wrong sign: \TwStatic\ against a true \TrueAtt\ (W10.4). Robust estimators such as Callaway-Sant'Anna recover the truth for the effects they can identify and make clear which effects they cannot (W10.5).
+
+\section{Questions for discussion}
+
+1. Our treatment indicator uses gross interest and EBITDA, while the law uses net interest and adjusted taxable income. How would this measurement error affect the estimate? Could it bias it away from zero?
+
+2. Firms with negative EBITDA were excluded, although they were the most constrained by the law. How would including them change the comparison, and what new problems would it create?
+
+3. The law applied to all large US firms, and our control group consists of firms with low interest relative to EBITDA. Could the law have affected the control firms too, for example through competition or credit supply? What would that do to the estimate?
+
+4. Suggest a design that uses the variation in the threshold over time (EBITDA until 2021, EBIT from 2022) to strengthen identification.
+
+5. In the staggered simulation, the dynamic TWFE event study was close to the truth. Construct a pattern of effects across cohorts for which it would not be.
+
+\bibliography{references}
+
+\end{document}
