@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empirical Methods in Finance I</title>
+<meta name="description" content="A twelve-week master&#x27;s course on empirical research methods in finance: research design, data and inference.">
+<meta property="og:title" content="Empirical Methods in Finance I">
+<meta property="og:description" content="A twelve-week master&#x27;s course on empirical research methods in finance: research design, data and inference.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="index.html#schedule" aria-current="page">Schedule</a><a href="syllabus.html">Syllabus</a><a href="index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1>Empirical Methods in Finance I</h1>
+      <p class="hero-sub">A twelve-week master's course on producing and evaluating empirical evidence in finance: how a sample is built, what a standard error means, and when a coefficient can be read as an effect.</p>
+      <div class="actions">
+        <a class="button primary" href="weeks/week01.html">Start with Week 1</a>
+        <a class="button" href="syllabus.html">Read the syllabus</a>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <picture>
+        <source srcset="assets/premium.png" media="(prefers-reduced-motion: reduce)">
+        <img class="hero-figure" src="assets/premium.gif" width="1080" height="800" alt="Animated chart of one dollar invested in US stocks and in Treasury bills from 1926 to 2026, with the estimated equity premium and its confidence interval narrowing as the sample grows">
+      </picture>
+    </figure>
+  </div>
+</section>
+
+<section class="facts" aria-label="Course at a glance">
+  <div class="wrap">
+    <dl class="fact-grid">
+      <div><dt>Level</dt><dd>Master's in finance</dd></div>
+      <div><dt>Length</dt><dd>Twelve weeks, with one session of three hours per week: lecture and Python lab</dd></div>
+      <div><dt>Each week</dt><dd>Lecture notes, a problem set with Excel data, a solution set and a study-case notebook</dd></div>
+      <div><dt>Prerequisites</dt><dd>Introductory econometrics, introductory asset pricing and basic Python</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="lenses-section">
+  <div class="wrap">
+    <h2>Four questions asked of every empirical result</h2>
+    <div class="lenses"><div class="lens"><h3>Estimand</h3><p>Which population quantity does the number measure, and does it answer the question asked? Three correct equity premia can differ by two percentage points.</p></div><div class="lens"><h3>Sample</h3><p>How was the sample built, and what does each filter do to the estimate? Survivorship, look-ahead and breakpoints can create a premium that does not exist.</p></div><div class="lens"><h3>Inference</h3><p>Does the standard error match the dependence in the data, and how many specifications were tried before this one? Both decide what a t statistic means.</p></div><div class="lens"><h3>Identification</h3><p>Which assumption turns a coefficient into an effect, and what would have to be true for the result to be spurious? A control group is only as good as its parallel trend.</p></div></div>
+  </div>
+</section>
+
+<section id="schedule" class="schedule">
+  <div class="wrap">
+    <div class="schedule-head">
+      <h2>Schedule</h2>
+      <p class="legend">The small chart beside each week shows its main method: <span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Sampling distribution"><title>Sampling distribution</title><path class="g-main" d="M4 24.3 L5 24.0 L6 23.6 L7 23.1 L8 22.4 L9 21.6 L10 20.6 L11 19.5 L12 18.2 L13 16.7 L14 15.1 L15 13.5 L16 11.8 L17 10.3 L18 8.9 L19 7.7 L20 6.8 L21 6.2 L22 6.0 L23 6.2 L24 6.8 L25 7.7 L26 8.9 L27 10.3 L28 11.8 L29 13.5 L30 15.1 L31 16.7 L32 18.2 L33 19.5 L34 20.6 L35 21.6 L36 22.4 L37 23.1 L38 23.6 L39 24.0 L40 24.3"/><path class="g-accent" d="M22 2 V25"/><circle class="g-dot" cx="12" cy="26.5" r="1.3"/><circle class="g-dot" cx="16" cy="26.5" r="1.3"/><circle class="g-dot" cx="19" cy="26.5" r="1.3"/><circle class="g-dot" cx="21" cy="26.5" r="1.3"/><circle class="g-dot" cx="23" cy="26.5" r="1.3"/><circle class="g-dot" cx="24" cy="26.5" r="1.3"/><circle class="g-dot" cx="27" cy="26.5" r="1.3"/><circle class="g-dot" cx="31" cy="26.5" r="1.3"/></svg> sampling distribution</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Compounding"><title>Compounding</title><path class="g-axis" d="M2 26.5 H42"/><path class="g-accent" d="M3 26 L41 16"/><path class="g-main" d="M3 26.0 L4 25.8 L5 25.7 L6 25.5 L7 25.3 L8 25.1 L9 24.9 L10 24.6 L11 24.4 L12 24.1 L13 23.9 L14 23.6 L15 23.2 L16 22.9 L17 22.6 L18 22.2 L19 21.8 L20 21.4 L21 21.0 L22 20.5 L23 20.0 L24 19.5 L25 18.9 L26 18.4 L27 17.7 L28 17.1 L29 16.4 L30 15.7 L31 14.9 L32 14.0 L33 13.2 L34 12.2 L35 11.3 L36 10.2 L37 9.1 L38 7.9 L39 6.7 L40 5.4 L41 4.0"/></svg> compounding</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Clustered data"><title>Clustered data</title><ellipse class="g-dash" cx="9" cy="18" rx="7" ry="6"/><circle class="g-node" cx="6" cy="17" r="1.6"/><circle class="g-node" cx="10" cy="15" r="1.6"/><circle class="g-node" cx="11" cy="20" r="1.6"/><circle class="g-node" cx="8" cy="21" r="1.6"/><circle class="g-node" cx="12" cy="17.5" r="1.6"/><ellipse class="g-dash" cx="22" cy="9" rx="7" ry="6"/><circle class="g-node" cx="19" cy="8" r="1.6"/><circle class="g-node" cx="23" cy="6" r="1.6"/><circle class="g-node" cx="24" cy="11" r="1.6"/><circle class="g-node" cx="21" cy="12" r="1.6"/><circle class="g-node" cx="25" cy="8.5" r="1.6"/><ellipse class="g-dash" cx="35" cy="19" rx="7" ry="6"/><circle class="g-node" cx="32" cy="18" r="1.6"/><circle class="g-node" cx="36" cy="16" r="1.6"/><circle class="g-node" cx="37" cy="21" r="1.6"/><circle class="g-node" cx="34" cy="22" r="1.6"/><circle class="g-node" cx="38" cy="18.5" r="1.6"/></svg> clustered data</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Prediction"><title>Prediction</title><path class="g-dash" d="M2 14 H42"/><circle class="g-dot" cx="4" cy="14" r="1.5"/><circle class="g-dot" cx="8" cy="19" r="1.5"/><circle class="g-dot" cx="11" cy="9" r="1.5"/><circle class="g-dot" cx="15" cy="16" r="1.5"/><circle class="g-dot" cx="18" cy="12" r="1.5"/><circle class="g-dot" cx="22" cy="21" r="1.5"/><circle class="g-dot" cx="25" cy="10" r="1.5"/><circle class="g-dot" cx="29" cy="15" r="1.5"/><circle class="g-dot" cx="32" cy="18" r="1.5"/><circle class="g-dot" cx="36" cy="8" r="1.5"/><circle class="g-dot" cx="40" cy="13" r="1.5"/><path class="g-main" d="M3 17 L41 11"/></svg> prediction</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Volatility clustering"><title>Volatility clustering</title><path class="g-axis" d="M2 14 H42"/><path class="g-main" d="M3 13.0 L5 15.5 L7 13.0 L9 16.0 L11 8.0 L13 23.0 L15 7.0 L17 24.0 L19 9.0 L21 17.0 L23 12.0 L25 15.5 L27 13.0 L29 16.0 L31 13.0 L33 18.0 L35 8.0 L37 17.0 L39 12.5 L41 15.0"/></svg> volatility clustering</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Event"><title>Event</title><path class="g-dash" d="M22 2 V27"/><path class="g-axis" d="M2 20 H42"/><path class="g-main" d="M3 20 L8 19.5 L13 20.5 L18 20 L21 19 L23 9 L27 8 L32 8.5 L37 7.5 L41 8"/></svg> event</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Portfolio sort"><title>Portfolio sort</title><path class="g-axis" d="M2 26.5 H42"/><rect class="g-node" x="4" y="20" width="6" height="6"/><rect class="g-node" x="12" y="17" width="6" height="9"/><rect class="g-node" x="20" y="15" width="6" height="11"/><rect class="g-node" x="28" y="12" width="6" height="14"/><rect class="g-buffer" x="36" y="7" width="6" height="19"/></svg> portfolio sort</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Multiple testing"><title>Multiple testing</title><path class="g-buffer" d="M31 25 L31 22.3 L32 23.0 L33 23.6 L34 24.0 L35 24.3 L36 24.6 L37 24.7 L38 24.8 L39 24.9 L40 24.9 L41 25.0 L42 25.0 L42 25 Z"/><path class="g-axis" d="M2 25.5 H42"/><path class="g-main" d="M2 24.0 L3 23.6 L4 23.0 L5 22.3 L6 21.4 L7 20.2 L8 18.9 L9 17.3 L10 15.6 L11 13.8 L12 11.9 L13 10.1 L14 8.5 L15 7.0 L16 5.9 L17 5.2 L18 5.0 L19 5.2 L20 5.9 L21 7.0 L22 8.5 L23 10.1 L24 11.9 L25 13.8 L26 15.6 L27 17.3 L28 18.9 L29 20.2 L30 21.4 L31 22.3 L32 23.0 L33 23.6 L34 24.0 L35 24.3 L36 24.6 L37 24.7 L38 24.8 L39 24.9 L40 24.9 L41 25.0 L42 25.0"/><path class="g-dash" d="M31 3 V26"/></svg> multiple testing</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Fixed effects"><title>Fixed effects</title><path class="g-main" d="M3 25 l9 -6"/><path class="g-main" d="M17 18 l9 -6"/><path class="g-main" d="M31 11 l9 -6"/><path class="g-accent" d="M4 9 L40 21"/></svg> fixed effects</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Difference-in-differences"><title>Difference-in-differences</title><path class="g-dash" d="M24 2 V27"/><path class="g-axis" d="M2 26.5 H42"/><path class="g-accent" d="M3 20 L24 15 L41 11"/><path class="g-main" d="M3 13 L24 8 L41 15"/></svg> difference-in-differences</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Instrument"><title>Instrument</title><path class="g-main" d="M9 14 H17 M14 11 L17.5 14 L14 17 M26 14 H34 M31 11 L34.5 14 L31 17"/><path class="g-dash" d="M22 4 C30 2 37 6 39 9"/><circle class="g-buffer" cx="5" cy="14" r="3.6"/><circle class="g-node" cx="22" cy="14" r="3.6"/><circle class="g-node" cx="39" cy="14" r="3.6"/></svg> instrument</span><span><svg class="glyph inline" viewBox="0 0 44 28" width="29.92" height="19.04" role="img" aria-label="Discrete outcome"><title>Discrete outcome</title><circle class="g-dot" cx="5" cy="26" r="1.3"/><circle class="g-dot" cx="10" cy="26" r="1.3"/><circle class="g-dot" cx="15" cy="26" r="1.3"/><circle class="g-dot" cx="21" cy="26" r="1.3"/><circle class="g-dot" cx="24" cy="3" r="1.3"/><circle class="g-dot" cx="29" cy="3" r="1.3"/><circle class="g-dot" cx="34" cy="3" r="1.3"/><circle class="g-dot" cx="39" cy="3" r="1.3"/><circle class="g-dot" cx="19" cy="3" r="1.3"/><circle class="g-dot" cx="27" cy="26" r="1.3"/><path class="g-main" d="M2 24.9 L3 24.9 L4 24.9 L5 24.8 L6 24.8 L7 24.7 L8 24.6 L9 24.5 L10 24.3 L11 24.1 L12 23.9 L13 23.5 L14 23.1 L15 22.5 L16 21.8 L17 20.9 L18 19.9 L19 18.7 L20 17.4 L21 16.0 L22 14.5 L23 13.0 L24 11.6 L25 10.3 L26 9.1 L27 8.1 L28 7.2 L29 6.5 L30 5.9 L31 5.5 L32 5.1 L33 4.9 L34 4.7 L35 4.5 L36 4.4 L37 4.3 L38 4.2 L39 4.2 L40 4.1 L41 4.1 L42 4.1"/></svg> discrete outcome</span></p>
+    </div>
+    <section class="part"><h3>Design, data and inference</h3><ol class="weeks" start="1"><li class="week-row">
+  <a class="week-link" href="weeks/week01.html">
+    <span class="week-num" aria-hidden="true">1</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 1: </span>Research design and reproducibility</span>
+    <span class="week-blurb">Estimand, estimator and sample: three equity premia from one century of data, and how precisely each is known.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Sampling distribution"><title>Sampling distribution</title><path class="g-main" d="M4 24.3 L5 24.0 L6 23.6 L7 23.1 L8 22.4 L9 21.6 L10 20.6 L11 19.5 L12 18.2 L13 16.7 L14 15.1 L15 13.5 L16 11.8 L17 10.3 L18 8.9 L19 7.7 L20 6.8 L21 6.2 L22 6.0 L23 6.2 L24 6.8 L25 7.7 L26 8.9 L27 10.3 L28 11.8 L29 13.5 L30 15.1 L31 16.7 L32 18.2 L33 19.5 L34 20.6 L35 21.6 L36 22.4 L37 23.1 L38 23.6 L39 24.0 L40 24.3"/><path class="g-accent" d="M22 2 V25"/><circle class="g-dot" cx="12" cy="26.5" r="1.3"/><circle class="g-dot" cx="16" cy="26.5" r="1.3"/><circle class="g-dot" cx="19" cy="26.5" r="1.3"/><circle class="g-dot" cx="21" cy="26.5" r="1.3"/><circle class="g-dot" cx="23" cy="26.5" r="1.3"/><circle class="g-dot" cx="24" cy="26.5" r="1.3"/><circle class="g-dot" cx="27" cy="26.5" r="1.3"/><circle class="g-dot" cx="31" cy="26.5" r="1.3"/></svg>
+  </a>
+</li><li class="week-row">
+  <a class="week-link" href="weeks/week02.html">
+    <span class="week-num" aria-hidden="true">2</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 2: </span>Financial data and return construction</span>
+    <span class="week-blurb">From prices, dividends and filings to a research panel, and the premia that survivorship and look-ahead create.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Compounding"><title>Compounding</title><path class="g-axis" d="M2 26.5 H42"/><path class="g-accent" d="M3 26 L41 16"/><path class="g-main" d="M3 26.0 L4 25.8 L5 25.7 L6 25.5 L7 25.3 L8 25.1 L9 24.9 L10 24.6 L11 24.4 L12 24.1 L13 23.9 L14 23.6 L15 23.2 L16 22.9 L17 22.6 L18 22.2 L19 21.8 L20 21.4 L21 21.0 L22 20.5 L23 20.0 L24 19.5 L25 18.9 L26 18.4 L27 17.7 L28 17.1 L29 16.4 L30 15.7 L31 14.9 L32 14.0 L33 13.2 L34 12.2 L35 11.3 L36 10.2 L37 9.1 L38 7.9 L39 6.7 L40 5.4 L41 4.0"/></svg>
+  </a>
+</li><li class="week-row">
+  <a class="week-link" href="weeks/week03.html">
+    <span class="week-num" aria-hidden="true">3</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 3: </span>OLS, inference and dependence</span>
+    <span class="week-blurb">What a standard error estimates, and which one to report when firms and months are not independent.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Clustered data"><title>Clustered data</title><ellipse class="g-dash" cx="9" cy="18" rx="7" ry="6"/><circle class="g-node" cx="6" cy="17" r="1.6"/><circle class="g-node" cx="10" cy="15" r="1.6"/><circle class="g-node" cx="11" cy="20" r="1.6"/><circle class="g-node" cx="8" cy="21" r="1.6"/><circle class="g-node" cx="12" cy="17.5" r="1.6"/><ellipse class="g-dash" cx="22" cy="9" rx="7" ry="6"/><circle class="g-node" cx="19" cy="8" r="1.6"/><circle class="g-node" cx="23" cy="6" r="1.6"/><circle class="g-node" cx="24" cy="11" r="1.6"/><circle class="g-node" cx="21" cy="12" r="1.6"/><circle class="g-node" cx="25" cy="8.5" r="1.6"/><ellipse class="g-dash" cx="35" cy="19" rx="7" ry="6"/><circle class="g-node" cx="32" cy="18" r="1.6"/><circle class="g-node" cx="36" cy="16" r="1.6"/><circle class="g-node" cx="37" cy="21" r="1.6"/><circle class="g-node" cx="34" cy="22" r="1.6"/><circle class="g-node" cx="38" cy="18.5" r="1.6"/></svg>
+  </a>
+</li></ol></section><section class="part"><h3>Time series</h3><ol class="weeks" start="4"><li class="week-row">
+  <a class="week-link" href="weeks/week04.html">
+    <span class="week-num" aria-hidden="true">4</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 4: </span>Return predictability</span>
+    <span class="week-blurb">Persistent predictors, overlapping horizons and the out-of-sample test of the dividend-price ratio.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Prediction"><title>Prediction</title><path class="g-dash" d="M2 14 H42"/><circle class="g-dot" cx="4" cy="14" r="1.5"/><circle class="g-dot" cx="8" cy="19" r="1.5"/><circle class="g-dot" cx="11" cy="9" r="1.5"/><circle class="g-dot" cx="15" cy="16" r="1.5"/><circle class="g-dot" cx="18" cy="12" r="1.5"/><circle class="g-dot" cx="22" cy="21" r="1.5"/><circle class="g-dot" cx="25" cy="10" r="1.5"/><circle class="g-dot" cx="29" cy="15" r="1.5"/><circle class="g-dot" cx="32" cy="18" r="1.5"/><circle class="g-dot" cx="36" cy="8" r="1.5"/><circle class="g-dot" cx="40" cy="13" r="1.5"/><path class="g-main" d="M3 17 L41 11"/></svg>
+  </a>
+</li><li class="week-row">
+  <a class="week-link" href="weeks/week05.html">
+    <span class="week-num" aria-hidden="true">5</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 5: </span>Volatility modelling</span>
+    <span class="week-blurb">GARCH, realised variance and the evaluation of volatility forecasts and Value-at-Risk.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Volatility clustering"><title>Volatility clustering</title><path class="g-axis" d="M2 14 H42"/><path class="g-main" d="M3 13.0 L5 15.5 L7 13.0 L9 16.0 L11 8.0 L13 23.0 L15 7.0 L17 24.0 L19 9.0 L21 17.0 L23 12.0 L25 15.5 L27 13.0 L29 16.0 L31 13.0 L33 18.0 L35 8.0 L37 17.0 L39 12.5 L41 15.0"/></svg>
+  </a>
+</li></ol></section><section class="part"><h3>Events and the cross-section of returns</h3><ol class="weeks" start="6"><li class="week-row">
+  <a class="week-link" href="weeks/week06.html">
+    <span class="week-num" aria-hidden="true">6</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 6: </span>Event studies</span>
+    <span class="week-blurb">How the stock market and its industries react to the Federal Reserve&#x27;s rate decisions.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Event"><title>Event</title><path class="g-dash" d="M22 2 V27"/><path class="g-axis" d="M2 20 H42"/><path class="g-main" d="M3 20 L8 19.5 L13 20.5 L18 20 L21 19 L23 9 L27 8 L32 8.5 L37 7.5 L41 8"/></svg>
+  </a>
+</li><li class="week-row">
+  <a class="week-link" href="weeks/week07.html">
+    <span class="week-num" aria-hidden="true">7</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 7: </span>The cross-section of returns I: sorts and Fama-MacBeth</span>
+    <span class="week-blurb">Portfolio sorts and Fama-MacBeth regressions: is there a value premium and a momentum premium?</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Portfolio sort"><title>Portfolio sort</title><path class="g-axis" d="M2 26.5 H42"/><rect class="g-node" x="4" y="20" width="6" height="6"/><rect class="g-node" x="12" y="17" width="6" height="9"/><rect class="g-node" x="20" y="15" width="6" height="11"/><rect class="g-node" x="28" y="12" width="6" height="14"/><rect class="g-buffer" x="36" y="7" width="6" height="19"/></svg>
+  </a>
+</li><li class="week-row">
+  <a class="week-link" href="weeks/week08.html">
+    <span class="week-num" aria-hidden="true">8</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 8: </span>The cross-section of returns II: factor models and multiple testing</span>
+    <span class="week-blurb">GRS and spanning tests, and how many published anomalies survive multiple testing.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Multiple testing"><title>Multiple testing</title><path class="g-buffer" d="M31 25 L31 22.3 L32 23.0 L33 23.6 L34 24.0 L35 24.3 L36 24.6 L37 24.7 L38 24.8 L39 24.9 L40 24.9 L41 25.0 L42 25.0 L42 25 Z"/><path class="g-axis" d="M2 25.5 H42"/><path class="g-main" d="M2 24.0 L3 23.6 L4 23.0 L5 22.3 L6 21.4 L7 20.2 L8 18.9 L9 17.3 L10 15.6 L11 13.8 L12 11.9 L13 10.1 L14 8.5 L15 7.0 L16 5.9 L17 5.2 L18 5.0 L19 5.2 L20 5.9 L21 7.0 L22 8.5 L23 10.1 L24 11.9 L25 13.8 L26 15.6 L27 17.3 L28 18.9 L29 20.2 L30 21.4 L31 22.3 L32 23.0 L33 23.6 L34 24.0 L35 24.3 L36 24.6 L37 24.7 L38 24.8 L39 24.9 L40 24.9 L41 25.0 L42 25.0"/><path class="g-dash" d="M31 3 V26"/></svg>
+  </a>
+</li></ol></section><section class="part"><h3>Identification and prediction</h3><ol class="weeks" start="9"><li class="week-row">
+  <a class="week-link" href="weeks/week09.html">
+    <span class="week-num" aria-hidden="true">9</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 9: </span>Panel methods in corporate finance</span>
+    <span class="week-blurb">What determines leverage? Fixed effects and the variation that remains after them.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Fixed effects"><title>Fixed effects</title><path class="g-main" d="M3 25 l9 -6"/><path class="g-main" d="M17 18 l9 -6"/><path class="g-main" d="M31 11 l9 -6"/><path class="g-accent" d="M4 9 L40 21"/></svg>
+  </a>
+</li><li class="week-row">
+  <a class="week-link" href="weeks/week10.html">
+    <span class="week-num" aria-hidden="true">10</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 10: </span>Difference-in-differences</span>
+    <span class="week-blurb">Did the 2018 limit on interest deductions reduce borrowing? Parallel trends and staggered adoption.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Difference-in-differences"><title>Difference-in-differences</title><path class="g-dash" d="M24 2 V27"/><path class="g-axis" d="M2 26.5 H42"/><path class="g-accent" d="M3 20 L24 15 L41 11"/><path class="g-main" d="M3 13 L24 8 L41 15"/></svg>
+  </a>
+</li><li class="week-row pending">
+  <div class="week-link">
+    <span class="week-num" aria-hidden="true">11</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 11: </span>Instrumental variables and discontinuities<span class="tag">In preparation</span></span>
+    <span class="week-blurb">Two-stage least squares, weak instruments, local effects and regression discontinuity.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Instrument"><title>Instrument</title><path class="g-main" d="M9 14 H17 M14 11 L17.5 14 L14 17 M26 14 H34 M31 11 L34.5 14 L31 17"/><path class="g-dash" d="M22 4 C30 2 37 6 39 9"/><circle class="g-buffer" cx="5" cy="14" r="3.6"/><circle class="g-node" cx="22" cy="14" r="3.6"/><circle class="g-node" cx="39" cy="14" r="3.6"/></svg>
+  </div>
+</li><li class="week-row pending">
+  <div class="week-link">
+    <span class="week-num" aria-hidden="true">12</span>
+    <span class="week-text"><span class="week-title"><span class="visually-hidden">Week 12: </span>Discrete outcomes and machine learning<span class="tag">In preparation</span></span>
+    <span class="week-blurb">Logit and hazard models for default, penalised regression and out-of-sample prediction.</span></span>
+    <svg class="glyph" viewBox="0 0 44 28" width="44" height="28" role="img" aria-label="Discrete outcome"><title>Discrete outcome</title><circle class="g-dot" cx="5" cy="26" r="1.3"/><circle class="g-dot" cx="10" cy="26" r="1.3"/><circle class="g-dot" cx="15" cy="26" r="1.3"/><circle class="g-dot" cx="21" cy="26" r="1.3"/><circle class="g-dot" cx="24" cy="3" r="1.3"/><circle class="g-dot" cx="29" cy="3" r="1.3"/><circle class="g-dot" cx="34" cy="3" r="1.3"/><circle class="g-dot" cx="39" cy="3" r="1.3"/><circle class="g-dot" cx="19" cy="3" r="1.3"/><circle class="g-dot" cx="27" cy="26" r="1.3"/><path class="g-main" d="M2 24.9 L3 24.9 L4 24.9 L5 24.8 L6 24.8 L7 24.7 L8 24.6 L9 24.5 L10 24.3 L11 24.1 L12 23.9 L13 23.5 L14 23.1 L15 22.5 L16 21.8 L17 20.9 L18 19.9 L19 18.7 L20 17.4 L21 16.0 L22 14.5 L23 13.0 L24 11.6 L25 10.3 L26 9.1 L27 8.1 L28 7.2 L29 6.5 L30 5.9 L31 5.5 L32 5.1 L33 4.9 L34 4.7 L35 4.5 L36 4.4 L37 4.3 L38 4.2 L39 4.2 L40 4.1 L41 4.1 L42 4.1"/></svg>
+  </div>
+</li></ol></section>
+  </div>
+</section>
+
+<section id="materials" class="materials">
+  <div class="wrap materials-grid">
+    <div>
+      <h2>Using the materials</h2>
+      <p>Read the lecture notes before each session. They develop the method of the week around a study case with real data, and estimators are first checked on simulated data in which the true value is known. The problem set uses the Excel workbook of the week, whose lab sheets compute the main estimators by formula. The notebook works the study case from the same workbook and produces every number, table and figure of the notes.</p>
+      <p>Notebooks need Python 3.12 or later with numpy, pandas, scipy, statsmodels, matplotlib and openpyxl; Week 5 adds arch. You can view them online, download them, or open them in Google Colab from each week's page. Weeks 11 and 12 are in preparation.</p>
+    </div>
+    <div class="download-panel">
+      <h3>Download everything</h3>
+      <p>All PDFs, LaTeX sources, workbooks and notebooks in one archive.</p>
+      <a class="button primary" href="downloads/empirical-methods-in-finance-1-course.zip">Download the course archive (45.3 MB)</a>
+      <p class="small"><a href="syllabus.html">Syllabus</a> &middot; <a href="materials/00_course_syllabus.pdf">Syllabus PDF</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="assets/site.js"></script>
+</body>
+</html>

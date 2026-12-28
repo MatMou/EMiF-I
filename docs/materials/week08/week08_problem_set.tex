@@ -1,0 +1,128 @@
+% Problem set / solution set wrapper (course-builder skill).
+% Filled by scripts/build_problem_set.py; do not edit the %%MARKERS%%.
+\documentclass[11pt,a4paper]{article}
+\usepackage[]{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 8}{Problem set}
+\InputIfFileExists{solution_numbers.tex}{}{}
+
+\title{\textbf{Week 8: The Cross-Section of Returns II}\\[4pt]\large Problem set}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\noindent This problem set practises the lecture notes of week 8. Show every step of your work. Data problems use the workbook \texttt{week08\_data.xlsx}; each problem names the sheet it uses.
+
+% Problems and solutions of week 8 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{Calculations by hand [10 marks]}{Sections 2--5}{W8.1, W8.4}{20 min}
+Answer without a computer, showing each step. Use $\Phi^{-1}(0.99975) = 3.48$ and $\Phi^{-1}(0.999917) = 3.76$ where needed.
+\begin{parts}
+\item A model with $K = 3$ factors is tested on $N = 10$ portfolios over $T = 600$ months. The estimates give $\hat\alpha'\hat\Sigma^{-1}\hat\alpha = 0.08$ and $\bar f'\hat\Omega^{-1}\bar f = 0.05$. Compute the GRS statistic and compare it with the 5\% critical value of $F(10, 587)$, which is 1.85. Compute the maximum annualised Sharpe ratio of the factors alone and of the factors together with the portfolios. \marksof{4}
+\item Give the Bonferroni $t$ thresholds for two-sided 5\% tests with $M = 100$ and $M = 300$. \marksof{1}
+\item Five strategies have $p$ values $0.001, 0.008, 0.012, 0.030$ and $0.200$. How many are rejected at 5\% by a single test for each, by Bonferroni, by Holm and by BHY (false discovery rate 5\%)? Show the cut-offs. \marksof{4}
+\item A researcher tries 20 independent strategies, all worthless. What is the probability that at least one has $t > 1.96$? \marksof{1}
+\end{parts}
+\begin{solution}
+(a) $GRS = \frac{600-10-3}{10}\times\frac{0.08}{1+0.05} = 58.7\times 0.0762 = \mathbf{\aJ}$, far above 1.85: the model is rejected. Maximum Sharpe ratios: factors $\sqrt{0.05\times 12} = \mathbf{\aSrF}$; factors and portfolios $\sqrt{(0.05+0.08)\times 12} = \mathbf{\aSrAll}$. \textit{Marking:} 2 for the statistic and decision, 2 for the Sharpe ratios.
+
+(b) $\Phi^{-1}(1-0.05/200) = \mathbf{\aBonfHundred}$ and $\Phi^{-1}(1-0.05/600) = \mathbf{\aBonfThree}$. \textit{Marking:} 1.
+
+(c) Single tests: \aSingleN\ rejections ($p \le 0.05$). Bonferroni: cut-off $0.05/5 = 0.01$, so \textbf{\aBonfN} rejections. Holm: compare the ordered $p$ values with $0.05/5, 0.05/4, 0.05/3, 0.05/2, 0.05/1$ $= \aHolmCutOne, \aHolmCutTwo, \aHolmCutThree, \aHolmCutFour, \aHolmCutFive$; the first three pass and $0.030 > \aHolmCutFour$ stops the procedure: \textbf{\aHolm} rejections. BHY: $c(5) = \aCm$, cut-offs $k\times 0.05/(5\times\aCm) = \aBhyCutOne, \aBhyCutTwo, \aBhyCutThree, \aBhyCutFour, \aBhyCutFive$; the largest $k$ with $p_{(k)}$ below its cut-off is 3: \textbf{\aBhy} rejections. \textit{Marking:} 1 per procedure.
+
+(d) $1 - 0.975^{20} = \mathbf{\aBest\%}$ (one-sided). \textit{Marking:} 1.
+\end{solution}
+
+\problem{The GRS test in Excel and Python [12 marks]}{Sections 2--3}{W8.1, W8.2}{24 min}
+Use the sheet \texttt{GRS\_Lab} of \texttt{week08\_data.xlsx}.
+\begin{parts}
+\item Explain why the residual covariances are divided by $T-K-1$, and what \texttt{SUMPRODUCT(MINVERSE(Z5:AE10)*Z13:AE18)} computes. \marksof{3}
+\item Using cells B7 and B8, compute the maximum annualised Sharpe ratio of the three factors and of the factors together with the six portfolios. How do you interpret the difference? \marksof{3}
+\item In Python, compute the GRS statistic, its $p$ value and the average absolute alpha of the six portfolios for the three-factor and five-factor models, separately for 1967--1995 and 1996--2025. Comment. \marksof{6}
+\end{parts}
+\begin{solution}
+(a) The residuals come from regressions with $K+1 = 4$ estimated coefficients, so $T-K-1$ is the unbiased divisor; it is also the one used in the derivation of the exact $F$ distribution. The formula multiplies each element of $\hat\Sigma^{-1}$ by the corresponding element $\hat\alpha_i\hat\alpha_j$ of the outer product and adds them: $\sum_{i,j}(\hat\Sigma^{-1})_{ij}\hat\alpha_i\hat\alpha_j = \hat\alpha'\hat\Sigma^{-1}\hat\alpha$. \textit{Marking:} 1 and 2.
+
+(b) Factors: $\sqrt{\SixQf\times 12} = \mathbf{\bSrF}$; factors and portfolios: $\sqrt{(\SixQf+\SixQa)\times 12} = \mathbf{\bSrAll}$. The portfolios appear to raise the attainable Sharpe ratio substantially, which is what the GRS test detects. Part of the increase is in-sample overfitting of the six extra weights. \textit{Marking:} 2 and 1.
+
+(c) 1967--1995 ($T = \bNEarly$): three-factor GRS \bFfEarly\ ($p = \bFfEarlyP$, A$|\alpha|$ = \bFfEarlyAa\ bp); five-factor \textbf{\bFfiveEarly} ($p = \bFfiveEarlyP$, \bFfiveEarlyAa\ bp). 1996--2025 ($T = \bNLate$): three-factor \bFfLate\ ($p = \bFfLateP$, \bFfLateAa\ bp); five-factor \textbf{\bFfiveLate} ($p = \bFfiveLateP$, \bFfiveLateAa\ bp). The five-factor model is not rejected in the first half but is rejected in the second, and both models have larger pricing errors after 1995: the full-sample rejection is driven by the recent period. \textit{Marking:} 1 per number pair (4), 2 for the comment.
+\end{solution}
+
+\problem{The factor zoo in Excel [10 marks]}{Section 5}{W8.5}{20 min}
+Use the sheet \texttt{Zoo\_Lab}.
+\begin{parts}
+\item Set the significance level in B4 to 1\%. Report the single-test and Bonferroni thresholds and the number of predictors whose replicated in-sample $t$ statistic exceeds each. \marksof{3}
+\item With \texttt{AVERAGEIFS}, compute the mean in-sample and post-publication returns of predictors published before 2005 and from 2005 on, and the share of the in-sample return kept after publication in each group. \marksof{4}
+\item Do the results support the view that later publications are more likely to be data-mined? Name one reason why the comparison is not clean. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) Thresholds \cSingle\ and \cBonf; \cNSingle\ and \cNBonf\ predictors pass. \textit{Marking:} 1, 1, 1.
+
+(b) Before 2005 ($N = \cOldN$): in-sample \cOldIn, post-publication \cOldPub, kept \textbf{\cOldRatio\%}. From 2005 ($N = \cNewN$): in-sample \cNewIn, post-publication \cNewPub, kept \textbf{\cNewRatio\%}. \textit{Marking:} 2 and 2.
+
+(c) No: both groups keep a similar share of their in-sample return. The comparison is not clean because the post-publication periods differ in length and cover different calendar years, so market conditions and trading costs differ between the groups, and because later papers often use longer samples and stricter standards. \textit{Marking:} 1 and 2.
+\end{solution}
+
+\problem{Spanning [10 marks]}{Section 4}{W8.3}{20 min}
+Using the \texttt{Factors} sheet, regress CMA on the market, SMB, HML and RMW factors for 1967--2025, 1967--1995 and 1996--2025.
+\begin{parts}
+\item Report the annualised mean of CMA, its annualised alpha and the alpha's $t$ statistic in each period, and the full-sample slopes on HML and RMW. \marksof{4}
+\item Explain why Barillas and Shanken (2017) argue that models should be compared by how well each prices the factors of the others, rather than by their alphas on a set of test portfolios. \marksof{3}
+\item The committee asks whether to keep the investment factor in its benchmark. Answer in three sentences. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) 1967--2025: mean \dAllMean, alpha \textbf{\dAll} ($t = \dAllT$); slopes on HML \dBHml\ and RMW \dBRmw. 1967--1995: mean \dEarlyMean, alpha \dEarly\ ($t = \dEarlyT$). 1996--2025: mean \dLateMean, alpha \dLate\ ($t = \dLateT$). \textit{Marking:} 1 per period, 1 for the slopes.
+
+(b) If both models' factors are traded, the model that prices the other's factors better has the higher maximum squared Sharpe ratio, and that comparison does not depend on the choice of test assets, which can favour one model (lecture notes, Section 3). The test assets drop out because any extra assets add the same alphas to both comparisons. \textit{Marking:} 3.
+
+(c) CMA has a significant alpha relative to the other four factors in both halves of the sample, so it adds to the efficient frontier and should be kept. Its alpha has fallen over time, so its contribution may be smaller in future. Unlike HML, it is not redundant. \textit{Marking:} 3.
+\end{solution}
+
+\problem{Data mining [10 marks]}{Section 5}{W8.4}{20 min}
+Repeat the data-mining exercise of the lab with 200 noise signals (seed of your choice), using 1967--1999 to select and 2000--2025 to test.
+\begin{parts}
+\item Report the in-sample $t$ statistic of the best signal and its out-of-sample $t$ statistic, the number of signals with $|t| > 1.96$ in sample and the number you would expect, and the number that survive Bonferroni and BHY at 5\%. \marksof{5}
+\item Explain why the best signal fails out of sample, and what a referee should ask an author who reports a single strategy with $t = 3.2$. \marksof{3}
+\item What is pre-registration, and how would it change the interpretation of a $t$ statistic? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) With the seed used in the solutions: best in-sample $t = \mathbf{\eBest}$, out of sample \textbf{\eBestOut}; \eNsig\ signals with $|t| > 1.96$ against about \eExpected\ expected; Bonferroni \eBonf, BHY \eBhy. Answers vary with the seed, but the pattern does not. \textit{Marking:} 1 per item.
+
+(b) The signal has no true relation with returns; it was selected because its in-sample noise happened to be large, and noise does not repeat. A referee should ask how many signals, samples and specifications were tried, for out-of-sample or international evidence, and for the result to clear a threshold that reflects the number of tests. \textit{Marking:} 1 and 2.
+
+(c) Pre-registration fixes the hypothesis, data, sample and test before the data are examined, so that the reported test is the only test and its nominal size is its true size. \textit{Marking:} 2.
+\end{solution}
+
+\problem{Advice [8 marks]}{Section 6}{W8.5}{16 min}
+Write a memo of at most 200 words to the investment committee of the case on (i) which model to use as a benchmark and (ii) whether to invest in the new anomaly fund (in-sample return 0.8\% per month, $t = 2.5$). Use at least four numbers from the lecture notes or your answers, each with its source, and state one piece of evidence that would change your advice.
+\begin{solution}
+A good memo (i) notes that every model is rejected but pricing errors differ, citing average absolute alphas (Table 1 of the notes); (ii) recommends a benchmark with profitability, investment and momentum, or the $q^5$ model, citing the spanning results (HML alpha \SpanHml\% a year, $t = \SpanHmlT$; $q^5$ spans the others); (iii) for the anomaly, notes that $t = 2.5$ is below the threshold of about 3.0 and the Bonferroni threshold of \TBonf\ for 212 tests; (iv) applies the post-publication decay of about \DecayPub\% to suggest an expected return near 0.4\% per month before costs; (v) asks whether the anomaly is spanned by existing factors; and (vi) names evidence that would change the advice (out-of-sample, international or pre-registered evidence, or a significant alpha against the $q^5$ model). \textit{Marking:} 1 per element (6), 2 for quality of argument and correct citation of numbers.
+\end{solution}
+
+\section*{References}
+{\small
+Barillas, F. and Shanken, J. (2017). Which alpha? \textit{Review of Financial Studies}, 30(4), 1316--1338. doi:10.1093/rfs/hhw101
+
+Benjamini, Y. and Yekutieli, D. (2001). The control of the false discovery rate in multiple testing under dependency. \textit{Annals of Statistics}, 29(4), 1165--1188. doi:10.1214/aos/1013699998
+
+Chen, A. Y. and Zimmermann, T. (2022). Open source cross-sectional asset pricing. \textit{Critical Finance Review}, 11(2), 207--264. doi:10.1561/104.00000112
+
+Gibbons, M. R., Ross, S. A. and Shanken, J. (1989). A test of the efficiency of a given portfolio. \textit{Econometrica}, 57(5), 1121--1152. doi:10.2307/1913625
+
+Harvey, C. R., Liu, Y. and Zhu, H. (2016). \ldots\ and the cross-section of expected returns. \textit{Review of Financial Studies}, 29(1), 5--68. doi:10.1093/rfs/hhv059
+
+McLean, R. D. and Pontiff, J. (2016). Does academic research destroy stock return predictability? \textit{Journal of Finance}, 71(1), 5--32. doi:10.1111/jofi.12365
+\par}
+
+
+\end{document}

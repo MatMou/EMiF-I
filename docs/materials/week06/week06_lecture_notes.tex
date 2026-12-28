@@ -1,0 +1,279 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 6}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week06_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 6: Event Studies}\\[4pt]\large How does the stock market react to the Federal Reserve?}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week06\_case\_study.ipynb} from the workbook \texttt{week06\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\sloppy
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W6.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Specify} estimation and event windows and \textbf{compute} abnormal returns under alternative normal-return models.
+\item \textbf{Compute} the cross-sectional, Patell and BMP test statistics and \textbf{explain} what each is robust to.
+\item \textbf{Measure} the size and power of an event study by simulation on real returns, and \textbf{correct} for event clustering.
+\item \textbf{Run} a complete event study, with a CAR plot and a second-stage regression with appropriate standard errors.
+\item \textbf{Explain} why long-horizon abnormal returns are a different and harder problem.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Weeks 1 to 5, in particular OLS inference and clustered standard errors (Week 3).
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{The committee's question}
+
+This section states the case and the logic of an event study.
+
+After every meeting of the Federal Open Market Committee (FOMC), an investment committee asks two questions: did the decision move the stock market, and which industries are exposed to monetary policy? Answering them requires a counterfactual. Stock prices move every day; the question is whether they moved \emph{more} on announcement days than they would have without the announcement.
+
+The \emph{event study} provides that counterfactual. \citet{FFJR1969} introduced it to study stock splits, and it has since become the standard design for measuring the value of a corporate action, a regulation or a piece of news \citep{MacKinlay1997,KothariWarner2007}. It rests on market efficiency: if prices adjust quickly to new information, the effect of an event shows up in returns over a few days around it, and can be separated from the returns that would have occurred anyway. The design has three ingredients: a date on which news arrives, a model of normal returns, and a test of whether the difference is too large to be chance. It is also the template for the second half of this course, where a dated intervention, a counterfactual and a difference between the two return in difference-in-differences (Week 10).
+
+Our data are the \NEvents\ changes in the federal funds target from February 1994, when the FOMC began to announce its decisions, to September 2026 \citep{FedH15}: \NHikes\ hikes and \NCuts\ cuts, of which \NUnsched\ were decided between scheduled meetings. Returns are the daily returns of 48 value-weighted industry portfolios and of the market from 1990 \citep{FrenchLibrary}, \NDays\ trading days in all.
+
+\section{The design}\label{sec:design}
+
+This section defines the windows, the abnormal return and the cumulative abnormal return, and applies them to one event.
+
+\subsection{Windows and abnormal returns}
+
+Index time relative to the event, so that $\tau = 0$ is the announcement day. Two non-overlapping windows are needed. The \textbf{estimation window}, here $[-250,-31]$ trading days, is used to fit a model of the normal return; it ends a month before the event so that any leakage of news does not contaminate the benchmark. The \textbf{event window}, here $[-10,+10]$, is where the effect is measured. The \textbf{abnormal return} is the realised return minus the normal return,
+\begin{equation}
+AR_{i\tau} = R_{i\tau} - \E[R_{i\tau}\mid X_\tau].
+\end{equation}
+Three models of the normal return are common. The \emph{mean-adjusted} model uses the average return $\hat\mu_i$ of the estimation window. The \emph{market-adjusted} model uses the market return, which imposes $\alpha_i = 0$ and $\beta_i = 1$. The \emph{market model} estimates $R_{i\tau} = \alpha_i + \beta_i R_{m\tau} + \varepsilon_{i\tau}$ by OLS in the estimation window and sets $AR_{i\tau} = R_{i\tau} - \hat\alpha_i - \hat\beta_i R_{m\tau}$. Factor models add size, value or other factors. Over a few days the choice matters little, because daily returns are dominated by news rather than by expected returns \citep{BrownWarner1980,BrownWarner1985}; Section~\ref{sec:long} shows that over a year it matters a great deal.
+
+Abnormal returns are aggregated over time into a \textbf{cumulative abnormal return},
+\begin{equation}
+CAR_i(\tau_1,\tau_2) = \sum_{\tau=\tau_1}^{\tau_2} AR_{i\tau},
+\end{equation}
+and across $N$ events into the mean $\overline{CAR} = N^{-1}\sum_i CAR_i$. Under the null of no effect and the market model, $AR_{i\tau}$ has mean zero and variance $s_i^2 c_{i\tau}$, where $s_i$ is the residual standard deviation of the estimation window and $c_{i\tau} = 1 + 1/T + (R_{m\tau}-\bar R_m)^2/\sum_t (R_{mt}-\bar R_m)^2$ adds the error in $\hat\alpha_i$ and $\hat\beta_i$, with $T$ the length of the estimation window \citep{Patell1976}.
+
+\subsection{One event, step by step}
+
+On 3 January 2001 the FOMC cut its target by 50 basis points in a conference call between meetings. The market rose by \ExMkt\% that day. Take the banking industry. Its market-model estimates over the estimation window are $\hat\alpha = \ExBankAlpha$ and $\hat\beta = \ExBankBeta$, with residual standard deviation $s = \ExBankS\%$. Banks rose by \ExBankR\%, but their beta predicts most of that rise, so the abnormal return is
+\[
+AR_0 = \ExBankR - (\ExBankAlpha + \ExBankBeta \times \ExMkt) = \ExBankAR\%,
+\]
+with $t = \ExBankAR/\ExBankS = \ExBankT$. Semiconductor stocks (Chips) rose by \ExChipR\%. With $\hat\beta = \ExChipBeta$ their normal return was \ExChipExp\%, so their abnormal return was \ExChipAR\% ($t = \ExChipT$). The sheet \texttt{Event\_Lab} performs these steps with the Excel functions \texttt{INTERCEPT}, \texttt{SLOPE} and \texttt{STEYX} for any event day and industry, and plots the CAR with its 95\% band under the null, $\pm 1.96\, s\sqrt{L}$ for a window of $L$ days (Figure~\ref{fig:example}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig1_example.pdf}
+\caption{Cumulative market-model abnormal returns of the Banks and Chips industry portfolios around the unscheduled cut of 3 January 2001, with the 95\% band under the null for Chips. Source: \texttt{week06\_case\_study.ipynb}, Part 2.}\label{fig:example}
+\end{figure}
+
+The example contains the first lesson of the week. The market model measures each industry's reaction \emph{relative to the market}. It cannot measure the market's own reaction, which it uses as the benchmark. When the event moves the whole market, as a Fed decision does, we need a separate design for the market (Section~\ref{sec:market}) and must read the industry abnormal returns as differential responses (Section~\ref{sec:cross}).
+
+\begin{checkpoint}
+(a) An industry with $\hat\alpha = 0.02\%$, $\hat\beta = 1.3$ and $s = 1.5\%$ returns $-1.0\%$ on a day when the market returns $-2.0\%$. Compute its abnormal return and $t$ statistic. (b) Why does the estimation window end at day $-31$ rather than day $-1$?
+\end{checkpoint}
+
+\section{Test statistics}\label{sec:tests}
+
+This section presents four tests of the null hypothesis that the mean CAR is zero.
+
+\textbf{The cross-sectional $t$} divides the mean CAR by its cross-sectional standard error, $t_{CS} = \overline{CAR}/(\hat\sigma_{CAR}/\sqrt N)$. It needs no model of each event's variance, but gives equal weight to noisy and precise events.
+
+\textbf{Patell's $Z$} first standardises each CAR by its own standard deviation, $SCAR_i = CAR_i/(s_i\sqrt{\sum_\tau c_{i\tau}})$, then sums them: $Z = \sum_i SCAR_i / \sqrt{N (T-2)/(T-4)}$ \citep{Patell1976}. Standardisation gives more weight to events with less noise, which raises power, but the test assumes that the variance estimated before the event also holds during it.
+
+\textbf{The BMP $t$} of \citet{BMP1991} standardises in the same way but estimates the variance of the standardised CARs from their cross-sectional dispersion, $t_{BMP} = \overline{SCAR}/(\hat\sigma_{SCAR}/\sqrt N)$. If the event raises the variance of returns, as news usually does, this dispersion rises with it, and the test keeps its size.
+
+\textbf{The Kolari-Pynnönen adjustment} addresses a problem that none of the others does: abnormal returns of events on the same calendar date are correlated, because they share the same day's news. With an average correlation $\bar r$, the variance of a mean of $N$ abnormal returns is $(1+(N-1)\bar r)$ times larger than if they were independent. \citet{KolariPynnonen2010} estimate $\bar r$ from the estimation-window residuals and multiply the BMP statistic by $\sqrt{(1-\bar r)/(1+(N-1)\bar r)}$. With $N = 40$ and $\bar r = 0.05$, the standard error is understated by a factor of about 1.8.
+
+\section{Do the tests work? Size and power on real returns}\label{sec:sim}
+
+This section measures the size and power of the four tests in the way \citet{BrownWarner1985} did, by placing events at random in real data.
+
+If events are placed at random dates, the true abnormal return is zero, and a 5\% test should reject in 5\% of samples; that rate is its \textbf{size}. Adding a known abnormal return to the event-day return measures its \textbf{power}. The notebook draws \NSim\ samples of \NSample\ random (industry, date) pairs from the 48 industries between 1990 and 2026 and applies the four tests to the abnormal return on day 0. Table~\ref{tab:size} reports the rejection rates.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Rejection rates of 5\% tests in simulated event studies on real industry returns (\%)}\label{tab:size}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab1_size.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: \NSim\ samples of \NSample\ randomly chosen (industry, date) pairs (40 in the clustering scenarios), 1990--2026, market model with estimation window $[-250,-31]$, test of the mean abnormal return on day 0, two-sided at 5\%. In the variance scenarios, noise with variance $2s_i^2$ is added on day 0. Source: \texttt{week06\_case\_study.ipynb}, Part 3.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+With independent dates, all four statistics reject at close to 5\%. Patell's test rejects slightly more often (\RejNoEffPat\%), because daily returns have fatter tails than the normal distribution it assumes. When the event triples the variance of returns without changing their mean, Patell's test rejects in \RejVarPat\% of samples, because its denominator is estimated before the event and is too small on the event day. The BMP test keeps its size (\RejVarBmp\%). When events share calendar dates, every unadjusted statistic over-rejects: with 40 industries on a single date the cross-sectional test rejects in \RejOneCs\% of samples and the BMP test in \RejOneBmp\%, while the Kolari-Pynnönen adjustment brings the rate back to \RejOneKp\%. Forty abnormal returns measured on the same day are not forty independent observations.
+
+Power is high for an abnormal return of 0.5\% on day 0 (\RejPowBmp\% for BMP), and lower when the event also raises the variance (\RejPowVarBmp\%): the price of robustness. Figure~\ref{fig:power} shows a second determinant of power, the length of the event window. When the effect occurs on day 0, measuring it over $[0,0]$ detects a 0.5\% abnormal return in \PowOneDay\% of samples, over $[-1,+1]$ in \PowThree\%, and over $[-5,+5]$ in only \PowEleven\%. Each extra day adds noise but no signal. A long window is justified only when the timing of the news is uncertain, for example when information may leak before an announcement.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig2_power.pdf}
+\caption{Power of the BMP test as a function of the true abnormal return on day 0, for three event windows. 50 events per sample, 400 samples per point. The dotted line marks the 5\% size. Source: \texttt{week06\_case\_study.ipynb}, Part 3.}\label{fig:power}
+\end{figure}
+
+\begin{checkpoint}
+(a) A study of 40 firms that all announced on the same day reports a BMP $t$ of 2.6. The average residual correlation is 0.05. Is the effect significant at 5\% after the Kolari-Pynnönen adjustment? (b) Why does Patell's test over-reject when the event raises the variance, while the BMP test does not?
+\end{checkpoint}
+
+\section{The market's reaction to the Fed}\label{sec:market}
+
+This section measures the market's reaction to the announcements and relates it to the surprise in each decision.
+
+\subsection{Event dates and confounding events}
+
+Event dates come from the Board's table of target changes. Until 2008 the table lists the announcement day. From 2015 it lists the day the new range took effect, one business day after the announcement, so we use the previous trading day. The cut announced on Sunday 15 March 2020 is first traded on 16 March. Getting the date right matters more than any choice of test: with a one-day window, an error of one day means the effect is not measured at all.
+
+Three announcement days coincide with other, larger news: 17 September 2001, the first trading day after the attacks of 11 September (market abnormal return \MktSept\%); 8 October 2008, a cut coordinated with five other central banks in the middle of the financial crisis (\MktOct\%); and 16 March 2020, the pandemic crash (\MktCovid\%). The Fed cut \emph{because of} the news that moved prices. A return on such a day cannot be attributed to the cut, and these \emph{confounded} events are excluded from the regressions below.
+
+\begin{errorbox}
+``The market fell \MktCovid\% on the day of the emergency cut of March 2020, so rate cuts hurt stocks.'' The cut and the fall had a common cause, the pandemic. An event study identifies the effect of an event only if nothing else of importance happens in the event window. Check the news on every event day, and report results with and without confounded events.
+\end{errorbox}
+
+\subsection{Abnormal returns on announcement days}
+
+The market model cannot be used for the market itself, so the normal return of the market is its mean over the estimation window (the mean-adjusted model). Because the events are months apart, their abnormal returns are independent and a cross-sectional $t$ test across events is valid. Table~\ref{tab:market} reports the results, and Figure~\ref{fig:marketcar} plots the average CAR paths with 95\% bands.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Market abnormal returns around changes in the federal funds target, 1994--2026}\label{tab:market}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab2_market.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Mean-adjusted abnormal returns of the CRSP value-weighted market (Mkt-RF + RF), estimation window $[-250,-31]$. AR(0) and CAR in \%. $t$: cross-sectional $t$ statistic across events. Share $>0$: percentage of events with a positive AR(0). Confounded: 17 September 2001, 8 October 2008, 16 March 2020. Source: \texttt{week06\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig3_market_car.pdf}
+\caption{Average cumulative abnormal return of the market from day $-5$ around scheduled hikes, scheduled cuts and unscheduled cuts that are not confounded by other news, with 95\% bands based on the cross-sectional standard error. Source: \texttt{week06\_case\_study.ipynb}, Part 4.}\label{fig:marketcar}
+\end{figure}
+
+On average, announcement days are unremarkable: the mean abnormal return across all events is \MktAll\% ($t = \MktAllT$), and neither scheduled hikes nor scheduled cuts move the market significantly. Most decisions were expected, so their direction carries little news. The five unscheduled cuts that are not confounded are followed by a CAR over $[-1,+1]$ that is large and positive, but five observations make a fragile result.
+
+\subsection{The surprise}
+
+What moves prices is the \emph{surprise}, the part of the decision that markets had not priced. \citet{Kuttner2001} measures it with federal funds futures, and \citet{BernankeKuttner2005} find that an unexpected cut of 25 basis points raises the stock market by about 1\% on the day. Without futures data, we follow \citet{CookHahn1989} and use the change in the 3-month Treasury bill rate on the announcement day as a proxy for the surprise, and the change in the 2-year yield, which also reflects news about future policy \citep{GSS2005}. Table~\ref{tab:surprise} regresses the market's abnormal return on these proxies.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{threeparttable}
+\caption{Market abnormal return on day 0 regressed on the change in Treasury yields}\label{tab:surprise}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab3_surprise.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: OLS of the market's abnormal return on day 0 (\%) on the change in the yield on day 0 (basis points). Slope in \% per basis point, White (HC1) standard errors in parentheses. ``25 bp cut'': the implied abnormal return in \% for a 25 bp fall in the yield, $-25\times$ slope. Source: \texttt{week06\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Across the \NSched\ scheduled meetings, a fall in the T-bill rate on the announcement day goes with higher stock returns: the slope of \SlopeSch\% per basis point ($t = \SlopeSchT$) implies \CutSch\% for a 25 basis point surprise cut, of the same order as \citet{BernankeKuttner2005}. Including the unscheduled meetings weakens the relation (slope \SlopeNc, $t = \SlopeNcT$, without the confounded days). Two mechanisms explain the attenuation. On unscheduled days the Fed reacts to the same news that moves stocks, so the T-bill change mixes the policy surprise with that news. And the T-bill change measures the surprise with error: its standard deviation on announcement days is \SdTb\ basis points, much of which reflects other news. Measurement error in a regressor biases its slope towards zero, which is why the literature uses futures-based surprises measured in narrow windows around the announcement.
+
+\section{Which industries are exposed?}\label{sec:cross}
+
+This section studies the cross-section of industry reactions and the second-stage regression that explains it.
+
+\subsection{Industry sensitivities}
+
+For each of the 48 industries and the \NIndEvents\ events that are not confounded, the notebook computes the market-model abnormal return on day 0, \NAR\ abnormal returns in all. For each industry $i$ it regresses these on the T-bill surprise $s_e$, $AR_{ie} = c_i + \gamma_i s_e + u_{ie}$; the slope $\gamma_i$ measures how much more (or less) than its beta implies the industry responds to a monetary surprise. Figure~\ref{fig:industries} shows the response to a 25 basis point surprise cut, $-25\gamma_i$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig4_industries.pdf}
+\caption{Market-model abnormal return on the announcement day per 25 bp fall in the 3-month T-bill rate, by industry, with 95\% intervals (HC1). \NIndEvents\ announcements, confounded days excluded. Amber: banks, insurance, real estate, other finance and utilities. Source: \texttt{week06\_case\_study.ipynb}, Part 5.}\label{fig:industries}
+\end{figure}
+
+Cyclical and financial industries gain relative to the market on surprise cuts: recreation (\TopOne, \TopOneVal\% per 25 basis points), trading and investment firms (\TopTwo) and fabricated products (\TopThree) lead. Defensive industries lose: tobacco (\BotOne, \BotOneVal\%), pharmaceuticals (\BotTwo) and utilities (\BotThree). The slopes of \NSigInd\ of the 48 industries are significant at 5\%. \citet{BernankeKuttner2005} also find that responses differ widely across industries, and that the market's response works mainly through expected future excess returns rather than through the real interest rate.
+
+\subsection{The second stage}
+
+Event studies usually end with a regression of abnormal returns on characteristics of the firm or the event, to ask which events produced the largest reactions. Here the characteristic is each industry's ordinary sensitivity to interest rates, $\delta_i$, the slope of its daily return on the change in the 10-year Treasury yield, controlling for the market, estimated on the \NOrdinary\ non-event days since 1994. If Fed surprises matter for stocks mainly through discount rates, industries that are sensitive to yields on ordinary days should also react most to Fed surprises.
+
+Table~\ref{tab:cross} and Figure~\ref{fig:second} show that this is not the case. The cross-sectional regression of $\hat\gamma_i$ on $\delta_i$ has an $R^2$ of \CsRsq\ and a slope with $t = \CsT$. Utilities and food behave like bonds on ordinary days (negative $\delta_i$) but lag the market on surprise cuts. A surprise cut carries news about the state of the economy as well as about discount rates, and on that news defensive industries underperform.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Second-stage regressions: industry responses and ordinary-day rate sensitivity}\label{tab:cross}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab4_cross.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: First row: OLS across 48 industries of the estimated sensitivity $\hat\gamma_i$ on $\delta_i$. Second and third rows: pooled OLS of the \NAR\ day-0 abnormal returns on the surprise $s_e$ and its product with $\delta_i$; clustered standard errors are clustered by announcement (\PlG\ clusters). Source: \texttt{week06\_case\_study.ipynb}, Part 5.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig5_second_stage.pdf}
+\caption{Response to a 25 bp surprise cut against the ordinary-day sensitivity of each industry to the 10-year yield, with the fitted line of the second-stage regression. Source: \texttt{week06\_case\_study.ipynb}, Part 5.}\label{fig:second}
+\end{figure}
+
+The pooled version of the second stage, which regresses all \NAR\ abnormal returns on $s_e$ and $s_e\times\delta_i$, shows why the standard errors need care. All 48 abnormal returns of one announcement share the same surprise and the same day. The iid standard error of the interaction treats them as independent and gives $t = \PlInterT$. Clustering by announcement, as in Week 3, multiplies the standard error by \PlSeRatio\ and gives $t = \PlInterTcl$. A second problem is that the dependent variable is itself estimated, with an error whose variance differs across industries; \citet{SefcikThompson1986} propose a portfolio approach that accounts for both problems.
+
+\begin{checkpoint}
+(a) Why is the abnormal return of the market model the right dependent variable for the question ``which industries are exposed?'', but the wrong one for ``did the market react?''. (b) In the pooled regression, which observations does clustering by announcement treat as correlated, and why is that assumption justified here?
+\end{checkpoint}
+
+\section{Long horizons}\label{sec:long}
+
+This section explains why abnormal returns over months or years are much harder to measure than over days.
+
+Many questions concern long horizons: do firms that issue equity underperform over the following three years, or do markets underreact to news? Over a year, small errors in the normal return accumulate: an error of 2 basis points a day is 5\% a year. Investors earn compounded returns, so long-run studies often use the \textbf{buy-and-hold abnormal return},
+\begin{equation}
+BHAR_i = \prod_{\tau=1}^{H}(1+R_{i\tau}) - \prod_{\tau=1}^{H}(1+\hat R_{i\tau}),
+\end{equation}
+rather than the CAR. \citet{BarberLyon1997} and \citet{LBT1999} show that tests based on BHARs are biased by the skewness of long-run returns and by the inclusion of new firms in benchmark indexes. Events also overlap in calendar time over long horizons, so their abnormal returns are correlated. \citet{Fama1998} argues that most long-run anomalies disappear under reasonable changes in the model, and \citet{MitchellStafford2000} recommend calendar-time portfolios, which compute one abnormal return per month for all firms in the event portfolio and so remove the cross-correlation by construction.
+
+The notebook repeats the simulation of Section~\ref{sec:sim} for a window of 250 trading days after random dates, with no true effect (Table~\ref{tab:long}). On day 0 all three models reject at close to 5\%. Over a year, CARs still have roughly the right size in our industry data. BHARs do not: their mean is not zero even though no event had any effect, and with the mean-adjusted model the test rejects in \LongMeanBh\% of samples, more than twice the nominal rate. The market-adjusted BHAR has the right size but a skewness of \LongMadjSkew. Industry portfolios are diversified, so these problems are mild compared with those of individual stocks, whose returns are far more skewed.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Short-horizon and long-horizon abnormal returns at random dates (no true effect)}\label{tab:long}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab5_long.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: \NSim\ samples of \NSample\ random (industry, date) pairs, 1990--2026. Rejection rates of the cross-sectional $t$ test at 5\%. CAR and BHAR over trading days $+1$ to $+250$. Means (in \%) and skewness over all simulated events. Source: \texttt{week06\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Reporting an event study}
+
+This section lists what a reader needs to reproduce and judge an event study.
+
+A report states how event dates were obtained and verified, including the time of day of the announcement when it may fall after the close; the estimation and event windows and the reason for their length; the normal-return model; the test statistics, with the reason for the choice (event-induced variance, clustering); the treatment of confounded events; and, for a second stage, how standard errors account for common event dates and for the estimation error in the dependent variable. The CAR plot shows the whole event window with its confidence band, so that the reader can see leakage before day 0 and drift after it. When the result depends on a few events, as with our five unscheduled cuts, the report lists them.
+
+\section{Key lessons}
+
+An event study compares returns around a dated piece of news with a model of what returns would have been without it. The windows, the normal-return model and the date itself are design choices that must be defended (W6.1). The cross-sectional, Patell and BMP tests differ in how they standardise and estimate the variance; BMP is robust to event-induced variance and the Kolari-Pynnönen adjustment to common event dates (W6.2). Simulations on real data show that each test has the right size only under its assumptions, and that short event windows have much more power (W6.3). Fed announcements move the market only through their surprise, which our proxy measures with error; cyclical industries gain and defensive industries lose on surprise cuts, and the second stage needs standard errors clustered by event (W6.4). Over long horizons, small errors in the normal return accumulate and compounded abnormal returns are skewed, so long-run results are fragile (W6.5).
+
+\section{Questions for discussion}
+
+1. Our surprise measure is the change in the 3-month T-bill rate over the whole announcement day. What other news on the same day could move the T-bill rate? How would a measure based on federal funds futures in a 30-minute window around the announcement change the results, and what would it still miss?
+
+2. For many years, FOMC statements were released at about 2:15 pm and moved markets within minutes. Is a daily event window too long or too short for these events? What would intraday data add?
+
+3. We excluded three confounded announcement days after seeing their returns. Is that a forking path in the sense of Week 1? How could the exclusion rule be specified before looking at the data?
+
+4. The ordinary-day rate sensitivity did not explain the industry responses. A colleague proposes to try the industry's market beta, its leverage and its book-to-market ratio instead, and to report the one that works. What is wrong with this plan, and what would you do instead?
+
+5. The Kolari-Pynnönen adjustment uses the correlation of estimation-window residuals. Could the correlation of abnormal returns be higher on event days than in the estimation window? What would that imply for the test?
+
+\bibliography{references}
+
+\end{document}

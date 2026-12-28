@@ -1,0 +1,254 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 5}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week05_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 5: Volatility Modelling}\\[4pt]\large Conditional variance, realised variance and the evaluation of risk forecasts}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week05\_case\_study.ipynb} from the workbook \texttt{week05\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W5.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Document} volatility clustering, fat tails and the leverage effect in daily returns.
+\item \textbf{Write} the GARCH, GJR-GARCH and EGARCH likelihoods and \textbf{estimate} them by maximum likelihood.
+\item \textbf{Interpret} persistence, half-life and asymmetry, and \textbf{verify} an estimator on simulated data.
+\item \textbf{Evaluate} volatility forecasts with Mincer-Zarnowitz regressions and robust loss functions, and \textbf{explain} why noisy proxies make good forecasts look poor.
+\item \textbf{Backtest} a Value-at-Risk model for the rate and the independence of its violations.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Weeks 1 to 4; maximum likelihood estimation at the level of an introductory econometrics course.
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{Why the variance needs a model}
+
+This section states the risk manager's problem and the facts that make it hard.
+
+A risk manager must set tomorrow's 1\% Value-at-Risk for an equity portfolio and decide how much to scale positions next month. Three numbers compete: the volatility of the last month, a model-based forecast, and the VIX, the volatility implied by S\&P 500 option prices \citep{VIXFRED}. Weeks 1 to 4 concerned the mean of returns, which is hard to forecast. The variance is the opposite case. It is easy to forecast, but it is never observed, it changes quickly, and the quantity that matters for risk, the probability of a large loss, depends on its forecast and on the shape of the distribution around it.
+
+Three regularities in the \NDays\ daily returns of the US market since 1926 \citep{FrenchLibrary} define the problem (Figure~\ref{fig:facts}). The first is \emph{volatility clustering}. Returns are almost uncorrelated from one day to the next (first-order autocorrelation \AcR), but their absolute values are strongly correlated (\AcAbs\ at one day and still \AcAbsHundred\ at a hundred days): calm and turbulent periods each last for weeks. The 21-day volatility, \VolAnn\% a year on average, reached about \PeakVol\% in \PeakVolYear, and its other peaks are the crash of 1987, the financial crisis of 2008 and the pandemic of 2020. \citet{Schwert1989} documented these swings and found that they are only loosely related to the volatility of macroeconomic fundamentals. The second is \emph{fat tails}. The excess kurtosis is \Kurt, and moves beyond four standard deviations occur on \FourSd\% of days, about \FourSdRatio\ times more often than under a normal distribution. The third is the \emph{leverage effect}. Today's return is negatively correlated with the size of tomorrow's (\Lev): volatility rises more after falls than after rises.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig1_facts.pdf}
+\caption{Left: annualised volatility of the US market over rolling 21-day windows, 1926--2026. Right: autocorrelations of daily returns, absolute returns and squared returns. Source: French data library; \texttt{week05\_case\_study.ipynb}, Part 1.}\label{fig:facts}
+\end{figure}
+
+\section{The GARCH family}\label{sec:models}
+
+This section defines the models, explains their parameters and shows how they are estimated.
+
+\subsection{Models}
+
+Write the daily return as $r_t = \mu + \varepsilon_t$ with $\varepsilon_t = \sigma_t z_t$, where $z_t$ has mean zero and variance one and $\sigma^2_t$ is known at the end of day $t-1$. The models describe how $\sigma^2_t$ responds to past shocks.
+
+\citet{Engle1982} introduced the ARCH model, in which today's variance depends on yesterday's squared shock. \citet{Bollerslev1986} added a lag of the variance itself, giving the \textbf{GARCH(1,1)} model
+\begin{equation}
+\sigma^2_t = \omega + \alpha\varepsilon^2_{t-1} + \beta\sigma^2_{t-1}. \label{eq:garch}
+\end{equation}
+A shock of size $\varepsilon_{t-1}$ raises tomorrow's variance by $\alpha\varepsilon^2_{t-1}$, and $\beta$ carries yesterday's variance forward. The \emph{persistence} $\alpha+\beta$ governs how fast the variance returns to its \emph{unconditional level} $\bar\sigma^2 = \omega/(1-\alpha-\beta)$. The forecast $h$ days ahead is
+\begin{equation}
+\E_t[\sigma^2_{t+h}] = \bar\sigma^2 + (\alpha+\beta)^{h-1}(\sigma^2_{t+1}-\bar\sigma^2), \label{eq:multistep}
+\end{equation}
+so a shock to the variance decays with a \emph{half-life} of $\ln 0.5/\ln(\alpha+\beta)$ days.
+
+\subsection{One update of the recursion, step by step}
+
+Take the GARCH(1,1) parameters estimated on the \texttt{GARCH\_Lab} sample (2015--2026): $\hat\omega = \WeOmega$, $\hat\alpha = \WeAlpha$ and $\hat\beta = \WeBeta$, with returns in percent per day. On \WeDate, the largest loss of the sample, the market excess return was \WeRet\%, so the residual was $\varepsilon_t = \WeEps$ and $\varepsilon_t^2 = \WeEpsSq$. The model's variance for that day, already high after two weeks of turmoil, was $\sigma^2_t = \WeSig$. The variance for the next day is
+\[
+\sigma^2_{t+1} = \WeOmega + \WeAlpha\times\WeEpsSq + \WeBeta\times\WeSig = \WeOmega + \WeTermA + \WeTermB = \WeSigNext .
+\]
+In annual terms, $\sqrt{252\,\sigma^2}$, volatility rose from \WeVolBefore\% to \WeVolAfter\%. About half of the new variance comes from the shock ($\alpha\varepsilon^2_t$) and half from the variance carried forward ($\beta\sigma^2_t$). The same three-term sum, repeated row by row, is all that the Excel sheet computes.
+
+\subsection{Asymmetric models}
+
+Two extensions capture the leverage effect. The \textbf{GJR-GARCH} model of \citet{GJR1993} adds $\gamma\varepsilon^2_{t-1}\mathbf{1}[\varepsilon_{t-1}<0]$ to \eqref{eq:garch}, so negative shocks raise variance by $\alpha+\gamma$ and positive ones by $\alpha$. The \textbf{EGARCH} model of \citet{Nelson1991} models the log variance,
+\begin{equation}
+\ln\sigma^2_t = \omega + \alpha\big(|z_{t-1}|-\E|z|\big) + \gamma z_{t-1} + \beta\ln\sigma^2_{t-1},
+\end{equation}
+which keeps the variance positive without restrictions on the parameters; $\gamma < 0$ means that falls raise volatility more than rises. Surveys by \citet{BCK1992} and \citet{Engle2001} discuss the many variants that followed.
+
+\subsection{Estimation}
+
+The parameters are estimated by maximum likelihood. With normal $z_t$ the log-likelihood is
+\begin{equation}
+\ell(\theta) = -\frac12\sum_{t=1}^{T}\left[\ln 2\pi + \ln\sigma^2_t(\theta) + \frac{\varepsilon_t(\theta)^2}{\sigma^2_t(\theta)}\right], \label{eq:ll}
+\end{equation}
+where $\sigma^2_t(\theta)$ is computed recursively from \eqref{eq:garch}, starting from a pre-sample value such as a weighted average of the first squared residuals. With fat-tailed data, a Student $t$ density scaled to unit variance, with $\nu$ degrees of freedom, replaces the normal. If the normal likelihood is used when the innovations are not normal, the estimates remain consistent, a property called \emph{quasi-maximum likelihood}, but the standard errors must use the sandwich formula of \citet{BollerslevWooldridge1992}, the same idea as the robust standard errors of Week 3.
+
+\subsection{A worked example in Excel}
+
+The sheet \texttt{GARCH\_Lab} computes \eqref{eq:garch} and \eqref{eq:ll} with Excel formulas for daily returns from January 2015 to October 2026. Each row computes the residual, the conditional variance from the previous row, and the row's contribution to the log-likelihood; the parameters sit in four input cells. At the maximum, $\hat\alpha = \LabAlpha$ and $\hat\beta = \LabBeta$, and the log-likelihood is \LabLL, the same value that the notebook's Python code and the \texttt{arch} package \citep{SheppardArch} report. Running Excel's Solver from other starting values and finding the same maximum is the simplest way to see that estimation is nothing more than searching for the parameters that make the observed returns most probable.
+
+\section{Does the estimator work?}\label{sec:mc}
+
+This section checks the estimator on simulated data whose parameters are known.
+
+The notebook simulates GARCH(1,1) processes with $\omega = 0.02$, $\alpha = 0.09$ and $\beta = 0.89$, close to estimates for daily equity returns, for four, ten and forty years of trading days, and re-estimates them by normal maximum likelihood. Table~\ref{tab:mc} reports the mean and standard deviation of the estimates. With normal innovations the estimator is close to unbiased even in four years of data, and its spread shrinks roughly with $\sqrt T$: the standard deviation of $\hat\beta$ falls from \McBetaSdOne\ to \McBetaSdTen. Persistence is estimated more precisely than $\alpha$ and $\beta$ separately, because the likelihood can trade a larger $\alpha$ against a smaller $\beta$ with little change in fit. With Student $t$ innovations the normal quasi-likelihood still centres on the true values, but the estimates are more dispersed (the standard deviation of $\hat\alpha$ rises from \McAlphaSdOne\ to \McAlphaSdTOne\ in four years), which is the case for a $t$ likelihood in short samples.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Maximum likelihood estimates of a known GARCH(1,1) process}\label{tab:mc}
+\input{tables/tab1_mc.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: True values $\alpha = 0.09$, $\beta = 0.89$, persistence 0.98. Mean of the estimates across 200 simulations (100 for $T = 10{,}000$), standard deviation in parentheses. All estimates use the normal likelihood. Source: \texttt{week05\_case\_study.ipynb}, Part 3.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Estimates for 1990 to 2026}\label{sec:est}
+
+This section estimates the four models on \NEst\ daily market excess returns.
+
+Table~\ref{tab:est} compares GARCH with normal innovations, GARCH with Student $t$ innovations, GJR-GARCH and EGARCH. Three findings stand out. Persistence is close to one: in the GARCH-$t$ model it is \GaPers, a half-life of about \GaHalf\ trading days, so volatility forecasts revert to their long-run level over months. The Student $t$ likelihood fits far better than the normal (a log-likelihood gain of \LLgain), with about \Nu\ degrees of freedom. And the asymmetric models fit best by the Bayesian information criterion. In the GJR model the coefficient on positive shocks is essentially zero (\GjrAlpha), while negative shocks raise the next day's variance with a coefficient of \GjrGamma. The EGARCH asymmetry parameter is \EgGamma. Figure~\ref{fig:models} plots these \emph{news impact curves}.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{GARCH-family estimates, daily US market excess returns, January 1990 to October 2026}\label{tab:est}
+\input{tables/tab2_est.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Maximum likelihood with a constant mean. For EGARCH, $\alpha$ multiplies $|z|-\E|z|$, $\gamma$ multiplies $z$ and persistence is $\beta$. For GJR, persistence is $\alpha+\beta+\gamma/2$. Our estimates match those of the \texttt{arch} package to the second decimal of the log-likelihood. Source: \texttt{week05\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig2_models.pdf}
+\caption{Left: news impact curves, the variance tomorrow as a function of today's shock with yesterday's variance at its sample mean. Right: GJR-GARCH conditional volatility and the VIX, annualised. Source: \texttt{week05\_case\_study.ipynb}, Part 4.}\label{fig:models}
+\end{figure}
+
+\subsection{The term structure of volatility forecasts}
+
+Equation~\eqref{eq:multistep} implies that forecasts for long horizons are pulled towards the unconditional level. Risk managers usually need the volatility of the cumulative return over $h$ days, which is the square root of the sum of the daily variance forecasts. Figure~\ref{fig:term} uses the \texttt{GARCH\_Lab} parameters, whose unconditional volatility is \LabUncVol\% a year. After the turbulent day of \TermHiDate, the forecast volatility is \TermHiOne\% for the next day, \TermHiMonth\% for the next month and \TermHiYear\% for the next year. After the calm day of \TermLoDate, the same horizons give \TermLoOne\%, \TermLoMonth\% and \TermLoYear\%. Short-horizon forecasts move a lot; one-year forecasts move much less, and the speed of convergence is set by the persistence.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/fig4_term.pdf}
+\caption{Annualised volatility of the cumulative return over the next $h$ trading days implied by the \texttt{GARCH\_Lab} GARCH(1,1) estimates, from the most turbulent and the calmest day of the 2015--2026 sample (log scale). The dashed line is the unconditional volatility. Source: \texttt{week05\_case\_study.ipynb}, Part 7b.}\label{fig:term}
+\end{figure}
+
+\subsection{Model forecasts and the VIX}
+
+The VIX and the GJR volatility have a correlation of \VixCorr\ (Figure~\ref{fig:models}, right), but the VIX averages \VixMean\% against \GjrVolMean\% for the model. Implied volatility measures expected variance under the prices of options, which include a premium that investors pay for protection against rising volatility. It is therefore not an unbiased forecast of the variance that is later realised.
+
+\begin{checkpoint}
+(a) A GARCH(1,1) model has $\alpha + \beta = 0.98$. Today's conditional variance is twice its unconditional level. By how much will the expected variance exceed the unconditional level in 20 trading days? (b) Why can EGARCH have a negative $\omega$ while GARCH cannot?
+\end{checkpoint}
+
+\section{What does ``realised'' mean?}\label{sec:realised}
+
+This section explains why the evaluation of variance forecasts needs care, and what realised variance is.
+
+Variance is never observed, so forecasts must be compared with a \emph{proxy}. The squared daily return $r^2_{t+1}$ is an unbiased proxy for $\sigma^2_{t+1}$, but a very noisy one: $r^2 = \sigma^2z^2$, and $z^2$ has a variance of 2 under normality. \citet{AndersenBollerslev1998} answered critics who pointed to the low $R^2$ of regressions of squared returns on GARCH forecasts. They showed that the low $R^2$ comes from the proxy, not the forecast: even a perfect forecast has an $R^2$ far below one. Their remedy was \emph{realised variance}, the sum of squared intraday returns, $RV_t = \sum_{j=1}^{m} r^2_{t,j}$, which converges to the day's integrated variance as the sampling frequency rises \citep{ABDL2003}.
+
+The notebook demonstrates both points. In a simulation that knows the true daily variance, the \emph{Mincer-Zarnowitz} regression of the proxy on the true variance has an $R^2$ of \MzSqPerfect\ when the proxy is the squared daily return and \MzRvPerfect\ when it is realised variance from 78 five-minute returns. Our real data are daily, so the analogous step is to aggregate: the in-sample GARCH-$t$ forecasts explain \MzDailyReal\ of the variation in daily squared returns and \MzMonthReal\ of the variation in monthly realised variance, the sum of the month's squared daily returns. With intraday data, realised variance can itself be modelled. The HAR model of \citet{Corsi2009}, a regression of tomorrow's realised variance on its daily, weekly and monthly averages, is the standard benchmark.
+
+\begin{errorbox}
+``The $R^2$ of squared returns on the GARCH forecast is only 0.2, so GARCH does not forecast volatility.'' The $R^2$ is low because the squared daily return measures the day's variance with enormous error. Evaluate variance forecasts against a less noisy proxy, or with loss functions whose ranking is unaffected by the noise.
+\end{errorbox}
+
+\section{The forecast horse race, 2010 to 2026}\label{sec:race}
+
+This section compares forecasts out of sample with loss functions that are robust to the noise in the proxy.
+
+\subsection{Design}
+
+Each model is re-estimated at the end of every year from 2009 to 2025 on all data since 1990 and used to forecast the next year's daily variances, so that no forecast uses data from its own period. The competitors are the variance of the previous 21 days; the exponentially weighted moving average (EWMA) of RiskMetrics, $\hat\sigma^2_{t+1} = 0.94\,\hat\sigma^2_t + 0.06\,\varepsilon^2_t$; GARCH, GJR-GARCH and EGARCH with Student $t$ innovations; and the VIX, converted to a daily variance as $\text{VIX}^2/252$. \citet{Patton2011} shows that only some loss functions rank forecasts correctly when the proxy is noisy. Two that do are the mean squared error and QLIKE,
+\begin{equation}
+L(\hat h,\hat\sigma^2) = \frac{\hat\sigma^2}{\hat h} - \ln\frac{\hat\sigma^2}{\hat h} - 1, \label{eq:qlike}
+\end{equation}
+where $\hat h$ is the forecast and $\hat\sigma^2$ the proxy. QLIKE penalises under-prediction of variance more than over-prediction, which suits a risk manager. Differences in average loss are tested with the \citet{DieboldMariano1995} statistic, using Newey-West standard errors (Week 3).
+
+\subsection{Results}
+
+Table~\ref{tab:race} reports the results over \OosDays\ days and \NMonthsOos\ non-overlapping 21-day periods. At the daily horizon, QLIKE is \QHist\ for the 21-day historical variance, \QEwma\ for EWMA, \QGarch\ for GARCH, \QGjr\ for GJR-GARCH, \QEg\ for EGARCH and \QVix\ for the VIX. The Diebold-Mariano statistics against GARCH are \DmHist\ for the historical variance and \DmEwma\ for EWMA (both significantly worse) and \DmGjr\ for GJR-GARCH (significantly better). The VIX is statistically indistinguishable from GARCH (\DmVix). At the monthly horizon the asymmetric model has the lowest loss and a Mincer-Zarnowitz slope close to one (\MzGjrSlope), with an $R^2$ of \MzGjrRsq\ against \MzHistRsq\ for the historical variance. The VIX has a similar $R^2$ (\MzVixRsq) but is biased: on average, implied variance exceeded subsequent realised variance by a factor of \VixRatio, the variance risk premium seen in Section~\ref{sec:est}. Its slope of \MzVixSlope\ also says that realised variance rose more than one for one with implied variance. These results agree with \citet{HansenLunde2005}, who compared hundreds of volatility models. They found that GARCH(1,1) is hard to beat for exchange rates, but that for stock returns models with a leverage effect do better. \citet{PoonGranger2003} survey the wider evidence.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Out-of-sample variance forecasts, January 2010 to October 2026}\label{tab:race}
+\input{tables/tab3_horse.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Proxy: squared daily excess return (one day) and the sum of 21 squared daily returns (21 days). DM: Diebold-Mariano $t$ statistic for the difference in QLIKE relative to GARCH; positive means worse than GARCH. MZ: Mincer-Zarnowitz regression of the proxy on the forecast. 21-day forecasts from GARCH and GJR use equation~\eqref{eq:multistep}; EGARCH is omitted at that horizon. Source: \texttt{week05\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Value-at-Risk}\label{sec:var}
+
+This section turns variance forecasts into a 1\% Value-at-Risk and tests it.
+
+A one-day 1\% Value-at-Risk (VaR) is the return threshold that should be breached on 1\% of days. With a conditional volatility model, $\widehat{VaR}_{t+1} = \hat\mu + \hat\sigma_{t+1}\,q_{0.01}$, where $q_{0.01}$ is the 1\% quantile of the standardised innovation. Two properties are tested. \citet{Kupiec1995} tests whether the share of violations equals 1\%, with a likelihood-ratio statistic that compares the binomial likelihood at the observed rate and at 1\%. \citet{Christoffersen1998} tests whether violations are independent: a good model is not breached on several consecutive days.
+
+For $N$ violations in $T$ days, with observed rate $\hat\pi = N/T$, Kupiec's statistic is
+\begin{equation}
+LR_{uc} = -2\Big[(T-N)\ln 0.99 + N\ln 0.01 - (T-N)\ln(1-\hat\pi) - N\ln\hat\pi\Big] \sim \chi^2_1 ,
+\end{equation}
+rejected at the 5\% level when it exceeds 3.84. For the GJR-GARCH-$t$ model, $N = \VarGjrN$ and $T = \OosDays$; the binomial log-likelihood is \KupLLnull\ at a 1\% rate and \KupLLalt\ at the observed rate, so $LR_{uc} = \KupLR$. Christoffersen's statistic compares the probability of a violation after a violation with the probability after a quiet day in the same way.
+
+Over \OosDays\ days, about \VarExpected\ violations are expected. Table~\ref{tab:var} and Figure~\ref{fig:var} compare four approaches. The EWMA model with a normal quantile is breached \VarEwmaN\ times (\VarEwmaRate\%), because the normal quantile is far too thin. The GJR-GARCH model with a symmetric Student $t$ quantile is breached \VarGjrN\ times (\VarGjrRate\%). Its violations are not clustered, but they are too frequent. Daily returns are negatively skewed, and a symmetric distribution fitted to both tails understates the left one: its average 1\% quantile is \QtStd\ standard deviations, against \QFhs\ for the empirical quantile of the standardised residuals. Historical simulation, the 1\% quantile of the last 250 returns, gets closer to the right rate (\VarHsRate\%). It reacts slowly to changes in volatility, however, so its violations bunch together when volatility rises (Christoffersen $p = \VarHsPc$). \emph{Filtered historical simulation} combines the two approaches. It multiplies the GJR-GARCH volatility forecast by the empirical quantile of the model's standardised residuals, and so it reacts to volatility and respects the asymmetry of the tail. It is breached \VarFhsN\ times (\VarFhsRate\%), with no clustering ($p = \VarFhsPc$). Kupiec's test still rejects at 5\% ($p = \VarFhsPk$): the left tail of 2010--2026 was heavier than in the estimation samples.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Backtest of one-day 1\% Value-at-Risk forecasts, January 2010 to October 2026}\label{tab:var}
+\input{tables/tab4_var.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: A violation is a daily excess return below the VaR forecast. Kupiec: likelihood-ratio test of a 1\% violation rate. Christoffersen: likelihood-ratio test of independence of violations. Source: \texttt{week05\_case\_study.ipynb}, Part 7.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig3_var.pdf}
+\caption{Daily excess returns and 1\% Value-at-Risk forecasts from GJR-GARCH-$t$ and from historical simulation, 2010--2026. Source: \texttt{week05\_case\_study.ipynb}, Part 7.}\label{fig:var}
+\end{figure}
+
+Volatility forecasts are also used outside risk management. \citet{MoreiraMuir2017} scale portfolio positions inversely to recent variance. Because variance is predictable while expected returns change little with it, this raises Sharpe ratios for many factors. The application rests on exactly the property this week documented: variance is persistent and forecastable.
+
+\begin{checkpoint}
+(a) A VaR model is breached 60 times in 4,000 days. Is the violation rate significantly different from 1\%? Compute the Kupiec statistic. (b) Why can a model pass Kupiec's test and still be a poor risk model?
+\end{checkpoint}
+
+\section{Reporting a volatility study}
+
+This section lists what a reader needs in order to reproduce and judge a volatility model.
+
+A volatility estimate depends on choices that are invisible in the final table. The likelihood (normal or Student $t$) changes the estimated persistence, as Table~\ref{tab:est} shows. The starting value of the recursion changes the log-likelihood, and with it any comparison with published numbers. The sample period matters because persistence and tail thickness differ across decades. A report therefore states the return series and its frequency, the sample, the mean equation, the innovation distribution, how the recursion is started, and whether standard errors are robust in the sense of \citet{BollerslevWooldridge1992}. For a forecast comparison it also states the estimation scheme (expanding or rolling, and how often parameters are updated), the proxy, the loss function and the test. Without the proxy and the loss, a ranking of models is not interpretable \citep{Patton2011}. For a VaR model it states the quantile, the number of expected and observed violations and both backtests. The notebook of this week writes all of these choices next to the results it produces, and the numbers in these notes are read from its output rather than typed.
+
+\section{Key lessons}
+
+Daily returns are nearly unpredictable, but their size is persistent, fat-tailed and larger after falls (W5.1). GARCH models describe this with a few parameters estimated by maximum likelihood; the Student $t$ likelihood and an asymmetric term fit US returns much better (W5.2). Persistence is close to one, so shocks to variance decay over weeks to months, and the estimator recovers known parameters reliably with a few thousand days of data (W5.3). Squared daily returns are too noisy to judge a variance forecast by $R^2$; robust losses such as QLIKE, or realised variance, rank forecasts reliably, and asymmetric GARCH models beat historical and EWMA variance out of sample, while the VIX is informative but biased upwards by the variance risk premium (W5.4). A good VaR model needs both a responsive volatility forecast and a realistic tail; backtests of the rate and the independence of violations reveal which part is missing (W5.5).
+
+\section{Questions for discussion}
+
+1. The GJR estimate of $\alpha$ (the response to positive shocks) is essentially zero. What economic mechanisms could make volatility respond to bad news but not to good news? Which of them is the ``leverage'' that gives the effect its name?
+
+2. All models were re-estimated once a year on an expanding window from 1990. What would you gain and lose by using a rolling ten-year window instead?
+
+3. The VIX contains a variance risk premium. Under what circumstances would a risk manager prefer a biased but responsive forecast such as the VIX to an unbiased model forecast?
+
+4. The filtered historical simulation VaR was still breached too often in 2010--2026. Is that evidence against the model, against the estimation window, or against the assumption that the distribution of standardised residuals is stable over time? How would you tell?
+
+5. Regulators moved from Value-at-Risk to Expected Shortfall for market risk capital. What does Expected Shortfall capture that VaR does not, and why is it harder to backtest?
+
+\bibliography{references}
+
+\end{document}

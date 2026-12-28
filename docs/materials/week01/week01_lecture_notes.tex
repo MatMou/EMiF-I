@@ -1,0 +1,294 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 1}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week01_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 1: Research Design and Reproducibility}\\[4pt]\large Estimands, samples and the precision of the equity premium}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week01\_case\_study.ipynb} from the workbook \texttt{week01\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W1.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Distinguish} the estimand, the estimator and the estimate in a published empirical claim, and state the population the data describe.
+\item \textbf{Compute} the arithmetic, geometric and log equity premium and \textbf{explain} which one answers which investment question.
+\item \textbf{Compute and interpret} the standard error of a mean return under independence, under serial correlation and by bootstrap, and \textbf{explain} why its precision depends on the span of the data rather than on its frequency.
+\item \textbf{Evaluate} how the choice of sample period, portfolio weights and surviving markets changes an estimate.
+\item \textbf{Produce} a reproducible result in which every reported number can be traced to code and to a fixed vintage of data.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Introductory econometrics (the linear model, hypothesis tests) and an introductory course in asset pricing.
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{Why research design comes first}
+
+This section shows that most disagreements about an empirical number are disagreements about what the number is meant to measure.
+
+An investment committee is told that ``the equity premium is 6\% per year'' and is asked to use that number for a strategic asset allocation. A second adviser says 8\%. Before asking who is right, we should ask whether they are estimating the same thing. Using the same century of US data, the average monthly excess return of stocks over Treasury bills, scaled to a year, is \PremA\%. The annual rate at which wealth in stocks outgrew wealth in bills is \PremG\%. The average difference in continuously compounded returns is \PremL\%. All three numbers are correct. They answer different questions, and the committee received one of them without being told which.
+
+Every empirical claim in finance rests on four objects. The \emph{question} is what a decision maker wants to know, stated in words. The \emph{estimand} is the precise population quantity that answers the question, written as a formula in terms of unobservable expectations or parameters \citep{LundbergJohnsonStewart2021}. The \emph{estimator} is a rule that turns data into a number, such as the sample mean. The \emph{estimate} is the number the rule produces on a particular sample. Errors can enter at each link. The estimand may not answer the question, the estimator may not target the estimand, and the sample may not come from the population the question is about. This course is organised around these three links: Weeks 1 to 5 concern measurement and inference, Weeks 6 to 12 concern identification, which is the link between the estimand and the economic question when the question is causal.
+
+\subsection*{Reading the first page of a paper}
+
+A useful habit is to read the first page of an empirical paper and write down the four objects. Table~\ref{tab:papers} does this for three classic papers, using only what each paper states.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Question, estimand, estimator and sample in three classic papers}\label{tab:papers}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+& \citet{MehraPrescott1985} & \citet{Jensen1968} & \citet{FamaFrench1992} \\
+\midrule
+Question & Can a standard consumption-based model with plausible risk aversion explain the observed premium of stocks over safe short-term debt? & Do mutual fund managers forecast security prices well enough to beat a buy-the-market strategy of the same risk? & Which firm characteristics are related to average stock returns once the others are controlled for? \\[0.3em]
+Estimand & Expected annual real return on stocks minus that on short-term riskless securities & Each fund's intercept $\alpha$ in the regression of fund excess returns on market excess returns & The average cross-sectional slope on beta, size, book-to-market and other characteristics \\[0.3em]
+Estimator & Sample mean of annual returns & Time-series OLS for each fund & Monthly cross-sectional regressions averaged over time \\[0.3em]
+Sample & US data, 1889--1978; premium 6.18\% with standard error 1.76\% & 115 open-end mutual funds, 1945--1964 & Nonfinancial NYSE, AMEX and NASDAQ firms, 1963--1990 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Notes: Entries summarise each paper's own description of its question, method and data. The standard error for Mehra and Prescott is the one they report for the 1889--1978 premium.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Two lessons follow from the table. First, the standard error of 1.76 percentage points that \citet{MehraPrescott1985} report for a 90-year sample is almost the same as the standard error we will compute for our century of data. A century of data is not as informative about the equity premium as it sounds, and Section~\ref{sec:precision} explains why. Second, the three papers make claims about different populations: US stocks over a long history, a set of mutual funds that existed in a given period, and nonfinancial listed firms in a given period. A reader who applies \citeauthor{Jensen1968}'s conclusion to hedge funds today, or \citeauthor{FamaFrench1992}'s to European stocks, is extrapolating beyond the sample, which may be justified but must be argued.
+
+\begin{checkpoint}
+(a) A newspaper reports that ``small firms beat large firms by 4\% a year''. Write down one possible estimand, one estimator and the population you would need data on. (b) Name one way in which a different but equally reasonable estimand would change the number.
+\end{checkpoint}
+
+\section{Populations, samples and data-generating processes}
+
+This section defines what an estimate is an estimate \emph{of} when the data are a single history of returns.
+
+In a survey, the population is a list of people and the sample is a random draw from it. Return data are different. There is one realised history of the US market, and we cannot draw another. We therefore treat the observed monthly returns $r^e_1,\dots,r^e_T$ as one realisation of a \emph{data-generating process}, a probability model that could have produced other histories. The estimand is a feature of that process, such as $\mu = \E[r^e_t]$. For the sample mean to estimate $\mu$, the process must be \emph{stationary} (its distribution does not change over time) and \emph{ergodic} (averages over time converge to expectations). Neither assumption can be verified from one history. A finding that the premium was higher before 1963 than after (Section~\ref{sec:period}) is either sampling noise around a constant $\mu$ or evidence that $\mu$ changed; the data alone often cannot tell which.
+
+The population in a finance data set is also defined by the data vendor. Our market return is the value-weighted return of all firms in the Center for Research in Security Prices (CRSP) database that are incorporated in the US, listed on the NYSE, AMEX or NASDAQ and have ordinary common shares (share codes 10 and 11), as documented in the Kenneth French Data Library. CRSP covers NYSE stocks from 1926 and adds AMEX stocks in 1962 and NASDAQ stocks in December 1972. ``The US market'' is therefore a different set of firms in 1950 and in 2000. A good sample description states these facts, because a reader cannot evaluate an estimate without knowing which population it describes.
+
+We call this way of working \emph{treating the sample as a research object}. The sample has a source, a vintage, a list of filters, and a count of observations after each filter, and all of these are documented as carefully as the estimator. The lab notebook prints the count, the date range and the result of each check before any estimate is computed.
+
+\section{Estimators and their sampling distribution}\label{sec:estimators}
+
+This section computes the standard error of the equity premium by hand, then states the general properties that make an estimator trustworthy.
+
+\subsection{A worked example}
+
+Our sample has $T = \Tmonths$ monthly excess returns from \SampleStart\ to \SampleEnd. Their sample mean is $\bar r^e = \MeanM\%$ per month and their sample standard deviation is $s = \SdM\%$ per month. If months are independent draws with standard deviation $\sigma$, the variance of the mean of $T$ draws is $\sigma^2/T$, so the standard error of the mean is
+\[
+\mathrm{SE}(\bar r^e) = \frac{s}{\sqrt{T}} = \frac{\SdM}{\sqrt{\Tmonths}} = \frac{\SdM}{\SqrtT} = \SEm\% \text{ per month}.
+\]
+Scaling by 12 gives the annual arithmetic premium $\hat\theta_A = 12 \times \MeanM = \PremA\%$ with a standard error of $12 \times \SEm = \SEiid\%$. The $t$ statistic for a zero premium is $\MeanM/\SEm = \tstatA$, and the 95\% confidence interval is $\PremA \pm 1.96 \times \SEiid$, from \CIlo\% to \CIhi\% per year.
+
+\subsection{The general case}
+
+An estimator $\hat\theta$ is a random variable, because it is a function of random data. Its distribution across hypothetical samples is the \emph{sampling distribution}. Three properties of this distribution matter. The \emph{bias} is $\E[\hat\theta] - \theta$; the sample mean is unbiased for $\mu$ whenever $\E[r^e_t] = \mu$ for all $t$. The \emph{variance} $\mathrm{Var}(\hat\theta)$ measures how much the estimate would move from one sample to another, and its square root is the \emph{standard error}. The \emph{mean squared error} $\E[(\hat\theta-\theta)^2] = \text{bias}^2 + \text{variance}$ combines the two. An estimator is \emph{consistent} if it converges to $\theta$ as the sample grows. A \emph{95\% confidence interval} is a rule that, applied to many samples, contains the true $\theta$ in 95\% of them.
+
+A real sample yields one estimate, so these properties cannot be seen directly. A simulation can show them. The notebook draws 5,000 artificial histories of \Tmonths\ months from a process whose true premium is \MCTrue\%, applies the estimator to each, and records the results (Figure~\ref{fig:sampling}). The average estimate is \MCMeanEst\%, the standard deviation of the estimates is \MCSdEst\%, close to the formula value \MCFormulaSE\%, and the 95\% intervals contain the truth in \MCCoverNormal\% of samples. With fat-tailed returns drawn from a Student $t$ distribution the coverage is \MCCoverT\%, because the central limit theorem applies to the sample mean whenever the variance is finite.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig2_sampling.pdf}
+\caption{Sampling distribution of the annual arithmetic premium. Each of 5,000 simulated histories has \Tmonths\ independent normal monthly excess returns with the mean and standard deviation of the US data. The curve is the normal density implied by the standard error formula $12\sigma_m/\sqrt{T}$. Source: \texttt{week01\_case\_study.ipynb}, Part 3.}\label{fig:sampling}
+\end{figure}
+
+\begin{errorbox}
+A $t$ statistic of \tstatA\ says that a zero premium is very unlikely given these data. It does not say that the premium is known precisely: the 95\% interval spans more than seven percentage points. \emph{Statistical significance} answers ``is it different from zero?''; \emph{precision} answers ``how well do we know it?''. Investment decisions usually depend on the second question.
+\end{errorbox}
+
+\section{Which average? Three estimands for one premium}\label{sec:average}
+
+This section shows that arithmetic, geometric and log premia differ by more than a standard error, and matches each to the decision it serves.
+
+\subsection{A worked example}
+
+A stock returns $+50\%$ in one year and $-50\%$ in the next. The arithmetic mean return is $(50-50)/2 = 0\%$. One euro becomes $1.50$ and then $0.75$, so the constant annual growth rate that produces the same wealth is $\sqrt{0.75}-1 = \ExGeo\%$. The mean log return, $\tfrac12[\ln 1.5 + \ln 0.5] = \ExLog$, gives the same geometric rate once exponentiated. The arithmetic mean says what to expect from one draw; the geometric mean says what happened to wealth over the whole path.
+
+\subsection{Definitions}
+
+Let $R_{m,t}$ be the monthly market return and $R_{f,t}$ the Treasury bill return. The three estimands are
+\begin{align}
+\theta_A &= 12\,\E\left[R_{m,t}-R_{f,t}\right], \label{eq:arith}\\
+\theta_G &= \exp\Big(12\,\E\left[\ln(1+R_{m,t})\right] - 12\,\E\left[\ln(1+R_{f,t})\right]\Big) - 1, \label{eq:geo}\\
+\theta_L &= 12\,\E\left[\ln(1+R_{m,t})-\ln(1+R_{f,t})\right]. \label{eq:log}
+\end{align}
+Their natural estimators replace each expectation by a sample mean. The geometric estimator in \eqref{eq:geo} equals the ratio of the compound growth of a euro in stocks to that of a euro in bills, expressed as an annual rate. The log premium is the quantity used in most consumption-based asset pricing models, because log returns add over time.
+
+If log returns are normal with annual variance $\sigma^2$, the arithmetic and log premia are linked by
+\begin{equation}
+\theta_L \approx \theta_A - \tfrac{1}{2}\sigma^2. \label{eq:jensen}
+\end{equation}
+The correction follows from Jensen's inequality: the average of a convex function exceeds the function of the average, and $e^x$ is convex. With the annual volatility of log market returns in our data, $\tfrac12\sigma^2 = \HalfVar$ percentage points, which accounts for almost all of the gap between \PremA\% and \PremL\% in Table~\ref{tab:premium}.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{The US equity premium under three estimands, \SampleStart\ to \SampleEnd}\label{tab:premium}
+\input{tables/tab1_premium.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Percent per year. Arithmetic is $12$ times the mean monthly excess return, geometric is the annualised ratio of compound growth in stocks and in bills, log is $12$ times the mean monthly log excess return. SE (iid) assumes independent months; SE (NW, 12) is the \citet{NeweyWest1987} standard error with 12 lags; SE (bootstrap) is the standard deviation of the estimator across 5,000 moving block bootstrap samples with blocks of 12 months \citep{Kunsch1989}. The iid and Newey-West formulas do not apply directly to the geometric estimator. Source: \texttt{week01\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Matching the estimand to the decision}
+
+The arithmetic premium is the right input for a one-period decision: the expected return of the market next month, used in mean-variance portfolio choice or in a one-period cost of capital. The geometric premium describes the growth of wealth that was realised, and the median outcome for a buy-and-hold investor. For forecasting the expected compound wealth of a long-horizon investor, neither average is exactly right once we account for the estimation error in the mean. \citet{JacquierKaneMarcus2003} show that an unbiased forecast of the compound return over a horizon of $H$ years, from a sample of $T$ years, lies between the two, moving from the arithmetic towards the geometric average as $H/T$ grows. With $H = 10$ and $T \approx \Tyears$, the weight on the geometric average is about one tenth and the forecast is \JKMten\% per year. The point is not the exact number but the logic: the estimand follows from the decision, and the decision includes the horizon.
+
+\begin{checkpoint}
+(a) Which estimand would you report to a pension fund that must meet a nominal liability in 30 years, and which to a trader who rebalances monthly? (b) Equation \eqref{eq:jensen} predicts the gap between the arithmetic and log premia. Would the gap be larger or smaller for a portfolio of small stocks? Why?
+\end{checkpoint}
+
+\section{Precision depends on the span of the data}\label{sec:precision}
+
+This section explains why a century of data measures the premium only to within a few percentage points, and why more frequent observations do not help.
+
+\subsection{Standard errors under dependence}
+
+The formula $s/\sqrt T$ assumes independent months. Monthly market excess returns have a first-order autocorrelation of \ACone\ over the full sample, \ACearly\ in 1926 to 1939 and \AClate\ afterwards. Positive autocorrelation means that a good month tends to be followed by a good month, so the sample contains less independent information than $T$ suggests. The \citet{NeweyWest1987} estimator corrects the variance of the mean for autocovariances $\hat\gamma_\ell$ up to lag $L$:
+\begin{equation}
+\widehat{\mathrm{Var}}(\bar r^e) = \frac{1}{T}\left[\hat\gamma_0 + 2\sum_{\ell=1}^{L}\Big(1-\frac{\ell}{L+1}\Big)\hat\gamma_\ell\right].\label{eq:nw}
+\end{equation}
+The declining weights guarantee a positive variance. The moving block bootstrap \citep{Kunsch1989} reaches the same goal by simulation: it builds artificial samples from randomly chosen blocks of consecutive months, which keeps the dependence within each block, and it works for estimators such as the geometric premium that have no simple variance formula. Table~\ref{tab:premium} shows that the three standard errors are close (\SEiid, \SEnw\ and \SEbootA\ percentage points for the arithmetic premium). The choice of formula is not what limits our knowledge of the premium.
+
+\subsection{Span, not frequency}
+
+Suppose log prices follow a random walk with drift $\mu$ and volatility $\sigma$ per year, observed $n$ times a year for $Y$ years. Each period's return has mean $\mu/n$ and variance $\sigma^2/n$. The annualised mean estimator $n\,\bar r$ has variance
+\begin{equation}
+\mathrm{Var}(\hat\mu) = n^2\cdot\frac{\sigma^2/n}{nY} = \frac{\sigma^2}{Y}.\label{eq:merton}
+\end{equation}
+The frequency $n$ cancels. The sum of all returns equals the change in log price between the first and the last observation, so observations in between carry no information about the drift \citep{Merton1980}. The variance is different: its estimator uses every squared return and becomes more precise as $n$ grows. Figure~\ref{fig:merton} shows both results in a simulation with a fixed 50-year span. The standard error of the mean stays near \MertonMeanAnnual\ percentage points from annual to daily data, while the standard error of the volatility falls from \MertonVolAnnual\ to \MertonVolDaily.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fig3_merton.pdf}
+\caption{Precision of the mean and of the volatility as the sampling frequency rises. Simulated random walk with a true annual mean of 8\% and volatility of 18\%, observed for 50 years; 2,000 replications per frequency. Source: \texttt{week01\_case\_study.ipynb}, Part 5.}\label{fig:merton}
+\end{figure}
+
+The real data agree. With \Ndays\ daily observations over the same century, the annualised premium is \DailyPrem\% with a standard error of \DailySE\%, against \SEiid\% from monthly data. Inverting \eqref{eq:merton} with the annual volatility of \VolAnn\% gives the number of years needed for a target precision, $Y = (\sigma/\mathrm{SE})^2$: \YearsTwo\ years for a standard error of 2 percentage points, \YearsOne\ years for 1 point and \YearsHalf\ years for half a point. No stock market has such a history. This is why \citet{FamaFrench2002} estimate the premium a second way, from dividend and earnings growth rather than from average returns. For 1951 to 2000 their estimates from fundamentals are 2.55\% and 4.32\%, against 7.43\% from the average return, and they argue that the realised return of that period was well above the expected one. A different estimator of the same estimand can be more precise when it uses information that average returns ignore.
+
+\subsection{The Sharpe ratio}
+
+The same reasoning applies to the Sharpe ratio $SR = \E[r^e]/\sigma(r^e)$, the excess return per unit of volatility. Its annual estimate is \SR. Under independent normal returns its standard error is approximately $\sqrt{(1+SR^2/2)/T}$ at the frequency of the data \citep{Lo2002}, which gives \SRse\ per year; the block bootstrap gives \SRseBoot, because fat tails and autocorrelation add uncertainty. A Sharpe ratio estimated from five years of data, a common track record for a fund, has a standard error of roughly $1/\sqrt 5 \approx 0.45$ per year, as large as the market's Sharpe ratio itself.
+
+\begin{checkpoint}
+(a) A fund reports a Sharpe ratio of 1.2 from three years of daily data and argues that ``with 750 observations the estimate is very precise''. Evaluate the argument. (b) Why does the standard error in Table~\ref{tab:premium} not fall when we move from monthly to daily data, while the standard error of the volatility does?
+\end{checkpoint}
+
+\section{The sample as a research object}\label{sec:sample}
+
+This section measures how three sample choices (period, weights and surviving markets) move the estimate, and compares the movements with the standard error.
+
+\subsection{The sample period}\label{sec:period}
+
+Table~\ref{tab:sub} reports the arithmetic premium for several periods. The premium was \SubEarly\% from 1926 to 1962 and \SubLate\% from 1963 to 2026. The difference of \DiffEL\ percentage points has a standard error of \DiffELse\ ($t = \DiffELt$), so the data cannot distinguish a decline in the premium from sampling noise. The standard error of each half-sample estimate is between 2 and 4 points, which is the price of splitting a sample whose precision depends on its span.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{The arithmetic equity premium in subperiods}\label{tab:sub}
+\input{tables/tab2_subperiods.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Annualised arithmetic premium of the value-weighted CRSP market over one-month Treasury bills, with the iid standard error. Periods start in the first and end in the last month shown in the data (the full sample starts in July 1926 and ends in October 2026). Source: \texttt{week01\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+A researcher writing in 1991 with a 30-year window would have reported a premium of about \RollMin\%; one writing in 1962 would have reported \RollMax\% (Figure~\ref{fig:rolling}). Neither would have been wrong given the data. Each would have been describing a different, short sample of the same noisy process.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig4_rolling.pdf}
+\caption{Trailing 30-year arithmetic premium with a 95\% interval from the iid standard error. The dashed line is the full-sample estimate. Source: \texttt{week01\_case\_study.ipynb}, Part 6.}\label{fig:rolling}
+\end{figure}
+
+Now suppose the researcher may start the sample in January of any year from 1927 to 1996 and end it in December of any later year up to 2025, with at least 30 years of data. There are \NPaths\ such windows. Their premia range from \PathMin\% (\PathMinWin) to \PathMax\% (\PathMaxWin), with 90\% of them between \PathLo\% and \PathHi\% (Figure~\ref{fig:forking}). \citet{GelmanLoken2014} call the set of analyses that a researcher \emph{could} have run, depending on what the data showed, the \emph{garden of forking paths}. No dishonesty is needed for this set to matter: a researcher who tries a few defensible windows and reports the one that ``looks right'' reports a draw from Figure~\ref{fig:forking}, not from Figure~\ref{fig:sampling}. \citet{LoMacKinlay1990} show the same mechanism in tests of asset pricing models, where portfolios are formed on characteristics already known to be related to returns, and \citet{HarveyLiuZhu2016} argue that hundreds of tested factors require much higher $t$ thresholds. We return to multiple testing in Week 8.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig5_forking.pdf}
+\caption{Arithmetic premium in all \NPaths\ windows of at least 30 years that start in a January between 1927 and 1996 and end in a December up to 2025. The windows overlap, so the spread is not a confidence interval; it shows how much a reported number can depend on unreported choices. Source: \texttt{week01\_case\_study.ipynb}, Part 6.}\label{fig:forking}
+\end{figure}
+
+The remedy is to fix choices before looking at results, to report the main alternatives alongside the preferred estimate, and to publish the code so that readers can try others. A sample period is legitimate when it has a reason that does not depend on the outcome, such as the start of a data source, a change in regulation, or a replication of an earlier paper's window.
+
+\subsection{Which market? Value and equal weights}
+
+``The stock market'' is itself an estimand choice. A value-weighted portfolio holds each stock in proportion to its market capitalisation; it is the portfolio of the average euro invested, and all investors can hold it together. An equal-weighted portfolio gives each firm the same weight; it describes the average firm and requires constant rebalancing towards stocks whose prices fell. Figure~\ref{fig:size} compares the two within the ten size deciles. In the smallest decile the equal-weighted premium is \SmallEW\% against \SmallVW\% value-weighted; in the largest decile they are almost equal. Part of the equal-weighted figure is not an investable return. \citet{BlumeStambaugh1983} show that bid-ask bounce biases the computed returns of portfolios rebalanced to equal weights upwards, and the bias is largest for small, illiquid stocks. A claim about ``the return on stocks'' must state which stocks, how they are weighted and how often the weights are reset.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig6_size.pdf}
+\caption{Annual excess return on ten size deciles, value-weighted and equal-weighted within each decile, July 1926 to October 2026. Deciles are formed each June on market equity with NYSE breakpoints. Source: \texttt{week01\_case\_study.ipynb}, Part 7.}\label{fig:size}
+\end{figure}
+
+\subsection{Survivorship}
+
+We study the US market because it survived and grew into the largest market in the world. Investors in other markets were less fortunate: some markets closed after wars or revolutions and investors lost their holdings, and such markets rarely appear in long-run return databases. \citet{BrownGoetzmannRoss1995} show that conditioning on survival biases average returns upwards, and \citet{BrownEtAl1992} make the same point for the performance of fund managers. \citet{JorionGoetzmann1999} collect capital appreciation indexes for 39 markets and find that from 1921 to 1996 US equities had the highest real return, 4.3\% per year, against a median of 0.8\% for the other countries. \citet{DimsonMarshStaunton2002} assemble a century of total returns for a broad set of countries for the same reason.
+
+The notebook makes the mechanism visible with a simulation in which the truth is known (Figure~\ref{fig:surv}). Forty markets share the same return distribution for 100 years, except that each year a market has a 1\% chance of a total loss after which it leaves the data. The true expected excess return is \SurvTrue\%. On average \SurvN\ markets survive. A researcher who averages the survivors estimates \SurvSurv\%, because survivors never experienced the disaster. A researcher who studies the market that grew largest estimates \SurvWin\%, because the largest market is, by construction, the one with the luckiest draws. The simulation does not measure the bias for the actual US market. It shows the direction of the adjustment and why international evidence belongs in a careful answer.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig7_survivorship.pdf}
+\caption{Survivorship and the ``winning market'' bias. 500 simulated centuries of 40 identical markets, each with a 1\% annual probability of a total loss. Navy: average premium over the surviving markets. Amber: premium of the market with the highest terminal wealth. Dashed line: true expected excess return. Source: \texttt{week01\_case\_study.ipynb}, Part 8.}\label{fig:surv}
+\end{figure}
+
+\subsection{Data vintages}
+
+Data libraries are revised. The French library is rebuilt when CRSP is updated, and historical values can change when CRSP corrects prices, delisting returns or share codes. Our files were built from the October 2026 vintage of CRSP and downloaded on 18 December 2026. The workbook records the SHA-256 hash of each source file, a fingerprint that changes if a single character of the file changes. A result computed from a different vintage is a different result, and a replication that fails because of a data revision is not evidence of an error in the original work. Week 2 returns to the construction of returns from raw CRSP data, including delisting returns and survivorship within the CRSP universe.
+
+\begin{checkpoint}
+(a) A paper reports a premium for 1980 to 2020 without explaining the choice of window. Using Figure~\ref{fig:forking}, explain what additional information you would ask the authors to report. (b) Does the survivorship argument imply that the US premium is a biased estimate of the expected US premium, of the expected premium in a randomly chosen country, or both? Explain.
+\end{checkpoint}
+
+\section{Reproducibility}\label{sec:repro}
+
+This section defines reproducibility and translates it into a working routine for this course.
+
+A result is \emph{reproducible} when the same data and the same code produce the same numbers. It is \emph{replicable} when new data, or an independent implementation, lead to the same conclusion \citep{Vilhuber2020}. Reproducibility is the minimum standard: a result that its own author cannot regenerate cannot be checked by anyone else. \citet{Harvey2017} argues that the incentives in financial economics favour striking positive results and that the field needs stricter standards of evidence; \citet{ChristensenMiguel2018} review the evidence of publication bias and specification search in economics and the tools that address them, including pre-registration, disclosure of all analyses and open data and code. \citet{Welch2019} sets out the distinct activities that the word ``replication'' covers, from rerunning the original code to reexamining a result on new data, and argues that each has value.
+
+In practice, reproducibility is a set of habits. \citet{GentzkowShapiro2014} summarise those of large software projects for empirical researchers, and this course adopts the following routine. Raw data are stored once and never edited; every transformation is code. One script or notebook runs the whole analysis from raw data to every table and figure, and it is run from a fresh start before results are shared. The environment is recorded (package versions are printed at the top of each notebook), random numbers use a fixed seed, and the data vintage is recorded with a hash. Every number quoted in a document is written by the code to a file and inserted automatically: these notes read their numbers from \texttt{numbers.tex}, written by the lab notebook, so that a change in data or code changes the notes and no number is typed by hand. Code and documents are kept under version control, so that the history of every change can be recovered. In this run the seed is \Seed\ and the first characters of the workbook's hash are \texttt{\WorkbookHash}.
+
+\begin{checkpoint}
+A classmate computes the premium in a spreadsheet, deletes three months that ``look like data errors'', and copies the result into a report. List what a reader would need in order to reproduce the number, and say which of those items no longer exists.
+\end{checkpoint}
+
+\section{Writing an empirical result}
+
+This section shows how to report an estimate so that a reader can judge it.
+
+\citet{Cochrane2005} advises researchers to state the central finding first, to give every estimate its standard error and an interpretation of its economic size, and to describe the data so that a reader could rebuild the sample. Applied to this week, a good report reads as follows. \emph{``Over \SampleStart\ to \SampleEnd, the value-weighted CRSP market earned an arithmetic excess return over one-month Treasury bills of \PremA\% per year (standard error \SEiid\%; 95\% interval \CIlo\% to \CIhi\%). The geometric premium, which measures the growth of wealth, was \PremG\%. Estimates over 30-year windows range from \PathLo\% to \PathHi\% for 90\% of start and end dates. The sample describes the US, the most successful market of the century, and is likely to overstate the premium an investor could have expected ex ante.''} Each sentence states an estimand, an estimate, its precision and the population, and the last sentence tells the reader in which direction the author believes the estimate is biased.
+
+\section{Key lessons}
+
+An empirical number is only meaningful together with its estimand, its estimator and its sample; disagreements about numbers are often disagreements about these three objects (W1.1). The arithmetic, geometric and log premia differ by about half the variance of returns, and the right one depends on the decision and its horizon (W1.2). The precision of a mean return depends on the span of the sample and not on the frequency of observation, so a century of data pins the premium down only to within about $\pm\CIhalf$ percentage points (W1.3). Sample period, portfolio weights and survivorship each move the estimate by amounts comparable to its standard error, and a careful report states these choices and their consequences (W1.4). A result is reproducible only if code and a fixed vintage of data regenerate every number without manual steps (W1.5).
+
+\section{Questions for discussion}
+
+1. Our risk-free rate is a one-month Treasury bill. For a pension fund with liabilities 20 years away, is the bill the right benchmark asset for the premium? Which estimand would change, and in which direction would you expect the estimate to move?
+
+2. The population of ``US stocks'' changes when AMEX and NASDAQ stocks enter CRSP. Does this change make the full-sample mean an estimate of a well-defined quantity? How would you test whether the entry of NASDAQ stocks changed the value-weighted premium?
+
+3. The standard errors in Table~\ref{tab:premium} assume that the expected premium is constant over the century. If the expected premium varied over time, what would the full-sample mean estimate, and would its reported standard error be too small or too large?
+
+4. \citet{FamaFrench2002} estimate the premium from dividend growth and obtain a much lower number for 1951 to 2000. Which assumption about prices and dividends does their estimator need, and under what circumstances would it be less reliable than the average return?
+
+5. The survivorship simulation assumes that all markets share the same expected return. Which features of the real world would make the bias for the US larger, and which would make it smaller?
+
+\bibliography{references}
+
+\end{document}

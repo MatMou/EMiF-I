@@ -1,0 +1,139 @@
+% Problem set / solution set wrapper (course-builder skill).
+% Filled by scripts/build_problem_set.py; do not edit the %%MARKERS%%.
+\documentclass[11pt,a4paper]{article}
+\usepackage[solutions]{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 3}{Solution set}
+\InputIfFileExists{solution_numbers.tex}{}{}
+
+\title{\textbf{Week 3: OLS, Inference and Dependence}\\[4pt]\large Solution set}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\noindent Worked solutions to the problem set of week 3. Equation numbers refer to the lecture notes. Numerical answers are computed from \texttt{week03\_data.xlsx}; final answers are highlighted.
+
+% Problems and solutions of week 3 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{Predicting the correction [10 marks]}{Section 4}{W3.3}{20 min}
+Answer without a computer.
+\begin{parts}
+\item A panel has 2,000 firms observed for 20 years. The within-firm correlation of the regressor is 0.6 and that of the residual is 0.4. Using the Moulton-Petersen approximation, by what factor is the true variance of the slope larger than the iid variance, and by what factor is the iid standard error too small? \marksof{3}
+\item A regression of stock returns on a country-level governance index uses 12 countries with 250 firms each in one year. The index is constant within a country, and the within-country correlation of the residuals is 0.05. Compute the same two factors. \marksof{3}
+\item A researcher reports ``heteroskedasticity-robust (White) standard errors'' for the regression in (b). Explain in two or three sentences why this does not address the problem, using the sandwich formula. \marksof{4}
+\end{parts}
+\begin{solution}
+(a) $1 + (T-1)\rho_x\rho_u = 1 + 19 \times 0.6 \times 0.4 = \mathbf{\qOneFa}$; the standard error is too small by $\sqrt{\qOneFa} = \mathbf{\qOneSa}$. The number of firms does not enter. \textit{Marking:} 2 for the variance factor, 1 for the square root.
+
+(b) With $\rho_x = 1$ and 250 observations per cluster: $1 + 249 \times 0.05 = \mathbf{\qOneFb}$; standard error factor $\mathbf{\qOneSb}$. A small within-country correlation matters because each country contributes 249 cross-products per observation. \textit{Marking:} 2 and 1.
+
+(c) The sandwich meat is $\sum_i\sum_j x_ix_j'\,\E[u_iu_j]$. White's estimator keeps only the terms with $i = j$, so it allows unequal variances but sets every covariance between different observations to zero. Here the problem is the covariance between firms in the same country, which White's estimator ignores; standard errors clustered by country are needed, and with only 12 countries a small-cluster remedy as well. \textit{Marking:} meat 2, diagonal-only 1, remedy 1.
+\end{solution}
+
+\problem{Standard errors by hand in Excel [12 marks]}{Section 3}{W3.2}{24 min}
+The sheet \texttt{SE\_Practice} holds a panel of 30 firms observed for 8 years. Following the formulas of the sheet \texttt{SE\_Lab}, regress $y$ on a constant and $x$.
+\begin{parts}
+\item Compute the slope and its iid, White (HC1), firm-clustered, year-clustered and two-way clustered standard errors. Express each as a ratio to the iid standard error. \marksof{6}
+\item Compute the within-firm and within-year correlations of $x$ and of the residual, and the ratios predicted by the Moulton-Petersen formula for each dimension. Compare them with (a). \marksof{4}
+\item Which standard error would you report, and what caveat would you add? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Slope $\hat b = \mathbf{\qTwoB}$ ($n = \qTwoN$). Standard errors and ratios to iid: iid $\qTwoSEIid$ (1.00); White $\qTwoSEWhite$ ($\qTwoRWhite$); firm $\qTwoSEFcl$ ($\qTwoRFcl$); year $\mathbf{\qTwoSETcl}$ ($\qTwoRTcl$); two-way $\mathbf{\qTwoSETwo}$ ($\qTwoRTwo$). Cluster formulas use the factor $\frac{G}{G-1}\frac{n-1}{n-2}$ with $G = 30$ or $8$; two-way $= \sqrt{V_{\text{firm}} + V_{\text{year}} - V_{\text{White}}}$. \textit{Marking:} 1 per standard error, 1 for the ratios.
+
+(b) Within firms: $\rho_x = \qTwoRhoXf$, $\rho_u = \qTwoRhoUf$, predicted ratio $\sqrt{1 + 7\rho_x\rho_u} = \qTwoPredF$. Within years: $\rho_x = \qTwoRhoXt$, $\rho_u = \qTwoRhoUt$, predicted ratio $\sqrt{1 + 29\rho_x\rho_u} = \qTwoPredT$. The formula correctly identifies the year dimension as the important one: firm effects are present in the residual, but $x$ has only a small firm component, so their product is small. \textit{Marking:} correlations 2, predictions 1, comparison 1.
+
+(c) The two-way clustered standard error, because both dimensions show some correlation and the year dimension clearly matters. Caveat: there are only 8 year clusters, so the year-clustered variance is imprecise and biased downwards; compare $t$ with $t(7)$ critical values or use the wild cluster bootstrap. \textit{Marking:} choice 1, caveat 1.
+\end{solution}
+
+\problem{Capital structure with return on assets [12 marks]}{Section 5}{W3.4}{24 min}
+Use \texttt{SEC\_Firm\_Panel} with the sample rules of the lab (known SIC, excluding 6000--6999 and 4900--4999; assets at least \$10 million; leverage between 0 and 1.5; winsorise leverage, ROA and tangibility at the 1st and 99th percentiles within each year), but only fiscal years 2015 to 2024, and replace operating income by net income: ROA $=$ \texttt{net\_income}/\texttt{assets}.
+\begin{parts}
+\item Estimate leverage on ROA, log assets and tangibility. Report the coefficients and the five standard errors of each, and the $t$ statistic of ROA under each. \marksof{6}
+\item Compute the within-firm correlation of the residual, the within-firm correlation of ROA after removing the other regressors, and the effective cluster size $\sum_g n_g^2/n$. Compare the predicted and actual ratio of the firm-clustered to the iid standard error of ROA. \marksof{4}
+\item Does any conclusion about the sign or significance of ROA depend on the standard error? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) $n = \qThreeN$ firm-years, $\qThreeFirms$ firms. Coefficients: ROA $\mathbf{\qThreeBRoa}$, size $\qThreeBSize$, tangibility $\qThreeBTang$.
+
+\begin{tabular}{lccccc}
+& iid & White & Firm & Year & Two-way\\
+ROA & \qThreeSERoaIid & \qThreeSERoaWhite & \qThreeSERoaFcl & \qThreeSERoaTcl & \qThreeSERoaTwo\\
+Size & \qThreeSESizeIid & \qThreeSESizeWhite & \qThreeSESizeFcl & \qThreeSESizeTcl & \qThreeSESizeTwo\\
+Tangibility & \qThreeSETangIid & \qThreeSETangWhite & \qThreeSETangFcl & \qThreeSETangTcl & \qThreeSETangTwo\\
+$t$ (ROA) & \qThreeTRoaIid & \qThreeTRoaWhite & \qThreeTRoaFcl & \qThreeTRoaTcl & \qThreeTRoaTwo\\
+\end{tabular}
+
+\textit{Marking:} coefficients 1, standard errors 4, $t$ statistics 1.
+
+(b) $\rho_u = \qThreeRhoU$, $\rho_x = \qThreeRhoX$, effective cluster size $\qThreeMeff$. Predicted ratio $\sqrt{1 + (\qThreeMeff - 1)\rho_x\rho_u} = \mathbf{\qThreePred}$, actual $\mathbf{\qThreeAct}$. The formula captures most of the correction; the remainder reflects unequal cluster sizes and heterogeneity in the correlations. \textit{Marking:} 3 for the inputs, 1 for the comparison.
+
+(c) No: ROA is negative and highly significant under every standard error, with $t$ falling from $\qThreeTRoaIid$ to $\qThreeTRoaTwo$. The standard error matters for how precisely the coefficient is known (the two-way 95\% interval is about three times as wide as the iid one), not for its sign. \textit{Marking:} 2.
+\end{solution}
+
+\problem{Industry return reversal [10 marks]}{Section 5}{W3.4}{20 min}
+Using \texttt{Ind49\_Returns} and \texttt{FF\_Factors}, regress each industry's monthly excess return on its own return in the previous month, pooling all 49 industries from January 1990 to October 2026.
+\begin{parts}
+\item Report the slope and its five standard errors and $t$ statistics. \marksof{5}
+\item Compute the within-month correlation of the residual and of the regressor. Use them to explain which standard error matters. \marksof{3}
+\item State your conclusion about industry return continuation in one sentence that a referee would accept. \marksof{2}
+\end{parts}
+\begin{solution}
+(a) $n = \qFourN$ industry-months over $\qFourMonths$ months. Slope $\mathbf{\qFourB}$. Standard errors ($t$): iid $\qFourSEIid$ ($\qFourTIid$); White $\qFourSEWhite$ ($\qFourTWhite$); industry-clustered $\qFourSEFcl$ ($\qFourTFcl$); month-clustered $\mathbf{\qFourSETcl}$ ($\mathbf{\qFourTTcl}$); two-way $\qFourSETwo$ ($\qFourTTwo$). \textit{Marking:} 1 per pair.
+
+(b) Within-month correlation of residuals $\qFourRhoUt$ and of last month's returns $\qFourRhoXt$: in a given month, all industries share market news, and last month's industry returns also share last month's market move. With 49 industries per month the Moulton-Petersen factor is large, so clustering by month multiplies the standard error several times. \textit{Marking:} 2 for correlations, 1 for the link.
+
+(c) ``Pooling 49 industries from 1990 to 2026, the coefficient of an industry's return on its previous-month return is $\qFourB$ (standard error $\qFourSETcl$, clustered by month; $t = \qFourTTcl$); there is no reliable evidence of one-month continuation or reversal.'' \textit{Marking:} 2.
+\end{solution}
+
+\problem{Newey-West in a factor regression [8 marks]}{Section 7}{W3.2}{16 min}
+Using \texttt{FF\_Factors} from January 1990 to October 2026, regress SMB on the market excess return.
+\begin{parts}
+\item Report the alpha with iid, White and Newey-West standard errors with 3, 6 and 12 lags, and the lag given by the rule $\lfloor 4(T/100)^{2/9}\rfloor$. \marksof{4}
+\item Repeat the regression with overlapping 6-month returns (compounded from monthly returns, sampled monthly). Compare the iid and Newey-West (6 lags) standard errors of the slope and explain the difference. \marksof{4}
+\end{parts}
+\begin{solution}
+(a) $T = \qFiveT$ months; alpha $\mathbf{\qFiveAlpha}$\% per month, beta $\qFiveBeta$. Standard errors of alpha: iid $\qFiveSEiid$, White $\qFiveSEwhite$, NW(3) $\qFiveSEnwThree$, NW(6) $\qFiveSEnwSix$, NW(12) $\qFiveSEnwTwelve$. The rule gives $L = \qFiveRule$. Monthly SMB residuals are close to serially uncorrelated, so the corrections are small; alpha is insignificant under all of them ($t = \qFiveTalpha$ with 6 lags). \textit{Marking:} 3 for the standard errors, 1 for the rule.
+
+(b) Slope $\qFiveOvBeta$; iid standard error $\qFiveOvIid$, Newey-West (6) $\mathbf{\qFiveOvNw}$, a ratio of $\qFiveOvRatio$. Consecutive 6-month returns share five months, so residuals are strongly autocorrelated by construction; the iid formula treats them as independent and overstates the effective number of observations by a factor of about $\qFiveOvVar$, the square of the ratio. \textit{Marking:} numbers 2, explanation 2.
+\end{solution}
+
+\problem{Few clusters [8 marks]}{Section 6}{W3.4}{16 min}
+A paper studies 12 countries, clusters by country, and reports a $t$ statistic of 2.1 for its main coefficient, with a $p$ value computed from the normal distribution.
+\begin{parts}
+\item Compute the $p$ value from the normal distribution and from a Student $t$ distribution with $G - 1$ degrees of freedom, and the 5\% critical value of the latter. \marksof{3}
+\item Describe, step by step, how to compute a wild cluster bootstrap $p$ value for this coefficient. \marksof{3}
+\item Following Abadie et al. (2023), state one design feature of the study that would justify clustering by country, and one that would make clustering by country unnecessary. \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Normal: $p = \qSixPnorm$. $t(11)$: $p = \mathbf{\qSixP}$, critical value $\mathbf{\qSixCrit}$. The coefficient is significant at 5\% only under the normal approximation, which over-rejects with 12 clusters. \textit{Marking:} 1 each.
+
+(b) (1) Estimate the model with the null imposed (coefficient set to zero) and keep the restricted residuals. (2) For each bootstrap replication, draw one random sign ($\pm 1$ with equal probability) per country and multiply all restricted residuals of that country by it. (3) Rebuild $y^*$ from the restricted fitted values plus the signed residuals. (4) Re-estimate the unrestricted model on $y^*$ and compute the cluster-robust $t^*$. (5) The $p$ value is the share of $|t^*|$ at least as large as the original $|t|$. With 12 clusters there are only $2^{12} = 4{,}096$ distinct sign patterns, so the bootstrap $p$ value is discrete but usable. \textit{Marking:} 3 for a complete and correct sequence.
+
+(c) Justifies clustering: the treatment (for example a governance law) is assigned at the country level, or countries were sampled from a larger set. Makes it unnecessary: the data cover all relevant countries and the variable of interest varies within countries independently of the country, so there is no clustered sampling or assignment. \textit{Marking:} 1 each.
+\end{solution}
+
+\section*{References}
+{\small
+Abadie, A., Athey, S., Imbens, G. W. and Wooldridge, J. M. (2023). When should you adjust standard errors for clustering? \textit{Quarterly Journal of Economics}, 138(1), 1--35. doi:10.1093/qje/qjac038
+
+Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. \textit{Review of Economics and Statistics}, 90(3), 414--427. doi:10.1162/rest.90.3.414
+
+Moulton, B. R. (1990). An illustration of a pitfall in estimating the effects of aggregate variables on micro units. \textit{Review of Economics and Statistics}, 72(2), 334--338. doi:10.2307/2109724
+
+Newey, W. K. and West, K. D. (1994). Automatic lag selection in covariance matrix estimation. \textit{Review of Economic Studies}, 61(4), 631--653. doi:10.2307/2297912
+
+Petersen, M. A. (2009). Estimating standard errors in finance panel data sets: Comparing approaches. \textit{Review of Financial Studies}, 22(1), 435--480. doi:10.1093/rfs/hhn053
+\par}
+
+
+\end{document}

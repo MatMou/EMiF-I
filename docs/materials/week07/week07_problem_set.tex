@@ -1,0 +1,123 @@
+% Problem set / solution set wrapper (course-builder skill).
+% Filled by scripts/build_problem_set.py; do not edit the %%MARKERS%%.
+\documentclass[11pt,a4paper]{article}
+\usepackage[]{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 7}{Problem set}
+\InputIfFileExists{solution_numbers.tex}{}{}
+
+\title{\textbf{Week 7: The Cross-Section of Returns I}\\[4pt]\large Problem set}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\noindent This problem set practises the lecture notes of week 7. Show every step of your work. Data problems use the workbook \texttt{week07\_data.xlsx}; each problem names the sheet it uses.
+
+% Problems and solutions of week 7 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{Calculations by hand [10 marks]}{Sections 2--5}{W7.1, W7.3}{20 min}
+Answer without a computer, showing each step.
+\begin{parts}
+\item A high-minus-low strategy has a mean return of 0.40\% per month and a standard deviation of 4.9\% over 760 months. Compute the standard error of the mean, the $t$ statistic (assuming no autocorrelation) and the annualised Sharpe ratio. How many months of data would be needed to obtain a $t$ statistic of 2 for a strategy with a true mean of 0.18\% and a standard deviation of 4.0\%? \marksof{3}
+\item The monthly Fama-MacBeth slopes on a characteristic over six months are $0.8, -1.5, 2.1, 0.4, -0.3$ and $1.1$. Compute the Fama-MacBeth estimate, its standard error and its $t$ statistic. \marksof{2}
+\item In one month, four portfolios have $\ln(B/M)$ of $-1.2, -0.4, 0.3$ and $1.3$ and returns of $0.5, 1.0, 0.9$ and $1.6\%$. Compute the weights $w_i$ of the portfolio whose return equals the cross-sectional OLS slope, check that they sum to zero and give unit exposure to $\ln(B/M)$, and compute the slope. \marksof{3}
+\item A single traded factor has an estimated premium of 0.6\% per month and a monthly standard deviation of 4.5\%. Compute Shanken's $c$ and the factor $\sqrt{1+c}$ by which the residual part of the standard error is inflated. Why is the correction small in monthly data? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Standard error $4.9/\sqrt{760} = \aSe$; $t = 0.40/\aSe = \mathbf{\aT}$; Sharpe ratio $0.40/4.9\times\sqrt{12} = \mathbf{\aSr}$. For $t = 2$ we need $\mu\sqrt T/\sigma = 2$, so $T = (2\times 4.0/0.18)^2 = \mathbf{\aTneed}$ months, about \aYears\ years: a premium of that size cannot be detected reliably in any available sample. \textit{Marking:} 1, 1, 1.
+
+(b) Mean $\mathbf{\aGmean}$, standard deviation \aGsd, standard error $\aGsd/\sqrt 6$, $t = \mathbf{\aGt}$. \textit{Marking:} 1 and 1.
+
+(c) $\bar x = \aXbar$, $\sum(x_i-\bar x)^2 = \aSxx$, so $w = (x-\bar x)/\aSxx = (\aWOne, \aWTwo, \aWThree, \aWFour)$. They sum to zero and $\sum w_i x_i = \aExpo$. The slope is $\sum w_i r_i = \mathbf{\aGam}$, the same as the OLS slope. \textit{Marking:} 1 for the weights, 1 for the checks, 1 for the slope.
+
+(d) $c = (0.6/4.5)^2 = \mathbf{\aC}$, $\sqrt{1+c} = \mathbf{\aInfl}$. Monthly Sharpe ratios are small (here 0.13), so $c$, their square, is tiny; the correction matters more for factors with high Sharpe ratios, for annual data, or for non-traded factors whose premia are large relative to their volatility. \textit{Marking:} 1 and 1.
+\end{solution}
+
+\problem{Sorts in Excel [12 marks]}{Section 2}{W7.1}{24 min}
+Use the sheets \texttt{Sorts\_Lab}, \texttt{Deciles} and \texttt{Firms} of \texttt{week07\_data.xlsx}.
+\begin{parts}
+\item Explain what the formula in cell C8 of \texttt{Sorts\_Lab} computes and why it needs \texttt{SUMPRODUCT} rather than \texttt{STDEV}. \marksof{2}
+\item Report the mean H-L return and its $t$ statistic for the value-weighted B/M sort, the equal-weighted B/M sort and the value-weighted momentum sort over January 1927 to June 1963 and over January 2000 to October 2026. Comment on the change. \marksof{6}
+\item Using the \texttt{Firms} sheet, compute the average number of firms and the average firm size (\$ million) in B/M deciles 1, 5 and 10 from January 2000 to October 2026. Use the result to explain the gap between the value-weighted and equal-weighted value spreads. \marksof{4}
+\end{parts}
+\begin{solution}
+(a) The sample standard deviation of the H-L returns in the chosen period: the product of the two conditions is one for months inside the period and zero otherwise, so \texttt{SUMPRODUCT} adds the squared deviations from the period mean only for those months, which is divided by $n-1$. \texttt{STDEV} has no conditional form. \textit{Marking:} 2.
+
+(b) 1927--1963 ($N = \bNEarly$): B/M VW \bBmVwEarly\% ($t = \bBmVwEarlyT$), B/M EW \bBmEwEarly\% ($t = \bBmEwEarlyT$), momentum VW \bMomVwEarly\% ($t = \bMomVwEarlyT$). 2000--2026 ($N = \bNLate$): B/M VW \textbf{\bBmVwLate\%} ($t = \bBmVwLateT$), B/M EW \bBmEwLate\% ($t = \bBmEwLateT$), momentum VW \textbf{\bMomVwLate\%} ($t = \bMomVwLateT$). Both value-weighted spreads are smaller and insignificant since 2000; only the equal-weighted value spread, driven by small firms, remains significant. \textit{Marking:} 1 per sort and period.
+
+(c) Decile 1: \bFirmsOne\ firms of \$\bSizeOne\ million on average; decile 5: \bFirmsFive\ firms of \$\bSizeFive\ million; decile 10: \bFirmsTen\ firms of \$\bSizeTen\ million. Value stocks are many and small, growth stocks large. In an equal-weighted sort each of the small value firms counts as much as a large growth firm, so the EW spread mostly measures the premium among small firms, where it is largest. \textit{Marking:} 2 for the numbers, 2 for the explanation.
+\end{solution}
+
+\problem{Fama-MacBeth in Excel and Python [10 marks]}{Sections 4--5}{W7.2, W7.3}{20 min}
+Use the sheet \texttt{FM\_Lab} (25 size-B/M portfolios).
+\begin{parts}
+\item Report the Fama-MacBeth estimate of the slope on $\ln(B/M)$ and its $t$ statistic for July 1963 to December 1999 and for January 2000 to October 2026. \marksof{4}
+\item Export the monthly slopes and compute, for the full sample, their first-order autocorrelation and the Newey-West $t$ statistic with 6 lags. Is the correction important here? \marksof{3}
+\item Multiply the full-sample slope by the average difference in $\ln(B/M)$ between the highest and lowest B/M portfolio in the smallest size quintile, and compare the result with the actual average return difference between these two portfolios. Explain the gap. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) 1963--1999 ($N = \cEarlyN$): slope $\mathbf{\cEarly}$, $t = \cEarlyT$. 2000--2026 ($N = \cLateN$): slope $\mathbf{\cLate}$, $t = \cLateT$. The relation between B/M and returns across these portfolios has weakened and is not significant since 2000. \textit{Marking:} 2 and 2.
+
+(b) First-order autocorrelation \cRho; Newey-West $t = \mathbf{\cNwT}$ against \cAllT\ without correction. The slopes are mildly autocorrelated because B/M is persistent; the correction lowers the $t$ statistic but does not change the conclusion. \textit{Marking:} 1, 1, 1.
+
+(c) Average $\Delta\ln(B/M) = \cDx$; implied spread $\cAll\times\cDx = \mathbf{\cImplied\%}$; actual spread among small stocks $\mathbf{\cActual\%}$. The regression imposes one slope on all portfolios, an average over size groups; the premium is larger among small stocks (Part D), so the common slope understates it there and overstates it among big stocks. An interaction of $\ln(B/M)$ with size would capture this. \textit{Marking:} 1 for the numbers, 2 for the explanation.
+\end{solution}
+
+\problem{Bivariate sorts [10 marks]}{Section 3}{W7.1}{20 min}
+Use the 25 size-B/M and 25 size-momentum portfolios (sheets \texttt{SBM25} and \texttt{SMOM25}), July 1963 to October 2026.
+\begin{parts}
+\item For each sort, compute the H-L spread within each size quintile and the average of the five spreads, with the Newey-West $t$ statistic of the average. \marksof{4}
+\item The French portfolios are independent sorts. Describe how a dependent sort on size and then B/M would be formed, and give one advantage and one drawback compared with the independent sort. \marksof{4}
+\item What does the pattern across size quintiles imply for the pension fund of the case? \marksof{2}
+\end{parts}
+\begin{solution}
+(a) B/M, small to big: \dBmSmall, \dBmTwo, \dBmThree, \dBmFour, \dBmBig; average $\mathbf{\dBmAvg}$ ($t = \dBmAvgT$). Momentum: \dMomSmall, \dMomTwo, \dMomThree, \dMomFour, \dMomBig; average $\mathbf{\dMomAvg}$ ($t = \dMomAvgT$). \textit{Marking:} 2 and 2.
+
+(b) Each month or June, sort stocks into size quintiles; within each size quintile, compute B/M quintile breakpoints from the stocks of that quintile only and form five portfolios. Advantage: every cell has the same number of stocks and the B/M spread is measured among stocks of similar size, which controls for size without assuming linearity. Drawback: the B/M breakpoints differ across size groups, so ``high B/M'' among big stocks may be a lower B/M than among small stocks, and the result depends on the order of the sorts. \textit{Marking:} 2 for the construction, 1 and 1.
+
+(c) Both premia decline with size, and the value spread among big stocks is small and insignificant. A fund that holds mainly large stocks can expect much less than the headline premia, especially for value; momentum among big stocks is larger but crash-prone. \textit{Marking:} 2.
+\end{solution}
+
+\problem{Risk premia with different test assets [10 marks]}{Section 6}{W7.4}{20 min}
+Repeat the two-pass procedure of the lab with the 25 size-B/M portfolios alone as test assets, July 1963 to October 2026, for the CAPM and the three-factor model.
+\begin{parts}
+\item Report the intercept, the market premium and (for the three-factor model) the SMB and HML premia, each with its Shanken $t$ statistic, and the cross-sectional $R^2$. \marksof{6}
+\item Compare with the results for 50 portfolios in the lecture notes. Use the critique of Lewellen, Nagel and Shanken (2010) to explain why a high $R^2$ on these test assets is weak evidence for the model, and propose a better set of test assets. \marksof{4}
+\end{parts}
+\begin{solution}
+(a) CAPM: intercept \eCapmZero\ ($t = \eCapmZeroT$), market premium \eCapmMkt\ ($t = \eCapmMktT$), $R^2 = \mathbf{\eCapmRsq}$. Three-factor: intercept \eFfZero\ ($t = \eFfZeroT$), market \eFfMkt\ ($t = \eFfMktT$), SMB \eFfSmb\ ($t = \eFfSmbT$), HML $\mathbf{\eFfHml}$ ($t = \eFfHmlT$), $R^2 = \mathbf{\eFfRsq}$. The HML premium is close to the mean of HML (\eHmlMean), as it should be for a traded factor; the intercept and the negative market premium are not consistent with the model. \textit{Marking:} 2 for the CAPM, 4 for the three-factor model.
+
+(b) As with 50 portfolios, the CAPM explains almost nothing and the three-factor model much more, with a large intercept in both. The 25 portfolios are sorted on size and B/M, the characteristics used to build SMB and HML, so their mean returns line up with SMB and HML betas almost by construction: a model with any factors correlated with SMB and HML would produce a high $R^2$. Better test assets include portfolios sorted on other characteristics (momentum, profitability, investment, industries), and the test should report the intercept and confidence intervals for $R^2$ and check that traded-factor premia equal their means. \textit{Marking:} 2 and 2.
+\end{solution}
+
+\problem{Advice [8 marks]}{Section 7}{W7.5}{16 min}
+Write a memo of at most 200 words to the investment committee of the case on whether to add value and momentum tilts to the fund's large-cap US portfolio. Use at least four numbers from the lecture notes or your answers, each with its source, and state one piece of evidence that would change your advice.
+\begin{solution}
+A good memo (i) reports the headline premia and their dependence on weighting (value-weighted value spread \BmVwAll\% against \BmEwAll\% equal-weighted, Table 1 of the notes); (ii) reports that both premia decline with size and that the big-stock value spread (\BmBigHl\%) is insignificant (Table 2); (iii) reports the weakness since 2000 (Part B); (iv) notes that momentum is larger but has crashed (\MomCrash\% in spring 2009); (v) recognises that a sort and a regression agree once weights are matched, so the evidence does not depend on the method; and (vi) recommends at most a modest, diversified tilt, perhaps combining value and momentum, given the long samples needed to detect premia of this size, and names evidence that would change the advice (for example, persistent big-stock premia net of trading costs in out-of-sample data or other markets, Asness, Moskowitz and Pedersen, 2013). \textit{Marking:} 1 per element (6), 2 for quality of argument and correct citation of numbers.
+\end{solution}
+
+\section*{References}
+{\small
+Asness, C. S., Moskowitz, T. J. and Pedersen, L. H. (2013). Value and momentum everywhere. \textit{Journal of Finance}, 68(3), 929--985. doi:10.1111/jofi.12021
+
+Fama, E. F. and French, K. R. (1993). Common risk factors in the returns on stocks and bonds. \textit{Journal of Financial Economics}, 33(1), 3--56. doi:10.1016/0304-405X(93)90023-5
+
+Fama, E. F. and MacBeth, J. D. (1973). Risk, return, and equilibrium: Empirical tests. \textit{Journal of Political Economy}, 81(3), 607--636. doi:10.1086/260061
+
+Lewellen, J., Nagel, S. and Shanken, J. (2010). A skeptical appraisal of asset pricing tests. \textit{Journal of Financial Economics}, 96(2), 175--194. doi:10.1016/j.jfineco.2009.09.001
+
+Shanken, J. (1992). On the estimation of beta-pricing models. \textit{Review of Financial Studies}, 5(1), 1--33. doi:10.1093/rfs/5.1.1
+\par}
+
+
+\end{document}

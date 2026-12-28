@@ -1,0 +1,132 @@
+% Problem set / solution set wrapper (course-builder skill).
+% Filled by scripts/build_problem_set.py; do not edit the %%MARKERS%%.
+\documentclass[11pt,a4paper]{article}
+\usepackage[solutions]{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 1}{Solution set}
+\InputIfFileExists{solution_numbers.tex}{}{}
+
+\title{\textbf{Week 1: Research Design and Reproducibility}\\[4pt]\large Solution set}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\noindent Worked solutions to the problem set of week 1. Equation numbers refer to the lecture notes. Numerical answers are computed from \texttt{week01\_data.xlsx}; final answers are highlighted.
+
+% Problems and solutions of week 1 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{Estimands and samples [10 marks]}{Sections 1--2}{W1.1}{20 min}
+For each claim below, write down the estimand (as a formula where possible), the estimator, and the population that the data must describe. Then answer the specific question.
+\begin{parts}
+\item ``Over 1927 to 2025, US stocks returned on average \psAnnMean\% per year more than Treasury bills.'' The claim is computed from the \texttt{Factors\_Annual} sheet. Is this an arithmetic, geometric or log premium, and is it an estimate of an expected return or a description of realised returns? \marksof{3}
+\item ``One euro invested in US stocks in July 1926 would be worth about 19,000 euros today.'' Is there an estimand in this sentence? Explain the difference between a descriptive statistic of one history and an estimate of a population parameter. \marksof{3}
+\item A fund factsheet reports a Sharpe ratio of 1.1, computed from the last three years of monthly returns. Using the approximation of Lo (2002) for independent normal returns, compute the standard error of the annual Sharpe ratio and the 95\% interval. What population of returns would the fund's investors care about, and does three years of history describe it? \marksof{4}
+\end{parts}
+\begin{solution}
+(a) The estimand is $\theta_A = \E[R^{\text{ann}}_{m,t} - R^{\text{ann}}_{f,t}]$, the expected calendar-year excess return of the value-weighted CRSP market over one-month bills. The estimator is the sample mean of the 99 annual excess returns. It is an \emph{arithmetic} premium and, read as a claim about expected returns, an estimate of a parameter of the process that generated US returns; read literally (``returned on average'') it describes the realised history. The population is the US stocks in CRSP (NYSE from 1926, AMEX from 1962, NASDAQ from 1972) with share codes 10 and 11. \textit{Marking:} estimand 1, estimator and type 1, population 1.
+
+(b) The sentence describes one realised path: terminal wealth $\prod_t(1+R_{m,t})$. As written it makes no claim about a population parameter, so there is no estimand; it is a descriptive statistic. It becomes an estimate only if it is used to infer something about the process, for example the expected growth of wealth over a future century, and then its sampling error is very large (one path of 100 years is one observation of a century). \textit{Marking:} no estimand 1, distinction 2.
+
+(c) With $SR = 1.1$ per year estimated from $T = 3$ years, the annual standard error is approximately $\sqrt{(1 + SR^2/2)/T} = \sqrt{(1 + 0.605)/3} = \mathbf{\psSRseThree}$, whatever the sampling frequency, because the Sharpe ratio is a ratio of a mean to a volatility and its precision is governed by the mean. The 95\% interval is $1.1 \pm 1.96 \times \psSRseThree$, roughly $\psSRlo$ to $\psSRhi$. Investors care about the distribution of \emph{future} returns under the current strategy, capacity and market conditions. Three years is a short history from possibly one market regime, and funds that publish factsheets are partly selected on good past performance (survivorship, Section 6.3 of the notes). \textit{Marking:} computation 2, interval 1, population argument 1.
+\end{solution}
+
+\problem{Which average? [12 marks]}{Section 4}{W1.2}{24 min}
+Use the \texttt{Factors\_Annual} sheet (calendar years 1927 to 2025). Returns are in percent per year. The total market return is $R_m = $ \texttt{Mkt-RF} $+$ \texttt{RF}.
+\begin{parts}
+\item Compute the arithmetic mean annual excess return, its iid standard error and a 95\% confidence interval. \marksof{4}
+\item Compute the geometric premium $\big[\prod_t (1+R_{m,t})/\prod_t(1+R_{f,t})\big]^{1/T}-1$ and the log premium $\overline{\ln(1+R_m) - \ln(1+R_f)}$. \marksof{3}
+\item Check the approximation $\theta_L \approx \theta_A - \tfrac12\sigma^2$, using the sample variance of annual log excess returns for $\sigma^2$. How close is it, and why is it not exact? \marksof{2}
+\item The \texttt{Summary} sheet reports an annualised arithmetic premium of \psMonArith\% from monthly data, that is, $12$ times the mean monthly excess return. Explain why the arithmetic mean of \emph{annual} returns in (a) is higher. Your answer should mention compounding within the year and the sample period. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) $T = \psAnnN$, mean $= \mathbf{\psAnnMean\%}$, standard deviation $= \psAnnSD\%$, so $\mathrm{SE} = \psAnnSD/\sqrt{\psAnnN} = \psAnnSD/\psAnnSqrtN = \mathbf{\psAnnSE\%}$. The 95\% interval is $\psAnnMean \pm 1.96\times\psAnnSE$, from $\mathbf{\psAnnLo\%}$ to $\mathbf{\psAnnHi\%}$. \textit{Marking:} mean 1, SE 2, interval 1.
+
+(b) Geometric premium $= \exp\big(\overline{\ln(1+R_m)} - \overline{\ln(1+R_f)}\big) - 1 = \mathbf{\psAnnGeo\%}$. Log premium $= \mathbf{\psAnnLog\%}$. In Excel: \texttt{=EXP(AVERAGE(LN(1+F/100))-AVERAGE(LN(1+E/100)))-1} entered over the return columns, or a helper column with the log returns. \textit{Marking:} 1.5 each.
+
+(c) The standard deviation of annual log excess returns is $\psAnnLogSD\%$, so $\tfrac12\sigma^2 = \psAnnLogVar$ points and $\theta_A - \tfrac12\sigma^2 = \psAnnApprox\%$, against a log premium of $\psAnnLog\%$. The approximation is within about half a point. It is exact only if log returns are normal; annual returns are skewed and fat-tailed (the 1930s), and the bill return also enters the log transformation. \textit{Marking:} computation 1, explanation 1.
+
+(d) An annual simple return compounds twelve monthly returns: $1+R^{\text{ann}} = \prod_{j=1}^{12}(1+R_j)$, so $\E[R^{\text{ann}}] \ge 12\,\E[R_j]$ when monthly means are positive, because the products of monthly returns add positive cross terms (approximately $66\mu^2$ plus covariance terms). Annual arithmetic means are therefore not comparable to twelve times monthly means. The samples also differ: the monthly figure covers July 1926 to October 2026; over exactly 1927 to 2025, $12$ times the monthly mean is $\psMonArithSame\%$, so the gap of about $\psGapSame$ points is mostly the compounding effect. Positive autocorrelation of monthly returns adds to it, because it raises the variance and the mean of the annual sum. \textit{Marking:} compounding 2, sample 1.
+\end{solution}
+
+\problem{Precision [12 marks]}{Section 5}{W1.3}{24 min}
+Use the ten calendar years 2016 to 2025.
+\begin{parts}
+\item From the \texttt{Factors\_Daily} sheet, compute the annualised mean of \texttt{Mkt-RF} and its iid standard error (annualise with the average number of trading days per year in the window). Repeat with the \texttt{Factors\_Monthly} sheet for the same ten years. Compare the two standard errors and relate the comparison to the result of Merton (1980). \marksof{5}
+\item Compute the annualised volatility from daily and from monthly data, and approximate the standard error of each volatility estimate by $\hat\sigma/\sqrt{2N}$, where $N$ is the number of observations. Which estimate is more precise? Why are the two volatilities not equal, and what does the difference suggest about the dependence of daily returns in this period? \marksof{4}
+\item Using the full-sample annual volatility of the market (\texttt{Summary} sheet), how many years of data are needed to estimate the premium with a standard error of 1.5 percentage points? What is the standard error of a premium estimated from ten years? \marksof{3}
+\end{parts}
+\begin{solution}
+(a) Daily: $N = \psDN$ days ($\psDPY$ per year), annualised mean $\mathbf{\psDMean\%}$, standard error $s_d\sqrt{N}/10 = \mathbf{\psDSE\%}$. Monthly: $N = \psMN$, mean $\mathbf{\psMMean\%}$, standard error $\mathbf{\psMSE\%}$. Twenty times more observations do not make the mean more precise; here the daily standard error is even larger. Merton (1980): the precision of a mean return depends on the span of the sample, because the sum of returns depends only on the first and last prices. Ten years give a standard error of about 5 percentage points whatever the frequency. \textit{Marking:} daily 2, monthly 2, interpretation 1.
+
+(b) Daily volatility $\mathbf{\psVolD\%}$ with standard error about $\psVolDSE$ points; monthly volatility $\mathbf{\psVolM\%}$ with standard error about $\psVolMSE$ points. The daily estimate is more precise, because volatility estimation uses every squared return. The two volatilities would be equal if returns were serially uncorrelated (variance scales with the horizon). A daily-based volatility above the monthly-based one means that the variance of monthly returns is smaller than the sum of daily variances, which points to negative autocorrelation of daily returns in this window. The first-order autocorrelation of daily excess returns is \psDAC\ over 2016--2025 and \psDACx\ when 2020 is excluded, so the reversals of the 2020 crash and rebound account for most of it. \textit{Marking:} two volatilities 1, SEs 1, precision 1, dependence 1.
+
+(c) With $\sigma = \psSigFull\%$, $Y = (\sigma/\mathrm{SE})^2 = (\psSigFull/1.5)^2 \approx \mathbf{\psYearsOneFive}$ years. With ten years, $\mathrm{SE} = \psSigFull/\sqrt{10} = \mathbf{\psYearsTenSE}$ points. \textit{Marking:} 2 and 1.
+\end{solution}
+
+\problem{The sample period [10 marks]}{Section 6}{W1.4}{20 min}
+Fama and French (1992) study US stocks from July 1963 to December 1990 and find a strong relation between book-to-market and average returns. Use the \texttt{HML} column of \texttt{Factors\_Monthly}, the return on a portfolio long high book-to-market stocks and short low book-to-market stocks.
+\begin{parts}
+\item Compute the annualised mean of HML, its standard error and $t$ statistic for July 1963 to December 1990 and for January 1991 to October 2026. \marksof{4}
+\item Test whether the two means differ, treating the two subsamples as independent. State the test statistic and your conclusion. \marksof{3}
+\item Give three explanations for the difference between the two periods and say what evidence would distinguish them. McLean and Pontiff (2016) is a useful starting point. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) 1963:07--1990:12 ($N = \psHAn$): mean $\mathbf{\psHA\%}$, SE $\psHAse$, $t = \mathbf{\psHAt}$. 1991:01--2026:10 ($N = \psHBn$): mean $\mathbf{\psHB\%}$, SE $\psHBse$, $t = \mathbf{\psHBt}$. Each SE is $12 s/\sqrt N$. \textit{Marking:} 2 per period.
+
+(b) Difference $= \psHA - \psHB = \mathbf{\psHD}$ points, with $\mathrm{SE} = \sqrt{\psHAse^2 + \psHBse^2} = \psHDse$, so $t = \mathbf{\psHDt}$. We cannot reject equal means at conventional levels. The value premium is significant in the original sample and not in the later one, but the later estimate is not significantly \emph{different} from the earlier one: ``significant in one sample and not in another'' is not evidence of a change. \textit{Marking:} statistic 2, conclusion 1.
+
+(c) First, sampling noise: with standard errors near 2 points, a difference of this size is likely under a constant premium; evidence would be a longer out-of-sample history or other countries. Second, data mining in the original sample: the variable was chosen partly because it worked in 1963--1990, so the in-sample estimate is biased upwards (Section 6.1 of the notes); evidence would be performance in data that were not available to the original authors, such as pre-1963 US data: from July 1926 to June 1963 HML averaged \psHpre\% per year (SE \psHpreSE) in the same library. Third, publication and arbitrage: once published, investors trade on the anomaly and the premium falls; McLean and Pontiff (2016) find that anomaly returns are lower after publication and that the decline is larger for anomalies that are cheaper to arbitrage. Evidence would be a decline concentrated after publication and in liquid stocks. A fourth acceptable answer is a change in the economy (intangible capital making book equity less informative). \textit{Marking:} 1 per explanation with evidence.
+\end{solution}
+
+\problem{Which stocks? [8 marks]}{Section 6}{W1.4}{16 min}
+Use \texttt{Size10\_VW}, \texttt{Size10\_EW} and the \texttt{RF} column for January 1975 to October 2026.
+\begin{parts}
+\item Compute the annualised mean excess return of the smallest and the largest size decile under value and equal weights. \marksof{3}
+\item Compute the mean of the monthly difference between the equal-weighted and value-weighted smallest decile, its standard error and $t$ statistic. \marksof{3}
+\item An institution with 50 billion euros to invest asks whether it can earn the equal-weighted small-stock return. Answer in three or four sentences, citing Blume and Stambaugh (1983). \marksof{2}
+\end{parts}
+\begin{solution}
+(a) Over $N = \psSN$ months: smallest decile $\mathbf{\psDoneV\%}$ value-weighted and $\mathbf{\psDoneE\%}$ equal-weighted; largest decile $\mathbf{\psDtenV\%}$ and $\mathbf{\psDtenE\%}$. \textit{Marking:} 3, deduct 1 for raw rather than excess returns.
+
+(b) Mean difference $\mathbf{\psGap}$ points per year, SE $\psGapSE$, $t = \mathbf{\psGapT}$. Because the difference is computed month by month, its standard error is far smaller than that of either decile (about $\psDoneVse$ points), since the common market and size risk cancel. \textit{Marking:} 3.
+
+(c) No. The equal-weighted return describes the average small firm, requires monthly rebalancing towards the smallest stocks and gives them a weight unrelated to the amount that can be bought; an investor of this size would own a large fraction of each microcap and move its price. Part of the computed equal-weighted return is not earned by anyone, because bid-ask bounce biases computed returns of equal-weighted (rebalanced) portfolios of small stocks upwards (Blume and Stambaugh, 1983). The relevant estimand for this investor is the value-weighted return net of trading costs. \textit{Marking:} 2.
+\end{solution}
+
+\problem{Reproducibility [8 marks]}{Section 7}{W1.5}{16 min}
+A student reports: ``The US equity premium is 7.2\% per year (t = 3.7).'' The workflow was as follows. The student downloaded a CSV file from the French library in 2025 and saved it as \texttt{data\_final2.csv}; opened it in Excel and deleted the first six years because ``the 1920s were unusual''; corrected two monthly values that looked wrong by typing the values from a newspaper; computed the mean with a formula; and pasted the result into a Word document.
+\begin{parts}
+\item Identify four features of this workflow that prevent another researcher from reproducing the number, and propose a fix for each. \marksof{4}
+\item Rewrite the reported sentence so that it states the estimand, the sample, the precision and one alternative choice, in at most three sentences. Use the \texttt{Summary} sheet of the course workbook for the numbers, with the subperiod set to start in July 1963. \marksof{4}
+\end{parts}
+\begin{solution}
+(a) Any four, one mark each with a fix: (1) no record of the data vintage (download date, CRSP vintage, file hash); fix: store the raw file unchanged with its hash and date. (2) Manual deletion of the first six years in a spreadsheet; fix: write the sample filter in code with its reason stated before seeing the result, and report the full-sample estimate too. (3) Manual correction of two values from a newspaper; fix: never overwrite raw data; document each correction in code with its source, and show results with and without it. (4) The number is pasted by hand into Word; fix: write numbers from code into the document automatically (as \texttt{numbers.tex} does in the notes). (5) Uninformative file names and no version control; fix: a project structure with raw, code and output folders under git. (6) No statement of the estimand or standard error. \textit{Marking:} 1 per problem and fix.
+
+(b) Example: ``Over July 1963 to October 2026, the value-weighted CRSP market earned an arithmetic excess return over one-month Treasury bills of \psSixM\% per year (iid standard error \psSixSE\%; 95\% interval \psSixLo\% to \psSixHi\%). Over the full sample from July 1926 the estimate is \psFullM\% (standard error \psFullSE\%). The sample start of 1963 follows the availability of accounting data and was chosen before the estimate was computed.'' The numbers are those of the \texttt{Summary} sheet. \textit{Marking:} estimand 1, sample 1, precision 1, alternative 1.
+\end{solution}
+
+\section*{References}
+{\small
+Blume, M. E. and Stambaugh, R. F. (1983). Biases in computed returns: An application to the size effect. \textit{Journal of Financial Economics}, 12(3), 387--404. doi:10.1016/0304-405X(83)90056-9
+
+Fama, E. F. and French, K. R. (1992). The cross-section of expected stock returns. \textit{Journal of Finance}, 47(2), 427--465. doi:10.2307/2329112
+
+Lo, A. W. (2002). The statistics of Sharpe ratios. \textit{Financial Analysts Journal}, 58(4), 36--52. doi:10.2469/faj.v58.n4.2453
+
+McLean, R. D. and Pontiff, J. (2016). Does academic research destroy stock return predictability? \textit{Journal of Finance}, 71(1), 5--32. doi:10.1111/jofi.12365
+
+Merton, R. C. (1980). On estimating the expected return on the market: An exploratory investigation. \textit{Journal of Financial Economics}, 8(4), 323--361. doi:10.1016/0304-405X(80)90007-0
+\par}
+
+
+\end{document}

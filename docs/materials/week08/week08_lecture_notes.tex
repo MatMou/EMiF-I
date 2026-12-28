@@ -1,0 +1,236 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 8}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week08_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 8: The Cross-Section of Returns II}\\[4pt]\large Factor models, spanning tests and multiple testing: which factors are real?}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week08\_case\_study.ipynb} from the workbook \texttt{week08\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\sloppy
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W8.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Interpret} an alpha as a pricing error and \textbf{test} all alphas jointly with the GRS statistic.
+\item \textbf{Relate} the GRS statistic to the maximum Sharpe ratio and \textbf{explain} how its size and power depend on the test assets.
+\item \textbf{Run} spanning regressions and \textbf{decide} whether a factor is redundant.
+\item \textbf{Compute} multiple-testing thresholds and \textbf{explain} why the best of many strategies looks significant even in noise.
+\item \textbf{Quantify} the decay of published anomalies and \textbf{judge} a new one.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Week 7 (sorts, Fama-MacBeth and two-pass regressions) and Week 1 (forking paths).
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{The committee's question}
+
+This section states the case and the two problems of the week.
+
+A pension fund is offered two products. The first is a multi-factor fund that claims to capture ``all priced factors'': market, size, value, profitability, investment and momentum. The second is built on a recently published anomaly with a $t$ statistic of 2.5. The investment committee asks three questions. Which factor model should serve as the benchmark for evaluating its managers? Does each factor of the multi-factor fund add something the others do not? And how sceptical should it be about the new anomaly?
+
+Week 7 estimated the premium attached to a characteristic. This week asks two different questions. The first is whether a \emph{model} prices a set of assets, which is a joint test of all its pricing errors \citep{GRS1989}, and whether a \emph{factor} is needed given the others, which is a spanning test \citep{HubermanKandel1987,BarillasShanken2017}. The second is what a $t$ statistic means when it is the survivor of hundreds of attempts. \citet{HLZ2016} count more than 300 factors published by 2012, and \citet{HXZ2020} and \citet{ChenZimmermann2022} re-examine hundreds of them. We use the Fama-French and momentum factors and test portfolios \citep{FrenchLibrary}, the $q^5$ factors of \citet{HMXZ2021} \citep{GlobalQ}, both from January 1967 to December 2025 (\NMonths\ months), and the \NPred\ published predictors reconstructed by \citet{ChenZimmermann2022} \citep{OSAP}.
+
+\section{Testing a model: the GRS statistic}\label{sec:grs}
+
+This section defines pricing errors and the joint test, and applies it to five models and five sets of test assets.
+
+\subsection{Alphas as pricing errors}
+
+For each of $N$ test assets, run a time-series regression of its excess return on $K$ traded factors,
+\begin{equation}
+r_{it} = \alpha_i + \beta_i' f_t + \varepsilon_{it}, \qquad t = 1,\dots,T.
+\end{equation}
+If the factors are traded portfolios and the model holds, the expected excess return of every asset equals $\beta_i'\E[f_t]$, so every intercept is zero. A non-zero $\alpha_i$ is a \emph{pricing error}: the return the model fails to explain. The hypothesis is joint, $H_0: \alpha_1 = \dots = \alpha_N = 0$. Testing each alpha separately is misleading for two reasons: the residuals are correlated across assets, so the tests are not independent; and $N$ tests at 5\% together reject far more often than 5\% when the model is true.
+
+\subsection{The test}
+
+\citet{GRS1989} derive the exact distribution of the joint test when residuals are normal:
+\begin{equation}
+GRS = \frac{T-N-K}{N}\cdot\frac{\hat\alpha'\hat\Sigma^{-1}\hat\alpha}{1+\bar f'\hat\Omega^{-1}\bar f} \sim F(N,\,T-N-K), \label{eq:grs}
+\end{equation}
+where $\hat\Sigma$ is the residual covariance matrix (with divisor $T-K-1$), and $\bar f$ and $\hat\Omega$ are the mean and covariance matrix of the factors. The quadratic form $\hat\alpha'\hat\Sigma^{-1}\hat\alpha$ weights each alpha by the precision with which it is measured and accounts for correlated residuals. The test requires $T > N+K$ so that $\hat\Sigma$ can be inverted, which is why tests use 25 portfolios rather than thousands of stocks.
+
+The statistic has a clean economic meaning. $\bar f'\hat\Omega^{-1}\bar f$ is the squared maximum Sharpe ratio attainable with the factors, and $\hat\alpha'\hat\Sigma^{-1}\hat\alpha$ equals the increase in the squared maximum Sharpe ratio when the test assets are added. GRS asks whether the test assets improve the factors' efficient portfolio. For the 25 size-B/M portfolios and the three Fama-French factors, the maximum annualised Sharpe ratio rises from \SrF\ with the factors alone to \SrAll\ with the portfolios added. Part of that rise is estimation error, since an in-sample maximum Sharpe ratio is biased upwards.
+
+\subsection{A worked example in Excel}
+
+The sheet \texttt{GRS\_Lab} computes Equation~\eqref{eq:grs} with formulas for the three-factor model and the six size-B/M portfolios. \texttt{LINEST} gives the alphas and betas; the residual covariances are \texttt{SUMPRODUCT}s of residual columns divided by $T-K-1$; and \texttt{MINVERSE} inverts $\hat\Sigma$ and $\hat\Omega$ inside \texttt{SUMPRODUCT}. The small-growth portfolio has the largest alpha, \SixAlphaSL\% per month ($t = \SixAlphaSLT$), and all \SixNsig\ alphas have $|t| > 1.96$. The quadratic forms are $\hat\alpha'\hat\Sigma^{-1}\hat\alpha = \SixQa$ and $\bar f'\hat\Omega^{-1}\bar f = \SixQf$, so
+\[
+GRS = \frac{708-6-3}{6}\times\frac{\SixQa}{1+\SixQf} = \GrsSixFf,
+\]
+with $p < 0.001$ under $F(6, 699)$.
+
+\subsection{Five models, five sets of test assets}
+
+Table~\ref{tab:grs} reports the GRS statistic and the average absolute alpha for the CAPM, the three-factor model \citep{FF1993}, the five-factor model \citep{FF2015}, the five-factor model with momentum, and the $q^5$ model \citep{HMXZ2021}, on five sets of portfolios. Figure~\ref{fig:alphas} maps the alphas of the 25 size-B/M portfolios.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{threeparttable}
+\caption{GRS tests of five factor models, January 1967 to December 2025}\label{tab:grs}
+\setlength{\tabcolsep}{3.5pt}
+\input{tables/tab1_grs.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: GRS: Gibbons-Ross-Shanken statistic; $^{***}$, $^{**}$, $^{*}$: $p < 0.01$, $0.05$, $0.10$. A$|\alpha|$: average absolute alpha in basis points per month. Test assets: value-weighted French portfolios formed on size and B/M, operating profitability (OP), investment (INV) or prior return (Mom). Source: \texttt{week08\_case\_study.ipynb}, Part 2.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig1_alphas.pdf}
+\caption{Alphas (\% per month) of the 25 size-B/M portfolios under the CAPM, the three-factor model and the five-factor model with momentum, January 1967 to December 2025. Source: \texttt{week08\_case\_study.ipynb}, Part 2.}\label{fig:alphas}
+\end{figure}
+
+Every model is rejected at 5\% on every set of test assets, except the $q^5$ model on the profitability portfolios ($p = \GrsOpQP$). With 708 months, even small pricing errors are detectable, so the informative comparison is their size. On the size-B/M portfolios the average absolute alpha falls from \AaBmCapm\ basis points per month under the CAPM to \AaBmFf\ under the three-factor model. On the momentum portfolios the three-factor and five-factor models do no better than the CAPM (\AaMomFfive\ basis points under the five-factor model), and only a model with momentum (\AaMomFsix) or the $q^5$ model (\AaMomQ) reduces the pricing errors. The small-growth portfolio remains badly priced by every model, as \citet{FF2015} report.
+
+\begin{errorbox}
+``The five-factor model is rejected by the GRS test, so it is useless.'' Every model is a simplification and is rejected in a long enough sample. A rejection says the pricing errors are not exactly zero; it does not say they are large. Compare models by the size of their pricing errors on the same test assets, and remember that the ranking can depend on which test assets are chosen \citep{FF2018}.
+\end{errorbox}
+
+\section{Size and power of the GRS test}\label{sec:power}
+
+This section asks how the test behaves when its assumptions fail and how its power depends on the number of test assets.
+
+To check the size of the test with real, fat-tailed residuals, the notebook bootstraps months of the factors and of the three-factor residuals of the 25 size-B/M portfolios, with all alphas set to zero. Across \NBoot\ samples the GRS test rejects in \SizeGrs\% of them, close to its nominal 5\%. The naive rule ``reject the model if any of the 25 alpha $t$ statistics exceeds 1.96'' rejects in \SizeAny\% of samples. With 25 tests, at least one is likely to look significant by chance: the multiple-testing problem in miniature.
+
+Power depends on how the mispricing is spread across assets. Figure~\ref{fig:power} simulates 240 months of returns with equicorrelated residuals. When every asset has an alpha of $\pm 0.10\%$ per month, power rises from \PowAllFive\% with 5 assets to \PowAllHundred\% with 100, because each added asset adds evidence. It falls again at 200 assets (\PowAllTwoHundred\%) because $T-N-K$ becomes small and $\hat\Sigma$ is estimated with much error. When only three assets have an alpha of 0.40\%, power falls steadily from \PowThreeFive\% with 5 assets to \PowThreeTwoHundred\% with 200, because the correctly priced assets dilute the evidence. A model can therefore be rescued from rejection by testing it on more assets. The test assets must be chosen before the test is run, and for economic reasons.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig2_power.pdf}
+\caption{Rejection rate of the GRS test at 5\% as a function of the number of test assets, $T = 240$ months, residual standard deviation 2\% and correlation 0.3, one factor. 400 simulations per point. Source: \texttt{week08\_case\_study.ipynb}, Part 3.}\label{fig:power}
+\end{figure}
+
+\begin{checkpoint}
+(a) With $T = 708$, $N = 25$ and $K = 3$, a model gives $\hat\alpha'\hat\Sigma^{-1}\hat\alpha = 0.10$ and the factors have $\bar f'\hat\Omega^{-1}\bar f = 0.04$. Compute the GRS statistic. (b) Explain why adding 100 correctly priced portfolios to a set of 25 can make a rejected model look acceptable.
+\end{checkpoint}
+
+\section{Spanning: is a factor redundant?}\label{sec:spanning}
+
+This section tests whether each factor adds to the others.
+
+A factor $f_j$ is \emph{redundant} relative to a set of factors $F$ if its mean return is explained by its exposures to them. Regress it on the others,
+\begin{equation}
+f_{jt} = a_j + b_j' F_t + e_{jt},
+\end{equation}
+and test $a_j = 0$. A positive intercept means that $f_j$ expands the efficient frontier spanned by $F$: an investor who holds the other factors gains by adding it \citep{HubermanKandel1987}. \citet{BarillasShanken2017} show that comparing models by how well each prices the factors of the others is equivalent to comparing their maximum Sharpe ratios, so the test assets drop out of the comparison.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Spanning regressions, January 1967 to December 2025}\label{tab:spanning}
+\input{tables/tab2_spanning.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: OLS regression of each factor on the factors named in the first column; alpha and mean annualised (monthly $\times 12$, \%); OLS $t$ statistic of the alpha. Panel A: each of the six Fama-French and momentum factors on the other five. Panel B: $q^5$ factors on the Fama-French five factors and momentum. Panel C: Fama-French factors and momentum on the $q^5$ factors. Source: \texttt{week08\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:spanning} reproduces the redundancy of HML reported by \citet{FF2015}. HML earns \MeanHml\% a year, but only \SpanHml\% ($t = \SpanHmlT$) once its exposures to the other factors are accounted for. Profitability (RMW), investment (CMA) and momentum keep significant intercepts. Panel C supports the claim of \citet{HXZ2015}: none of HML, RMW, CMA and momentum has a significant alpha relative to the $q^5$ factors. Panel B shows that the reverse does not hold, since the return-on-equity factor (\SpanRoe\% a year, $t = \SpanRoeT$) and the expected-growth factor (\SpanEg\%, $t = \SpanEgT$) are not spanned by the Fama-French factors and momentum. On this evidence, the $q^5$ factors contain the information of the six others but not vice versa. For the committee, a fund that holds value alongside profitability and investment is paying for a factor whose average return the others already deliver.
+
+\section{Multiple testing}\label{sec:mt}
+
+This section shows how many tests turn noise into discoveries, and how thresholds correct for them.
+
+\subsection{Data mining in pure noise}
+
+The notebook plays the role of a researcher who tries \MineM\ candidate signals on 75 portfolios sorted on size and B/M, profitability and investment. Each month a signal ranks the portfolios, and the strategy buys the 15 with the highest signal and sells the 15 with the lowest. Every signal is pure noise: a new random number for each portfolio and month. The researcher uses 1967--1999 to find the best signal and 2000--2025 to check it.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig3_mining.pdf}
+\caption{Left: in-sample $t$ statistics of \MineM\ noise signals, 1967--1999, with the standard normal density. Right: probability that the best of $M$ independent noise signals has a $t$ statistic above 1.96 or 3.0. Source: \texttt{week08\_case\_study.ipynb}, Part 5.}\label{fig:mining}
+\end{figure}
+
+The $t$ statistics follow a standard normal distribution (Figure~\ref{fig:mining}). \MineNsig\ signals have $t > 1.96$, and the best has $t = \MineBestT$ with a mean return of \MineBestMean\% per month. Out of sample its $t$ statistic is \MineBestOutT. The correlation between the in-sample and out-of-sample $t$ statistics of the \MineM\ signals is \MineCorr. Nothing in the in-sample statistics distinguishes the best noise signal from a discovery; only the number of attempts does. With 50 independent signals, the probability that the best one exceeds 1.96 is \PBestFifty\%; with 1,000, the probability that it exceeds 3.0 is \PBestThousandThree\%.
+
+\subsection{Thresholds}
+
+When $M$ hypotheses are tested, three corrections are common \citep{HLZ2016}. \textbf{Bonferroni} tests each hypothesis at level $\alpha/M$, which bounds the probability of \emph{any} false rejection (the family-wise error rate) by $\alpha$. \textbf{Holm} sorts the $p$ values, $p_{(1)}\le\dots\le p_{(M)}$, and rejects hypotheses in order while $p_{(k)} \le \alpha/(M-k+1)$; it controls the same error rate and rejects at least as often. \textbf{Benjamini-Hochberg-Yekutieli} (BHY) controls the \emph{false discovery rate}, the expected share of false rejections among all rejections, under arbitrary dependence: it rejects the $k$ smallest $p$ values for the largest $k$ with $p_{(k)} \le k\alpha/(M\,c(M))$, where $c(M)=\sum_{i=1}^M 1/i$ \citep{BenjaminiYekutieli2001,Holm1979}. Controlling the false discovery rate is less demanding and suits a literature in which some false discoveries are tolerable if most discoveries are real. \citet{HLZ2016} conclude that, given the number of factors already tested, a new factor needs a $t$ statistic above about 3.0.
+
+Applied to the noise signals, Bonferroni and BHY reject \NoiseBonf\ and \NoiseBhy\ of the \MineM\ signals, against \NoiseSingle\ at $|t| > 1.96$. Table~\ref{tab:thresholds} applies them to the replicated in-sample $t$ statistics of the \NPred\ published predictors, with $M = \NPred$. The true number of tests is larger, because failed attempts are not published, so these thresholds are lower bounds.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Multiple-testing thresholds and the 212 published predictors}\label{tab:thresholds}
+\input{tables/tab3_thresholds.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Replicated $t$ statistics of the long-short returns of the predictors of \citet{ChenZimmermann2022} over each original paper's sample period; two-sided tests with $M = 212$. Source: \texttt{week08\_case\_study.ipynb}, Part 6; the sheet \texttt{Zoo\_Lab} computes the single-test, 3.0 and Bonferroni counts.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Of the \NPred\ predictors, \PassSingle\ have a replicated $t$ above 1.96 in the original sample, \PassHlz\ above 3.0, and \PassBonf\ survive Bonferroni. Even under the strictest correction, many predictors remain, so the zoo is not mainly noise. The left panel of Figure~\ref{fig:zoo} shows the published $t$ statistics: only \PubShareBelow\% are below 1.96, and the distribution starts abruptly at 2. Results that do not reach significance are rarely published, so the published distribution is truncated. The replicated $t$ statistics (right panel, median \RepMed\ against \PubMed\ published) are lower than the published ones and \RepShareBelow\% fall below 1.96.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig4_zoo.pdf}
+\caption{Published $t$ statistics of \NPubT\ predictors (left) and replicated $t$ statistics over the original sample period for all \NPred\ (right). Dashed line: 1.96; dotted line: 3.0. Source: \citet{ChenZimmermann2022}; \texttt{week08\_case\_study.ipynb}, Part 6.}\label{fig:zoo}
+\end{figure}
+
+\subsection{Decay after the sample and after publication}
+
+\citet{McLeanPontiff2016} measure what happens to anomaly returns after the original sample and after publication. Two forces predict decay. Statistical selection: if published strategies are those with lucky in-sample results, part of their return will not repeat, as with the noise signals. Learning: once investors know about an anomaly, they trade on it and the mispricing shrinks. Out of sample but before publication only the first force operates; after publication both do.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Mean monthly long-short returns of the published predictors in three periods (\%)}\label{tab:decay}
+\input{tables/tab4_decay.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: For each predictor, the mean long-short return over the original paper's sample, from the end of the sample to the year of publication, and from the year after publication to December 2025; at least 12 months required. Statistics across predictors. Source: \texttt{week08\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The average predictor earned \MeanIn\% per month in its original sample, \MeanOos\% out of sample before publication, and \MeanPub\% after publication (Table~\ref{tab:decay}). In a pooled regression of returns scaled by each predictor's in-sample mean, with predictor fixed effects and standard errors clustered by month (Weeks 3 and 9; \NObsDecay\ predictor-months), returns are \DecaySample\% lower out of sample ($t = \DecaySampleT$) and \DecayPub\% lower after publication ($t = \DecayPubT$). These estimates are close to the 26\% and 58\% of \citet{McLeanPontiff2016}. Figure~\ref{fig:decay} shows that in-sample returns predict post-publication returns, but with a slope of \PubSlope\ (\PubSlopeEx\ without the outlier \OutName), well below one. The median predictor keeps \MedRatio\% of its in-sample return, and \ShareNegPub\% have negative returns after publication.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig5_decay.pdf}
+\caption{Post-publication against in-sample mean long-short returns of the published predictors, with the 45-degree line and the OLS fit. Source: \texttt{week08\_case\_study.ipynb}, Part 6.}\label{fig:decay}
+\end{figure}
+
+\begin{checkpoint}
+(a) With $M = 300$ tests, compute the Bonferroni threshold for a two-sided 5\% test. (b) A new anomaly has an in-sample return of 0.8\% per month and $t = 2.5$. Using the decay estimates of this section, what return would you expect after publication, and how would you judge its $t$ statistic?
+\end{checkpoint}
+
+\section{Reporting a factor study}
+
+This section lists what a reader needs to judge a new factor or model.
+
+A credible study names the test assets and the reason for choosing them before reporting the test, and reports results on several sets of assets. It gives the GRS statistic together with the size of the pricing errors, and runs spanning regressions against the established models, not only against the CAPM. It reports how many specifications, signals and samples were tried. The researcher's degrees of freedom of Week 1 apply to every choice of breakpoint, weighting, sample and lag. It applies a threshold that reflects the number of tests, such as $t > 3$, and shows out-of-sample or international evidence. \citet{HXZ2020} and \citet{ChenZimmermann2022} show that much of the disagreement about replication comes from differences in such choices, especially the weight given to micro-caps.
+
+\section{Key lessons}
+
+An alpha is a pricing error, and the GRS statistic tests all of them jointly by asking whether the test assets improve the factors' maximum Sharpe ratio (W8.1). The test has close to the right size with real returns, but its power depends on how mispricing is spread across assets, so the test assets must be fixed in advance (W8.2). Spanning regressions show that HML is redundant given profitability and investment, and that the $q^5$ factors span the Fama-French factors but not the reverse (W8.3). With many attempts, pure noise produces $t$ statistics near 3, so thresholds must account for the number of tests; even so, most published predictors survive strict corrections (W8.4). Published anomalies lose about half their return after publication, so a new anomaly's in-sample return overstates what an investor can expect (W8.5).
+
+\section{Questions for discussion}
+
+1. The GRS test assumes normal, homoskedastic residuals. Our bootstrap suggests the size is close to correct with real returns. What feature of the bootstrap might hide a problem, and how would you check?
+
+2. The $q^5$ model is not rejected on the profitability portfolios but is rejected on all others. Should the committee choose the model that is rejected least often? What other criteria matter for a benchmark?
+
+3. HML is redundant in the five-factor model over 1967--2025. Does that mean value investing is pointless? What would an investor who holds only the market and value conclude from the same regression?
+
+4. Our thresholds use $M = 212$. \citet{HLZ2016} argue that the relevant number is much larger. How would you estimate the number of unpublished tests, and how does the answer affect the threshold?
+
+5. Post-publication decay could reflect statistical selection or investors learning. Propose a test that separates the two, using the distinction between the post-sample and post-publication periods, or differences in trading costs across anomalies.
+
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 3}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week03_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 3: OLS, Inference and Dependence}\\[4pt]\large What a standard error estimates, and which one to report in a finance panel}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week03\_case\_study.ipynb} from the workbook \texttt{week03\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W3.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{State} what an OLS coefficient estimates and which assumption makes it consistent, separately from the question of its standard error.
+\item \textbf{Compute} iid, heteroskedasticity-robust, cluster-robust, two-way clustered and Newey-West standard errors from their formulas.
+\item \textbf{Predict} from the correlation of the regressor and of the residual how far the iid standard error understates the truth, and \textbf{measure} it by simulation.
+\item \textbf{Choose} the clustering dimension for a finance panel and \textbf{recognise} when there are too few clusters.
+\item \textbf{Report} a regression with a standard error whose assumptions are stated and defensible.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Weeks 1 and 2; the linear regression model in matrix form.
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{Two seminars, one problem}
+
+This section shows that the same default standard error can overstate the evidence by a factor of three in two very different panels.
+
+Two research assistants present at the same seminar. The first regresses the book leverage of US companies on their profitability, using \SecNobs\ firm-years of accounting data filed with the Securities and Exchange Commission (SEC) between 2010 and 2024 \citep{SECframes}. The coefficient is \SecBProf, with a $t$ statistic of \SecTProfIid. The second regresses the monthly excess returns of the 49 Fama-French industry portfolios on their log book-to-market ratio over \IndMonths\ months \citep{FrenchLibrary}. The coefficient is \IndB\ percentage points per month, with a $t$ statistic of \IndTIid. Both used the default OLS standard error.
+
+Both coefficients are computed correctly. The question is what their standard errors mean. Observations of the same firm in different years are not independent draws, and neither are the returns of different industries in the same month. Once the standard errors allow for this, the first $t$ statistic falls to \SecTProfTwo, still clearly significant, and the second falls to \IndTTwo, which is not significant at all. This week explains why, how to predict the size of the correction before computing it, and how to choose among the standard errors that software offers.
+
+\section{What OLS estimates, and what its standard error estimates}\label{sec:ols}
+
+This section separates two questions that are often merged: what the coefficient targets, and how precisely it is estimated.
+
+\subsection{The coefficient}
+
+For a regression $y_i = x_i'\beta + u_i$, OLS estimates the \emph{linear projection} coefficient $\beta = \E[x_ix_i']^{-1}\E[x_iy_i]$, the coefficient of the best linear predictor of $y$ given $x$. The estimator $\hat\beta = (X'X)^{-1}X'y$ is consistent for this $\beta$ whenever $\E[x_iu_i] = 0$, which holds by definition of the projection. Whether $\beta$ is also a causal effect or a structural parameter is a separate question about the economic model and the research design. Weeks 9 to 11 address it. Nothing in this week changes a coefficient: every estimator below uses the same $\hat\beta$.
+
+\subsection{The standard error}
+
+Substituting $y = X\beta + u$ gives $\hat\beta - \beta = (X'X)^{-1}X'u$, so
+\begin{equation}
+\mathrm{Var}(\hat\beta \mid X) = (X'X)^{-1}\, X'\Omega X\,(X'X)^{-1}, \qquad \Omega = \E[uu'\mid X]. \label{eq:sandwich}
+\end{equation}
+This is the \emph{sandwich}: the ``bread'' $(X'X)^{-1}$ is observed, and the ``meat''
+\[
+X'\Omega X = \sum_i\sum_j x_ix_j'\,\E[u_iu_j\mid X]
+\]
+depends on the unknown variances and covariances of the errors. Every standard error is an estimate of \eqref{eq:sandwich}. The estimators differ only in which elements of $\Omega$ they allow to be non-zero. If errors are independent with a common variance, $\Omega = \sigma^2 I$ and \eqref{eq:sandwich} collapses to the textbook formula $\sigma^2(X'X)^{-1}$.
+
+\subsection{A worked example}
+
+The sheet \texttt{SE\_Lab} of the workbook holds 200 observations (20 firms observed for 10 years) in which both $x$ and $u$ have a firm component, and computes everything with Excel formulas. With one regressor and a constant, the slope is $\hat b = \sum_i (x_i-\bar x)(y_i - \bar y)/S_{xx}$ with $S_{xx} = \sum_i(x_i-\bar x)^2$, and the sandwich reduces to
+\begin{equation}
+\widehat{\mathrm{Var}}(\hat b) = \frac{\sum_i\sum_j (x_i-\bar x)(x_j-\bar x)\,\hat u_i \hat u_j\,\mathbf{1}[\text{$i$ and $j$ may be correlated}]}{S_{xx}^2}. \label{eq:onex}
+\end{equation}
+The estimated slope is \LabB. Allowing no correlation and a common variance gives a standard error of \LabIid; allowing different variances gives \LabWhite. Allowing any correlation within a firm means summing $(x_i-\bar x)\hat u_i$ within each firm (one \texttt{SUMIF} per firm), squaring the sums and adding them up. That gives \LabFirm, almost twice as large. Clustering by year gives \LabYear, because the data have no year component. The notebook reproduces these numbers with matrix formulas and checks them against the \texttt{statsmodels} package.
+
+\section{The estimators}\label{sec:estimators}
+
+This section states each estimator, what it allows and what it assumes.
+
+\textbf{iid.} $\hat V = s^2(X'X)^{-1}$ with $s^2 = \sum_i\hat u_i^2/(n-k)$. Correct only if errors are uncorrelated and have equal variances.
+
+\textbf{Heteroskedasticity-robust} \citep{White1980}. $\hat V = (X'X)^{-1}\big(\sum_i \hat u_i^2x_ix_i'\big)(X'X)^{-1}$, usually multiplied by $n/(n-k)$ (the version called HC1). It allows each observation its own variance but keeps observations uncorrelated. \citet{MacKinnonWhite1985} and \citet{LongErvin2000} discuss versions (HC2, HC3) that behave better in small samples.
+
+\textbf{Cluster-robust.} Observations are grouped into $G$ clusters, which may be correlated in any way inside but are independent across:
+\begin{equation}
+\hat V_{\text{cl}} = (X'X)^{-1}\Big(\sum_{g=1}^{G} s_g s_g'\Big)(X'X)^{-1}\cdot\frac{G}{G-1}\,\frac{n-1}{n-k}, \qquad s_g = \sum_{i\in g}x_i\hat u_i. \label{eq:cluster}
+\end{equation}
+When products $x_i\hat u_i$ inside a cluster tend to have the same sign, they add up in $s_g$ instead of cancelling, and the variance grows. The factor at the end is the small-sample correction used by Stata and most software.
+
+\textbf{Two-way clustering} by firm and time \citep{CGM2011,Thompson2011}: $\hat V = \hat V_{\text{firm}} + \hat V_{\text{time}} - \hat V_{\text{firm}\cap\text{time}}$. With one observation per firm-year the last term is the White estimator; subtracting it removes the observation-level terms that both one-way estimators count. In rare cases the result is not positive definite, and software then adjusts its eigenvalues.
+
+\textbf{Newey-West} for time series \citep{NeweyWest1987}: the meat adds the first $L$ autocovariances of $x_t\hat u_t$ with weights $1-\ell/(L+1)$, which guarantee a positive variance. The choice of $L$ is discussed in Section~\ref{sec:nw}.
+
+\begin{errorbox}
+``I used robust standard errors.'' In most software, \emph{robust} means White's estimator, which corrects for unequal variances only. In a panel with firm or time effects it is no better than the iid formula, as Table~\ref{tab:mc} shows. Always say robust \emph{to what}.
+\end{errorbox}
+
+\section{How large is the problem?}\label{sec:size}
+
+This section derives the size of the bias of the iid standard error and checks it by simulation.
+
+\subsection{The Moulton-Petersen formula}
+
+Suppose each firm is observed $T$ times, the within-firm correlation of the regressor is $\rho_x$ and that of the error is $\rho_u$. Then the true variance of the OLS slope relative to the iid formula is approximately \citep{Moulton1990,Petersen2009}
+\begin{equation}
+\frac{\mathrm{Var}_{\text{true}}(\hat\beta)}{\mathrm{Var}_{\text{iid}}(\hat\beta)} \approx 1 + (T-1)\,\rho_x\,\rho_u. \label{eq:moulton}
+\end{equation}
+\textbf{Where the formula comes from.} Take one regressor with mean zero and clusters of equal size $T$. By \eqref{eq:onex}, the true variance of the slope is $\sum_i\sum_j x_ix_j\,\E[u_iu_j]/S_{xx}^2$. Split the double sum into the $n$ terms with $i = j$ and the $nT(T-1)$ pairs of different observations in the same cluster; pairs in different clusters have $\E[u_iu_j] = 0$. The diagonal terms sum to about $\sigma_u^2 S_{xx}$, which is the iid variance $\sigma_u^2/S_{xx}$ after dividing by $S_{xx}^2$. Each off-diagonal pair contributes about $\rho_u\sigma_u^2$ times $x_ix_j$, and the average of $x_ix_j$ over pairs in the same cluster is $\rho_x\sigma_x^2$. The off-diagonal part therefore adds $nT(T-1)\cdot\rho_x\sigma_x^2\rho_u\sigma_u^2/T$ in the numerator, which is $(T-1)\rho_x\rho_u$ times the diagonal part. Dividing gives \eqref{eq:moulton}. The derivation makes the mechanism plain: the iid formula throws away every within-cluster cross-product, and there are $T-1$ of them for every observation.
+
+Three lessons follow. The bias grows with the number of observations per cluster, so more years of data do \emph{not} solve it. Both correlations must be positive: a firm effect in the residual is harmless if the regressor has none. And the bias can be very large when the regressor is constant within clusters ($\rho_x = 1$), as for a country, industry or market-wide variable. With 200 firms per country and $\rho_u = 0.05$, the factor is $1 + 199\times 0.05 \approx 11$, so the iid standard error is more than three times too small. For an unbalanced panel, $T-1$ is replaced by $\sum_g n_g^2/n - 1$.
+
+\subsection{Simulation}
+
+The notebook simulates panels of 500 firms and 10 years in which the regressor and the error each contain a firm component, a time component and an idiosyncratic component, and the true slope is known. Table~\ref{tab:mc} reports how often a 5\% test of the \emph{true} null hypothesis rejects, over 1,000 replications. A correct standard error rejects about 5\% of the time.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Rejection rates of a true null hypothesis under five standard errors}\label{tab:mc}
+\input{tables/tab1_mc.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: 500 firms, 10 years, 1,000 replications. Firm effect: half of the variance of both $x$ and $u$ is a firm component. Time effect: a quarter of each is a year component. Nominal size 5\%. Source: \texttt{week03\_case\_study.ipynb}, Part 3.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+With a firm effect, iid and White standard errors reject a true null \RejFirmIid\% of the time, and clustering by firm restores \RejFirmFcl\%. With a time effect the failure is worse (\RejTimeIid\%), because each year contains 500 correlated observations, and only clustering by time helps; with ten time clusters it still over-rejects (\RejTimeTcl\%), a point Section~\ref{sec:few} returns to. With both effects, only two-way clustering comes close to 5\% (\RejBothTwo\%). Clustering in the wrong dimension is as bad as not clustering: with a firm effect, clustering by time rejects \RejFirmTcl\% of the time. Figure~\ref{fig:petersen} varies the within-firm correlation of the error and compares the simulated ratio of the true standard deviation to the iid standard error with \eqref{eq:moulton}. The formula is close throughout; at $\rho_u = 0.9$ the ratio is \PetRatioMax\ and the iid test rejects \PetRejMax\% of the time.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig1_petersen.pdf}
+\caption{Left: true standard deviation of the slope relative to the average iid standard error, as the within-firm correlation of the error rises ($\rho_x = 0.5$, $T = 10$), with the prediction of equation~\eqref{eq:moulton}. Right: rejection rates of a true null at 5\%. 400 replications per point. Source: \texttt{week03\_case\_study.ipynb}, Part 3.}\label{fig:petersen}
+\end{figure}
+
+\begin{checkpoint}
+(a) A panel has 2,000 firms observed for 20 years. The within-firm correlation of the regressor is 0.6 and that of the residual is 0.4. By what factor does the iid standard error understate the true one? (b) Why does adding ten more years of data make the problem worse rather than better?
+\end{checkpoint}
+
+\section{Which dimension? Two real panels}\label{sec:real}
+
+This section applies the estimators to the two panels of the opening example and explains the results with equation~\eqref{eq:moulton}.
+
+\subsection{Capital structure of SEC filers}
+
+The capital structure literature relates leverage to profitability, size and the tangibility of assets \citep{TitmanWessels1988,RajanZingales1995}. Table~\ref{tab:secsample} documents the sample: every company with XBRL financial statements in the SEC's frames data for 2010 to 2024, excluding financial firms and utilities, firms with less than \$10 million of assets, and implausible leverage values. Regressors are winsorised at the 1st and 99th percentiles within each year, as Week 2 recommended for characteristics.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Construction of the SEC firm-year sample}\label{tab:secsample}
+\input{tables/tab3_sec_sample.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: SEC XBRL frames, calendar-year frames 2010--2024. Leverage is total liabilities over total assets. Source: \texttt{week03\_case\_study.ipynb}, Part 5.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Book leverage regression: one coefficient, five standard errors}\label{tab:sec}
+\input{tables/tab4_sec.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Dependent variable: total liabilities over total assets. Profitability is operating income over assets, tangibility is net property, plant and equipment over assets. \SecNobs\ firm-years, \SecNfirms\ firms. Source: \texttt{week03\_case\_study.ipynb}, Part 5.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:sec} shows that clustering by firm roughly doubles every standard error. Equation~\eqref{eq:moulton} predicts this. The within-firm correlation of the residual is \SecRhoU, because leverage is persistent and depends on firm characteristics that the regression omits. The regressors are persistent too, with within-firm correlations of \SecRhoXprof\ for profitability and \SecRhoXtang\ for tangibility (after removing the other regressors). With an effective cluster size of \SecMeff, the formula predicts ratios of \SecPredProf\ and \SecPredTang, against actual ratios of \SecRatioProf\ and \SecRatioTang. Clustering by year matters too, most of all for profitability. A common shock that moves profitability and leverage across many firms in the same year would produce this pattern. With only 15 years, however, the year-clustered standard error is itself imprecise and probably too small (Section~\ref{sec:few}). Two-way clustering is the defensible choice. The profitability coefficient survives it, with a $t$ statistic of \SecTProfTwo\ instead of \SecTProfIid.
+
+\subsection{Industry returns}
+
+For the industry regression, the important dimension is the month. All industries respond to the same market news, so residuals have a within-month correlation of \IndRhoUtime, and book-to-market ratios of different industries rise and fall together (\IndRhoXtime). With 49 industries per month, equation~\eqref{eq:moulton} predicts a ratio of \IndPred. Clustering by month raises the standard error from \IndSEIid\ to \IndSETcl, while clustering by industry gives \IndSEFcl. Figure~\ref{fig:real} contrasts the two panels.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig2_real_ratios.pdf}
+\caption{Standard errors relative to the iid standard error for the profitability coefficient in the leverage regression (SEC filers, 2010--2024) and the log book-to-market coefficient in the industry return regression (49 industries, 1970--2026). Source: \texttt{week03\_case\_study.ipynb}, Parts 5 and 6.}\label{fig:real}
+\end{figure}
+
+\citet{Petersen2009} surveyed papers in leading finance journals and found that many reported standard errors that ignored one of these dimensions. His summary is a useful default: corporate finance panels usually have strong firm effects, asset pricing panels usually have strong time effects, and when in doubt one should cluster in both dimensions and report how much each matters. The \citet{FamaMacBeth1973} procedure, the subject of Week 7, estimates a cross-sectional regression each month and uses the time series of slopes; it handles time effects by construction but not persistent firm effects.
+
+\citet{AbadieEtAl2023} add a design-based perspective. Clustering is needed when the sample was drawn in clusters or when the variable of interest was assigned in clusters, not merely because residuals are correlated. When the data cover the whole population and assignment varies within clusters, conventional cluster-robust standard errors can be conservative. In finance panels both conditions usually hold in the time dimension: market-wide variables and shocks are ``assigned'' to all firms in a given month.
+
+\subsection{What clustering does not fix}
+
+Clustering changes the standard error and nothing else. A coefficient that is biased because an omitted firm characteristic is correlated with profitability stays biased, however the standard errors are computed. Firm fixed effects, the topic of Week 9, address a different problem: they remove the constant part of each firm's omitted characteristics from the \emph{coefficient}. They also remove the constant firm component from the residual, but not the correlation between a firm's shocks in neighbouring years, so firm clustering usually remains necessary after fixed effects are added \citep{Petersen2009}. The two tools answer two different questions, and a careful study uses both when both problems are present.
+
+Table~\ref{tab:choose} summarises which standard error matches which structure of dependence.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Matching the standard error to the dependence in the data}\label{tab:choose}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Structure of the data & Typical example & Standard error \\
+\midrule
+Independent observations, unequal variances & Cross-section of firms in one year & White (HC1 or HC3) \\
+Persistent firm characteristics & Leverage, investment, governance panels & Clustered by firm \\
+Common shocks within a period & Returns of many stocks or industries & Clustered by time (or Fama-MacBeth) \\
+Both & Most finance panels & Two-way clustered \\
+Regressor constant within a group & Country, industry or market-wide variable & Clustered by that group \\
+Serial correlation in a time series & Factor regressions, overlapping returns & Newey-West with enough lags \\
+Few clusters in the relevant dimension & Fewer than a few dozen groups & Wild cluster bootstrap \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Notes: Defaults, not rules. When the structure is uncertain, report the main alternatives.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Too few clusters}\label{sec:few}
+
+This section explains why the number of clusters, not the number of observations, determines whether clustered inference works.
+
+Equation~\eqref{eq:cluster} estimates a $k\times k$ matrix from $G$ cluster sums. Its reliability depends on $G$, and with few clusters it is biased downwards and its $t$ statistics have fat tails \citep{CameronMiller2015,MNW2023}. Table~\ref{tab:few} reports rejection rates of a true null for a regressor that is constant within clusters, with 30 observations per cluster and a within-cluster error correlation of 0.3.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Rejection rates of a true null with few clusters (nominal 5\%)}\label{tab:few}
+\input{tables/tab2_few.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: 500 replications. ``Normal'' and ``$t(G-1)$'' compare the cluster-robust $t$ statistic with the normal and Student $t$ critical values. The wild cluster bootstrap uses Rademacher weights, imposes the null and uses 399 replications. Source: \texttt{week03\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+With five clusters the usual test rejects \FewFiveN\% of the time, and Student $t$ critical values with $G-1$ degrees of freedom reduce this only to \FewFiveT\%. The \emph{wild cluster bootstrap} of \citet{CGM2008} keeps the rejection rate near 5\% (\FewFiveW\% with five clusters). It imposes the null hypothesis, multiplies each cluster's restricted residuals by a random sign, rebuilds the dependent variable, and compares the original $t$ statistic with the distribution of the bootstrap $t$ statistics. Because the same sign multiplies every residual of a cluster, it preserves any correlation within clusters. With 50 clusters the normal approximation works well (\FewFiftyN\%). In finance panels the scarce dimension is often time: fifteen annual cross-sections give fifteen time clusters, however many firms they contain.
+
+\begin{checkpoint}
+A study regresses the returns of 3,000 stocks in 12 countries on a country-level governance index, clustering by country. List two problems with the reported standard errors and one remedy for each.
+\end{checkpoint}
+
+\section{Time series: Newey-West}\label{sec:nw}
+
+This section applies autocorrelation-robust standard errors to two real time-series regressions and to a simulation.
+
+In a time series the dependence runs along time, and observation $t$ is correlated with $t-1$, $t-2$ and so on. Regressing the value factor HML on the market over \NMonthsHml\ months from July 1963 gives a monthly alpha of \HmlAlpha\% with an iid standard error of \HmlSEiid, a White standard error of \HmlSEwhite\ and a Newey-West standard error with 12 lags of \HmlSEnw. The rule of thumb $L = \lfloor 4(T/100)^{2/9}\rfloor$ \citep{NeweyWest1994} gives $L = \NWauto$ and a standard error of \HmlSEauto. Monthly factor returns are only mildly autocorrelated, so the correction is moderate.
+
+The correction is large for overlapping observations. Regressing 12-month HML returns on 12-month market returns, sampled every month, gives consecutive observations that share eleven months of data. The iid standard error of the slope is \OvSEiid; the Newey-West standard error with 12 lags is \OvSEnw, \OvRatio\ times larger, and with 24 lags \OvSEnwtwo. A regression of 750 overlapping annual returns contains about as much information as one of 63 non-overlapping ones.
+
+Table~\ref{tab:nw} shows by simulation what happens when both the regressor and the error are persistent, as in the predictive regressions of Week 4. With an autocorrelation of 0.9 in both, the iid test rejects a true null \NWiidHigh\% of the time. Newey-West with 4 lags reduces this to \NWfourHigh\%, with 12 lags to \NWtwelveHigh\% and with 36 lags to \NWthirtysixHigh\%. More lags help with persistent data but cost precision when there is no autocorrelation, and no fixed lag fully solves strong persistence in 300 observations. \citet{Andrews1991} and \citet{NeweyWest1994} propose data-dependent lag choices.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Rejection rates of a true null in a time-series regression (nominal 5\%)}\label{tab:nw}
+\input{tables/tab6_nw.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: 300 observations, regressor and error both AR(1) with the autocorrelation shown, 1,000 replications. Source: \texttt{week03\_case\_study.ipynb}, Part 7.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Reporting standard errors}
+
+This section turns the week into a reporting routine.
+
+A regression table is complete when a reader knows what the standard errors allow for. State the estimator by name (``standard errors clustered by firm and by month'') rather than ``robust''. Report the number of clusters in each dimension, and use a small-cluster remedy when one dimension has fewer than a few dozen. Justify the dimension from the structure of the data: persistent firm characteristics call for firm clustering, common shocks or market-wide regressors call for time clustering, overlapping horizons call for Newey-West with at least as many lags as the overlap. When the choice is uncertain, report the main alternatives, as Table~\ref{tab:sec} does. A coefficient whose significance depends on the choice of standard error is weaker evidence than one that survives all reasonable choices.
+
+\section{Key lessons}
+
+OLS estimates a linear projection whatever the dependence in the data; dependence changes the standard error, not the coefficient (W3.1). All standard errors estimate the same sandwich and differ only in which covariances they allow; White's correction allows unequal variances but no correlation (W3.2). The iid standard error understates the true one by a factor of about $\sqrt{1+(T-1)\rho_x\rho_u}$, which reached two in the SEC leverage panel and three in the industry return panel (W3.3). Corporate finance panels typically need firm clustering and asset pricing panels time clustering; with few clusters, use $t(G-1)$ critical values or, better, the wild cluster bootstrap (W3.4). A reported standard error names its assumptions, its clustering dimensions and the number of clusters (W3.5).
+
+\section{Questions for discussion}
+
+1. In the leverage regression the year-clustered standard error for profitability exceeds the firm-clustered one, but it rests on 15 clusters. How would you decide whether the year dimension really matters? Which additional evidence would you collect?
+
+2. A colleague argues that, since the profitability coefficient is significant under every standard error in Table~\ref{tab:sec}, the choice of standard error does not matter for this paper. Under what circumstances would you agree, and what would you still require the paper to report?
+
+3. The industry regression uses value-weighted industry portfolios, not individual stocks. How would the within-month correlation of residuals, and hence the correction, change with 5,000 individual stocks instead of 49 industries?
+
+4. \citet{AbadieEtAl2023} argue that clustering adjustments should follow from the sampling and assignment design. Apply their argument to a regression of all US firms' investment on their own cash flow. Is the population or a sample being studied, and what is assigned in clusters?
+
+5. Newey-West standard errors with many lags behave poorly in short samples. For a predictive regression with 60 years of monthly data and a regressor with an autocorrelation of 0.99, what alternatives would you consider? (Week 4 returns to this question.)
+
+\bibliography{references}
+
+\end{document}

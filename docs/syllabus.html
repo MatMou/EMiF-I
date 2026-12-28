@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syllabus | Empirical Methods in Finance I</title>
+<meta name="description" content="A twelve-week master&#x27;s course on empirical research methods in finance: research design, data and inference.">
+<meta property="og:title" content="Syllabus | Empirical Methods in Finance I">
+<meta property="og:description" content="A twelve-week master&#x27;s course on empirical research methods in finance: research design, data and inference.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="index.html#schedule">Schedule</a><a href="syllabus.html" aria-current="page">Syllabus</a><a href="index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Course</a> <span aria-hidden="true">/</span> <span>Syllabus</span></nav>
+  <header class="week-header syllabus-header">
+    <div>
+      <h1>Syllabus</h1>
+      <p class="week-lede">Purpose, learning outcomes, assessment, data and the weekly schedule with its readings. <a href="materials/00_course_syllabus.pdf">Download the PDF</a> (10 pages).</p>
+    </div>
+  </header>
+  <article class="prose syllabus"><div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Level</td>
+<td style="text-align: left;">Master’s in finance (MSc), core methods module</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Credits and workload</td>
+<td style="text-align: left;">6 ECTS; 12 weeks; one session of 3 hours per week (lecture and Python lab)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prerequisites</td>
+<td style="text-align: left;">Linear regression and hypothesis tests; the CAPM; Python with pandas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Software</td>
+<td style="text-align: left;">Excel or LibreOffice; Python 3.12 or later with numpy, pandas, scipy, statsmodels, matplotlib, openpyxl</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Assessment</td>
+<td style="text-align: left;">Problem sets 30%, replication report 25%, research project 35%, lab participation 10%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="course-description">Course description</h2>
+<p>The module trains students to produce and to evaluate empirical evidence in finance. It has two halves. The first half concerns measurement: what a return is, how a panel of firms is built, and what a standard error means when the same firm appears in many years and the same month in many firms. The second half concerns identification: when a regression coefficient can be read as an effect and when it cannot.</p>
+<p>The organising claim of the module is that most disagreements in applied finance are disagreements about research design, sample construction and inference rather than about coefficients. A student who finishes the module can read an article in a leading finance journal, reconstruct its sample from the data description, state its identifying assumption, and say what would have to be true for the result to be spurious.</p>
+<p>Every method is taught twice: once as an estimator with its assumptions, and once as code that the student runs on data and can defend line by line. Each week is built around a study case with real data, and estimators are first checked on simulated data in which the true value is known.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>On the first day you should be able to estimate a linear regression and test a hypothesis about its coefficients, compute a mean, a variance and a correlation in Excel, state the CAPM and explain mean-variance analysis, and write Python functions that read, filter and merge <code>pandas</code> data frames.</p>
+<h2 id="course-learning-objectives">Course learning objectives</h2>
+<p>By the end of the course, you will be able to:</p>
+<ol class="clo">
+<li><p><span>Construct a research-grade panel of security or firm data from raw sources, documenting every filter, and explain how each filter changes the estimand.</span></p></li>
+<li><p><span>State the assumptions under which an OLS coefficient is consistent, and select and justify a standard error appropriate to the dependence in the data.</span></p></li>
+<li><p><span>Implement and interpret the standard designs of empirical finance: predictive and volatility models, the event study, the portfolio sort, the Fama-MacBeth regression, time-series asset pricing tests, fixed effects, difference-in-differences and instrumental variables.</span></p></li>
+<li><p><span>Diagnose failures of identification and inference, such as selection, look-ahead bias, staggered adoption, weak instruments and multiple testing, and propose a design that addresses them.</span></p></li>
+<li><p><span>Evaluate a published empirical claim by reconstructing its sample and estimand, and report where a replication diverges.</span></p></li>
+<li><p><span>Produce a reproducible empirical study in which code runs from the raw data to every number and figure.</span></p></li>
+</ol>
+<h2 id="weekly-schedule">Weekly schedule</h2>
+<div class="table-scroll"><table style="width:94%;">
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 22%" />
+<col style="width: 38%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Week</th>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">Main concepts</th>
+<th style="text-align: left;">Study case</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Research Design and Reproducibility</td>
+<td style="text-align: left;">Question, estimand, estimator, estimate; arithmetic, geometric and log premia; precision and span; survivorship; reproducibility</td>
+<td style="text-align: left;">Estimands, samples and the precision of the equity premium</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Financial Data and Return Construction</td>
+<td style="text-align: left;">Simple, log and total returns; corporate actions; panel architecture; delisting returns; look-ahead bias; winsorising</td>
+<td style="text-align: left;">From raw files to a research panel, and the premia that construction errors create</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">OLS, Inference and Dependence</td>
+<td style="text-align: left;">OLS as a projection; sandwich estimators; White, clustered, two-way and Newey-West standard errors; few clusters</td>
+<td style="text-align: left;">What a standard error estimates, and which one to report in a finance panel</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Return Predictability</td>
+<td style="text-align: left;">Predictive regressions; Stambaugh bias; overlapping horizons; out-of-sample <span class="math inline">R^2</span>; Clark-West test; economic value</td>
+<td style="text-align: left;">Persistent predictors, overlapping horizons and the out-of-sample test</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">Volatility Modelling</td>
+<td style="text-align: left;">Volatility clustering; GARCH, GJR and EGARCH; maximum likelihood; realised variance; forecast evaluation; VaR backtests</td>
+<td style="text-align: left;">Conditional variance, realised variance and the evaluation of risk forecasts</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">Event Studies</td>
+<td style="text-align: left;">Estimation and event windows; normal-return models; CAR and BHAR; Patell, BMP and Kolari-Pynnönen tests; size and power</td>
+<td style="text-align: left;">How does the stock market react to the Federal Reserve?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">The Cross-Section of Returns I</td>
+<td style="text-align: left;">Univariate and bivariate sorts; breakpoints and weights; Fama-MacBeth regressions; two-pass risk premia; Shanken correction</td>
+<td style="text-align: left;">Portfolio sorts and Fama-MacBeth regressions: is there a value premium and a momentum premium?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">The Cross-Section of Returns II</td>
+<td style="text-align: left;">Alphas as pricing errors; GRS test; spanning regressions; multiple testing; false discoveries; post-publication decay</td>
+<td style="text-align: left;">Factor models, spanning tests and multiple testing: which factors are real?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">Panel Methods in Corporate Finance</td>
+<td style="text-align: left;">Between and within variation; one-way, two-way and high-dimensional fixed effects; industry adjustment; Nickell bias</td>
+<td style="text-align: left;">What determines leverage? Fixed effects and the variation that remains</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">Difference-in-Differences</td>
+<td style="text-align: left;">2x2 design; parallel trends; event-study plots; serially correlated outcomes; staggered adoption; robust estimators</td>
+<td style="text-align: left;">Did limiting interest deductions reduce corporate borrowing?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">Instrumental Variables and Discontinuities</td>
+<td style="text-align: left;">2SLS; exclusion restriction; weak instruments; LATE; sharp and fuzzy RDD; bandwidth; density test</td>
+<td style="text-align: left;">In preparation</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">Discrete Outcomes and Machine Learning</td>
+<td style="text-align: left;">Logit and probit; marginal effects; hazard models; penalised regression; trees; time-series cross-validation; AUC</td>
+<td style="text-align: left;">In preparation</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="unnumbered" id="week-1.-research-design-and-reproducibility">Week 1. Research design and reproducibility</h3>
+<p>What makes a question in finance answerable. The session separates the question, the estimand, the estimator and the estimate, and shows that the arithmetic, geometric and log equity premia computed from the same century of data answer different questions. It then shows that the precision of a mean return depends on the span of the data rather than on the frequency of observation, treats the sample as a research object with its own documentation, and sets the standard of reproducibility that the module applies. Core readings: <span class="citation" data-cites="Harvey2017">Harvey (2017)</span>, <span class="citation" data-cites="GentzkowShapiro2014">Gentzkow and Shapiro (2014)</span>, <span class="citation" data-cites="Vilhuber2020">Vilhuber (2020)</span> and <span class="citation" data-cites="Welch2019">Welch (2019)</span>.</p>
+<h3 class="unnumbered" id="week-2.-financial-data-and-return-construction">Week 2. Financial data and return construction</h3>
+<p>Prices, dividends and split factors; simple and log returns and when each belongs; the construction of a firm-month panel with the accounting lag that prevents look-ahead bias <span class="citation" data-cites="FamaFrench1992">(Fama and French 1992)</span>. In a simulated market with the structure of CRSP and Compustat and no true size or value premium, survivorship, missing delisting returns <span class="citation" data-cites="Shumway1997">(Shumway 1997)</span> and look-ahead bias produce large and significant premia. Core readings: <span class="citation" data-cites="BaliEngleMurray2016">Bali, Engle, and Murray (2016)</span> and <span class="citation" data-cites="Shumway1997">Shumway (1997)</span>.</p>
+<h3 class="unnumbered" id="week-3.-ols-inference-and-dependence">Week 3. OLS, inference and dependence</h3>
+<p>The linear model as a projection, and the separate question of what the standard error estimates. Heteroskedasticity-consistent standard errors <span class="citation" data-cites="White1980">(White 1980)</span>, Newey-West standard errors <span class="citation" data-cites="NeweyWest1987">(Newey and West 1987)</span>, and clustering by firm, by time or both in finance panels <span class="citation" data-cites="Petersen2009 CGM2011">(Petersen 2009; Cameron, Gelbach, and Miller 2011)</span>. The case compares a leverage regression on SEC filers with a regression of industry returns on book-to-market, and simulations measure the rejection rate of a true null under each choice. Core readings: <span class="citation" data-cites="Petersen2009">Petersen (2009)</span> and <span class="citation" data-cites="CameronMiller2015">Cameron and Miller (2015)</span>.</p>
+<h3 class="unnumbered" id="week-4.-return-predictability">Week 4. Return predictability</h3>
+<p>Predictive regressions of the equity premium on the dividend-price ratio and other slow-moving variables. Persistent regressors correlated with return innovations bias the slope <span class="citation" data-cites="Stambaugh1999">(Stambaugh 1999)</span>, overlapping observations inflate long-horizon <span class="math inline">R^2</span> <span class="citation" data-cites="Hodrick1992">(Hodrick 1992)</span>, and out-of-sample tests against the historical mean are the decisive check <span class="citation" data-cites="WelchGoyal2008 CampbellThompson2008">(Welch and Goyal 2008; Campbell and Thompson 2008)</span>. Core readings: <span class="citation" data-cites="WelchGoyal2008">Welch and Goyal (2008)</span> and <span class="citation" data-cites="Stambaugh1999">Stambaugh (1999)</span>.</p>
+<h3 class="unnumbered" id="week-5.-volatility-modelling">Week 5. Volatility modelling</h3>
+<p>Volatility clustering, fat tails and the leverage effect, then the models that describe them: ARCH <span class="citation" data-cites="Engle1982">(Engle 1982)</span>, GARCH <span class="citation" data-cites="Bollerslev1986">(Bollerslev 1986)</span> and asymmetric GARCH <span class="citation" data-cites="GJR1993 Nelson1991">(Glosten, Jagannathan, and Runkle 1993; Nelson 1991)</span>, estimated by maximum likelihood and checked by simulation. Realised variance as a proxy for the unobserved variance <span class="citation" data-cites="ABDL2003">(Andersen et al. 2003)</span>, a forecast comparison with the VIX, and the backtesting of Value-at-Risk <span class="citation" data-cites="Kupiec1995 Christoffersen1998">(Kupiec 1995; Christoffersen 1998)</span>. Core readings: <span class="citation" data-cites="ABDL2003">Andersen et al. (2003)</span> and <span class="citation" data-cites="PoonGranger2003">Poon and Granger (2003)</span>.</p>
+<h3 class="unnumbered" id="week-6.-event-studies">Week 6. Event studies</h3>
+<p>The event study is the cleanest identification design in finance and the template for the second half of the module. Estimation and event windows, normal-return models, cumulative and buy-and-hold abnormal returns, and tests robust to event-induced variance and to common event dates <span class="citation" data-cites="BrownWarner1985 BMP1991 KolariPynnonen2010">(Brown and Warner 1985; Boehmer, Musumeci, and Poulsen 1991; Kolari and Pynnönen 2010)</span>. The case measures the reaction of the market and of 48 industries to the Federal Reserve’s rate decisions since 1994, separating expected from unexpected changes <span class="citation" data-cites="Kuttner2001 BernankeKuttner2005">(Kuttner 2001; Bernanke and Kuttner 2005)</span>. The replication paper is assigned at the end of the session. Core readings: <span class="citation" data-cites="MacKinlay1997">MacKinlay (1997)</span> and <span class="citation" data-cites="KothariWarner2007">Kothari and Warner (2007)</span>.</p>
+<h3 class="unnumbered" id="week-7.-the-cross-section-of-returns-i">Week 7. The cross-section of returns I</h3>
+<p>Portfolio sorts as non-parametric conditioning; breakpoints, value and equal weights, and bivariate sorts. The two-pass procedure of <span class="citation" data-cites="FamaMacBeth1973">Fama and MacBeth (1973)</span>, its standard errors and the errors-in-variables correction of <span class="citation" data-cites="Shanken1992">Shanken (1992)</span>. The case measures the value and momentum premia in US stocks since 1963, reconciles sorts with regressions, and asks whether the premia are explained by betas. Core readings: <span class="citation" data-cites="FamaMacBeth1973">Fama and MacBeth (1973)</span> and <span class="citation" data-cites="BaliEngleMurray2016">Bali, Engle, and Murray (2016)</span>.</p>
+<h3 class="unnumbered" id="week-8.-the-cross-section-of-returns-ii">Week 8. The cross-section of returns II</h3>
+<p>Time-series tests of factor models: the intercept as a pricing error, the GRS test <span class="citation" data-cites="GRS1989">(Gibbons, Ross, and Shanken 1989)</span> and spanning tests between models <span class="citation" data-cites="FF2015 HXZ2015 BarillasShanken2017">(Fama and French 2015; Hou, Xue, and Zhang 2015; Barillas and Shanken 2017)</span>. The second half addresses the hundreds of published factors: thresholds for <span class="math inline">t</span> statistics under multiple testing <span class="citation" data-cites="HLZ2016">(Harvey, Liu, and Zhu 2016)</span>, false discovery rates, and the replication evidence <span class="citation" data-cites="HXZ2020 ChenZimmermann2022">(Hou, Xue, and Zhang 2020; Chen and Zimmermann 2022)</span>. The lab finds a significant factor in pure noise. Core readings: <span class="citation" data-cites="HLZ2016">Harvey, Liu, and Zhu (2016)</span> and <span class="citation" data-cites="FF2015">Fama and French (2015)</span>.</p>
+<h3 class="unnumbered" id="week-9.-panel-methods-in-corporate-finance">Week 9. Panel methods in corporate finance</h3>
+<p>Firm and year fixed effects, the within transformation, and the variation that remains after it <span class="citation" data-cites="GormleyMatsa2014">(Gormley and Matsa 2014)</span>. The case estimates a leverage regression on SEC filers under a sequence of fixed-effects specifications and explains why the coefficient on size changes sign. Measurement error, industry-adjusted variables, the Nickell bias in dynamic panels and its remedies <span class="citation" data-cites="Nickell1981 FlanneryHankins2013">(Nickell 1981; Flannery and Hankins 2013)</span>, and high-dimensional fixed effects. Core readings: <span class="citation" data-cites="GormleyMatsa2014">Gormley and Matsa (2014)</span> and <span class="citation" data-cites="Wooldridge2010">Wooldridge (2010)</span>.</p>
+<h3 class="unnumbered" id="week-10.-difference-in-differences">Week 10. Difference-in-differences</h3>
+<p>The two-group two-period design, parallel trends as an assumption about counterfactuals, the event-study plot, and inference with serially correlated outcomes <span class="citation" data-cites="BDM2004">(Bertrand, Duflo, and Mullainathan 2004)</span>. The case asks whether the 2018 limit on the deduction of interest reduced the borrowing of US firms. Staggered adoption and the forbidden comparisons of the two-way fixed effects estimator <span class="citation" data-cites="GoodmanBacon2021">(Goodman-Bacon 2021)</span>, and heterogeneity-robust estimators <span class="citation" data-cites="CallawaySantAnna2021">(Callaway and Sant’Anna 2021)</span>, in a simulation in which the true effect is known. Core readings: <span class="citation" data-cites="BLW2022">Baker, Larcker, and Wang (2022)</span> and <span class="citation" data-cites="RobertsWhited2013">Roberts and Whited (2013)</span>.</p>
+<h3 class="unnumbered" id="week-11.-instrumental-variables-and-discontinuities">Week 11. Instrumental variables and discontinuities</h3>
+<p>Two-stage least squares, the exclusion restriction as a claim that must be argued rather than tested, and weak instruments <span class="citation" data-cites="StockYogo2005 LMMP2022">(Stock and Yogo 2005; Lee et al. 2022)</span>. Local average treatment effects and the population they describe. Sharp and fuzzy regression discontinuity, bandwidth choice and the test for manipulation <span class="citation" data-cites="LeeLemieux2010 CIT2020">(Lee and Lemieux 2010; Cattaneo, Idrobo, and Titiunik 2020)</span>. Replication reports are due this week. Core readings: <span class="citation" data-cites="RobertsWhited2013">Roberts and Whited (2013)</span>, <span class="citation" data-cites="AngristPischke2009">Angrist and Pischke (2009)</span>, <span class="citation" data-cites="StockYogo2005">Stock and Yogo (2005)</span> and <span class="citation" data-cites="LeeLemieux2010">Lee and Lemieux (2010)</span>.</p>
+<h3 class="unnumbered" id="week-12.-discrete-outcomes-and-machine-learning">Week 12. Discrete outcomes and machine learning</h3>
+<p>Logit and probit models for default and takeovers, marginal effects, and the discrete-time hazard model for bankruptcy <span class="citation" data-cites="Shumway2001">(Shumway 2001)</span>. Prediction as a goal distinct from inference: penalised regression, trees, cross-validation for time-series data, and machine learning in asset pricing <span class="citation" data-cites="GKX2020">(Gu, Kelly, and Xiu 2020)</span>. The module closes by contrasting a prediction exercise with a causal one. Core readings: <span class="citation" data-cites="Shumway2001">Shumway (2001)</span> and <span class="citation" data-cites="GKX2020">Gu, Kelly, and Xiu (2020)</span>.</p>
+<h2 id="course-materials">Course materials</h2>
+<p>Each week comes with lecture notes, a problem set with its Excel data, a solution set, and a Jupyter notebook that carries out the study case of the notes and produces every number, table and figure in them. Reference texts are <span class="citation" data-cites="CampbellLoMacKinlay1997">Campbell, Lo, and MacKinlay (1997)</span>, <span class="citation" data-cites="BaliEngleMurray2016">Bali, Engle, and Murray (2016)</span>, <span class="citation" data-cites="Wooldridge2010">Wooldridge (2010)</span> and <span class="citation" data-cites="AngristPischke2009">Angrist and Pischke (2009)</span>; the core readings of each week are listed above.</p>
+<p>All data are public or simulated, so that every student can run every notebook. Stock market data come from the Kenneth R. French Data Library <span class="citation" data-cites="FrenchLibrary">(French 2026)</span>, firm accounting data from the SEC’s XBRL filings and financial statement data sets <span class="citation" data-cites="SECframes SECFSDS2024">(U.S. Securities and Exchange Commission 2026, 2024)</span>, predictors of the equity premium from Amit Goyal’s data page <span class="citation" data-cites="GoyalData">(Goyal 2026)</span>, interest rates from the Federal Reserve <span class="citation" data-cites="FedH15">(Board of Governors of the Federal Reserve System 2026)</span>, the VIX from FRED <span class="citation" data-cites="VIXFRED">(Chicago Board Options Exchange 2026)</span>, the S&amp;P Composite series from Robert Shiller <span class="citation" data-cites="Shiller2015">(Shiller 2015)</span>, and published factors and anomaly portfolios from <span class="citation" data-cites="GlobalQ">Hou, Xue, and Zhang (2026)</span> and <span class="citation" data-cites="OSAP">Chen and Zimmermann (2026)</span>. CRSP and Compustat are licensed and cannot be distributed; Week 2 simulates a market with their file structure. Simulated data are used whenever the point of an exercise is to know the true parameter, which is the only setting in which an estimator can be shown to work.</p>
+<h2 id="software">Software</h2>
+<p>The notebooks need Python 3.12 or later with <code>numpy</code>, <code>pandas</code>, <code>scipy</code>, <code>statsmodels</code>, <code>matplotlib</code> and <code>openpyxl</code>; Week 5 adds <code>arch</code>. Each notebook prints the versions it ran with, runs in Google Colab, and is written with plain functions. The workbooks open in Excel or LibreOffice; some problems use Solver.</p>
+<h2 id="assessment">Assessment</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Weight</th>
+<th style="text-align: left;">Timing</th>
+<th style="text-align: left;">Objectives assessed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Problem set 1</td>
+<td style="text-align: left;">15%</td>
+<td style="text-align: left;">Week 5</td>
+<td style="text-align: left;">CLO1, CLO2, CLO3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Problem set 2</td>
+<td style="text-align: left;">15%</td>
+<td style="text-align: left;">Week 9</td>
+<td style="text-align: left;">CLO2, CLO3, CLO4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Replication report</td>
+<td style="text-align: left;">25%</td>
+<td style="text-align: left;">Week 11</td>
+<td style="text-align: left;">CLO1, CLO4, CLO5, CLO6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Research project</td>
+<td style="text-align: left;">35%</td>
+<td style="text-align: left;">Two weeks after the last session</td>
+<td style="text-align: left;">CLO3, CLO4, CLO5, CLO6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Lab participation</td>
+<td style="text-align: left;">10%</td>
+<td style="text-align: left;">Weekly</td>
+<td style="text-align: left;">CLO1, CLO2, CLO3, CLO4, CLO6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code that does not run scores zero for the component it supports, because the same rule now governs the replication packages that journals require <span class="citation" data-cites="Vilhuber2020">(Vilhuber 2020)</span>. The weekly problem sets, due at the start of the next session, are the lab deliverable.</p>
+<h2 id="academic-integrity-and-the-use-of-language-models">Academic integrity and the use of language models</h2>
+<p>Language models may be used for code and for prose, and their use must be declared in an appendix stating what was generated and how it was verified. The standard is the one that applies to any research assistant: the student is responsible for every number submitted and must be able to derive it. An unverifiable citation in submitted work is treated as fabrication.</p>
+<h2 class="unnumbered" id="references">References</h2>
+<div id="refs" class="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-ABDL2003" class="csl-entry" role="listitem">Andersen, Torben G., Tim Bollerslev, Francis X. Diebold, and Paul Labys. 2003. <span>“Modeling and Forecasting Realized Volatility.”</span> <em>Econometrica</em> 71 (2): 579–625. <a href="https://doi.org/10.1111/1468-0262.00418">https://doi.org/10.1111/1468-0262.00418</a>.
+</div>
+<div id="ref-AngristPischke2009" class="csl-entry" role="listitem">Angrist, Joshua D., and Jörn-Steffen Pischke. 2009. <em>Mostly Harmless Econometrics: An Empiricist’s Companion</em>. Princeton, NJ: Princeton University Press. <a href="https://doi.org/10.1515/9781400829828">https://doi.org/10.1515/9781400829828</a>.
+</div>
+<div id="ref-BLW2022" class="csl-entry" role="listitem">Baker, Andrew C., David F. Larcker, and Charles C. Y. Wang. 2022. <span>“How Much Should We Trust Staggered Difference-in-Differences Estimates?”</span> <em>Journal of Financial Economics</em> 144 (2): 370–95. <a href="https://doi.org/10.1016/j.jfineco.2022.01.004">https://doi.org/10.1016/j.jfineco.2022.01.004</a>.
+</div>
+<div id="ref-BaliEngleMurray2016" class="csl-entry" role="listitem">Bali, Turan G., Robert F. Engle, and Scott Murray. 2016. <em>Empirical Asset Pricing: The Cross Section of Stock Returns</em>. Hoboken, NJ: Wiley.
+</div>
+<div id="ref-BarillasShanken2017" class="csl-entry" role="listitem">Barillas, Francisco, and Jay Shanken. 2017. <span>“Which Alpha?”</span> <em>Review of Financial Studies</em> 30 (4): 1316–38. <a href="https://doi.org/10.1093/rfs/hhw101">https://doi.org/10.1093/rfs/hhw101</a>.
+</div>
+<div id="ref-BernankeKuttner2005" class="csl-entry" role="listitem">Bernanke, Ben S., and Kenneth N. Kuttner. 2005. <span>“What Explains the Stock Market’s Reaction to <span>Federal Reserve</span> Policy?”</span> <em>Journal of Finance</em> 60 (3): 1221–57. <a href="https://doi.org/10.1111/j.1540-6261.2005.00760.x">https://doi.org/10.1111/j.1540-6261.2005.00760.x</a>.
+</div>
+<div id="ref-BDM2004" class="csl-entry" role="listitem">Bertrand, Marianne, Esther Duflo, and Sendhil Mullainathan. 2004. <span>“How Much Should We Trust Differences-in-Differences Estimates?”</span> <em>Quarterly Journal of Economics</em> 119 (1): 249–75. <a href="https://doi.org/10.1162/003355304772839588">https://doi.org/10.1162/003355304772839588</a>.
+</div>
+<div id="ref-FedH15" class="csl-entry" role="listitem">Board of Governors of the Federal Reserve System. 2026. <span>“Selected Interest Rates (<span>H.15</span>), Data Download Program; and Open Market Operations: Target Federal Funds Rate History.”</span> <a href="https://www.federalreserve.gov/datadownload/" class="uri">https://www.federalreserve.gov/datadownload/</a> and <a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm" class="uri">https://www.federalreserve.gov/monetarypolicy/openmarket.htm</a>, accessed 18 December 2026.
+</div>
+<div id="ref-BMP1991" class="csl-entry" role="listitem">Boehmer, Ekkehart, Jim Musumeci, and Anthony B. Poulsen. 1991. <span>“Event-Study Methodology Under Conditions of Event-Induced Variance.”</span> <em>Journal of Financial Economics</em> 30 (2): 253–72. <a href="https://doi.org/10.1016/0304-405X(91)90032-F">https://doi.org/10.1016/0304-405X(91)90032-F</a>.
+</div>
+<div id="ref-Bollerslev1986" class="csl-entry" role="listitem">Bollerslev, Tim. 1986. <span>“Generalized Autoregressive Conditional Heteroskedasticity.”</span> <em>Journal of Econometrics</em> 31 (3): 307–27. <a href="https://doi.org/10.1016/0304-4076(86)90063-1">https://doi.org/10.1016/0304-4076(86)90063-1</a>.
+</div>
+<div id="ref-BrownWarner1985" class="csl-entry" role="listitem">Brown, Stephen J., and Jerold B. Warner. 1985. <span>“Using Daily Stock Returns: The Case of Event Studies.”</span> <em>Journal of Financial Economics</em> 14 (1): 3–31. <a href="https://doi.org/10.1016/0304-405X(85)90042-X">https://doi.org/10.1016/0304-405X(85)90042-X</a>.
+</div>
+<div id="ref-CallawaySantAnna2021" class="csl-entry" role="listitem">Callaway, Brantly, and Pedro H. C. Sant’Anna. 2021. <span>“Difference-in-Differences with Multiple Time Periods.”</span> <em>Journal of Econometrics</em> 225 (2): 200–230. <a href="https://doi.org/10.1016/j.jeconom.2020.12.001">https://doi.org/10.1016/j.jeconom.2020.12.001</a>.
+</div>
+<div id="ref-CGM2011" class="csl-entry" role="listitem">Cameron, A. Colin, Jonah B. Gelbach, and Douglas L. Miller. 2011. <span>“Robust Inference with Multiway Clustering.”</span> <em>Journal of Business and Economic Statistics</em> 29 (2): 238–49. <a href="https://doi.org/10.1198/jbes.2010.07136">https://doi.org/10.1198/jbes.2010.07136</a>.
+</div>
+<div id="ref-CameronMiller2015" class="csl-entry" role="listitem">Cameron, A. Colin, and Douglas L. Miller. 2015. <span>“A Practitioner’s Guide to Cluster-Robust Inference.”</span> <em>Journal of Human Resources</em> 50 (2): 317–72. <a href="https://doi.org/10.3368/jhr.50.2.317">https://doi.org/10.3368/jhr.50.2.317</a>.
+</div>
+<div id="ref-CampbellLoMacKinlay1997" class="csl-entry" role="listitem">Campbell, John Y., Andrew W. Lo, and A. Craig MacKinlay. 1997. <em>The Econometrics of Financial Markets</em>. Princeton, NJ: Princeton University Press. <a href="https://doi.org/10.1515/9781400830213">https://doi.org/10.1515/9781400830213</a>.
+</div>
+<div id="ref-CampbellThompson2008" class="csl-entry" role="listitem">Campbell, John Y., and Samuel B. Thompson. 2008. <span>“Predicting Excess Stock Returns Out of Sample: Can Anything Beat the Historical Average?”</span> <em>Review of Financial Studies</em> 21 (4): 1509–31. <a href="https://doi.org/10.1093/rfs/hhm055">https://doi.org/10.1093/rfs/hhm055</a>.
+</div>
+<div id="ref-CIT2020" class="csl-entry" role="listitem">Cattaneo, Matias D., Nicolás Idrobo, and Rocío Titiunik. 2020. <em>A Practical Introduction to Regression Discontinuity Designs: Foundations</em>. Cambridge Elements: Quantitative and Computational Methods for Social Science. Cambridge: Cambridge University Press. <a href="https://doi.org/10.1017/9781108684606">https://doi.org/10.1017/9781108684606</a>.
+</div>
+<div id="ref-ChenZimmermann2022" class="csl-entry" role="listitem">Chen, Andrew Y., and Tom Zimmermann. 2022. <span>“Open Source Cross-Sectional Asset Pricing.”</span> <em>Critical Finance Review</em> 11 (2): 207–64. <a href="https://doi.org/10.1561/104.00000112">https://doi.org/10.1561/104.00000112</a>.
+</div>
+<div id="ref-OSAP" class="csl-entry" role="listitem">Chen, Andrew Y., and Tom Zimmermann. 2026. <span>“Open Source Asset Pricing, Data Release 2026.10.”</span> <a href="https://www.openassetpricing.com" class="uri">https://www.openassetpricing.com</a>, accessed 19 December 2026.
+</div>
+<div id="ref-VIXFRED" class="csl-entry" role="listitem">Chicago Board Options Exchange. 2026. <span>“<span>CBOE</span> Volatility Index: <span>VIX</span> [<span>VIXCLS</span>].”</span> Retrieved from FRED, Federal Reserve Bank of St. Louis, <a href="https://fred.stlouisfed.org/series/VIXCLS" class="uri">https://fred.stlouisfed.org/series/VIXCLS</a>, 18 December 2026.
+</div>
+<div id="ref-Christoffersen1998" class="csl-entry" role="listitem">Christoffersen, Peter F. 1998. <span>“Evaluating Interval Forecasts.”</span> <em>International Economic Review</em> 39 (4): 841–62. <a href="https://doi.org/10.2307/2527341">https://doi.org/10.2307/2527341</a>.
+</div>
+<div id="ref-Engle1982" class="csl-entry" role="listitem">Engle, Robert F. 1982. <span>“Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of <span>United Kingdom</span> Inflation.”</span> <em>Econometrica</em> 50 (4): 987–1007. <a href="https://doi.org/10.2307/1912773">https://doi.org/10.2307/1912773</a>.
+</div>
+<div id="ref-FamaFrench1992" class="csl-entry" role="listitem">Fama, Eugene F., and Kenneth R. French. 1992. <span>“The Cross-Section of Expected Stock Returns.”</span> <em>Journal of Finance</em> 47 (2): 427–65. <a href="https://doi.org/10.2307/2329112">https://doi.org/10.2307/2329112</a>.
+</div>
+<div id="ref-FF2015" class="csl-entry" role="listitem">Fama, Eugene F., and Kenneth R. French. 2015. <span>“A Five-Factor Asset Pricing Model.”</span> <em>Journal of Financial Economics</em> 116 (1): 1–22. <a href="https://doi.org/10.1016/j.jfineco.2014.10.010">https://doi.org/10.1016/j.jfineco.2014.10.010</a>.
+</div>
+<div id="ref-FamaMacBeth1973" class="csl-entry" role="listitem">Fama, Eugene F., and James D. MacBeth. 1973. <span>“Risk, Return, and Equilibrium: Empirical Tests.”</span> <em>Journal of Political Economy</em> 81 (3): 607–36. <a href="https://doi.org/10.1086/260061">https://doi.org/10.1086/260061</a>.
+</div>
+<div id="ref-FlanneryHankins2013" class="csl-entry" role="listitem">Flannery, Mark J., and Kristine Watson Hankins. 2013. <span>“Estimating Dynamic Panel Models in Corporate Finance.”</span> <em>Journal of Corporate Finance</em> 19: 1–19. <a href="https://doi.org/10.1016/j.jcorpfin.2012.09.004">https://doi.org/10.1016/j.jcorpfin.2012.09.004</a>.
+</div>
+<div id="ref-FrenchLibrary" class="csl-entry" role="listitem">French, Kenneth R. 2026. <span>“Data Library.”</span> <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html" class="uri">https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html</a>, CRSP vintage October 2026, accessed 18 December 2026.
+</div>
+<div id="ref-GentzkowShapiro2014" class="csl-entry" role="listitem">Gentzkow, Matthew, and Jesse M. Shapiro. 2014. <span>“Code and Data for the Social Sciences: A Practitioner’s Guide.”</span> University of Chicago mimeo.
+</div>
+<div id="ref-GRS1989" class="csl-entry" role="listitem">Gibbons, Michael R., Stephen A. Ross, and Jay Shanken. 1989. <span>“A Test of the Efficiency of a Given Portfolio.”</span> <em>Econometrica</em> 57 (5): 1121–52. <a href="https://doi.org/10.2307/1913625">https://doi.org/10.2307/1913625</a>.
+</div>
+<div id="ref-GJR1993" class="csl-entry" role="listitem">Glosten, Lawrence R., Ravi Jagannathan, and David E. Runkle. 1993. <span>“On the Relation Between the Expected Value and the Volatility of the Nominal Excess Return on Stocks.”</span> <em>Journal of Finance</em> 48 (5): 1779–1801. <a href="https://doi.org/10.1111/j.1540-6261.1993.tb05128.x">https://doi.org/10.1111/j.1540-6261.1993.tb05128.x</a>.
+</div>
+<div id="ref-GoodmanBacon2021" class="csl-entry" role="listitem">Goodman-Bacon, Andrew. 2021. <span>“Difference-in-Differences with Variation in Treatment Timing.”</span> <em>Journal of Econometrics</em> 225 (2): 254–77. <a href="https://doi.org/10.1016/j.jeconom.2021.03.014">https://doi.org/10.1016/j.jeconom.2021.03.014</a>.
+</div>
+<div id="ref-GormleyMatsa2014" class="csl-entry" role="listitem">Gormley, Todd A., and David A. Matsa. 2014. <span>“Common Errors: How to (and Not to) Control for Unobserved Heterogeneity.”</span> <em>Review of Financial Studies</em> 27 (2): 617–61. <a href="https://doi.org/10.1093/rfs/hht047">https://doi.org/10.1093/rfs/hht047</a>.
+</div>
+<div id="ref-GoyalData" class="csl-entry" role="listitem">Goyal, Amit. 2026. <span>“Data Page: All Data up to 2025.”</span> <a href="https://sites.google.com/view/agoyal145" class="uri">https://sites.google.com/view/agoyal145</a>, accessed 18 December 2026.
+</div>
+<div id="ref-GKX2020" class="csl-entry" role="listitem">Gu, Shihao, Bryan Kelly, and Dacheng Xiu. 2020. <span>“Empirical Asset Pricing via Machine Learning.”</span> <em>Review of Financial Studies</em> 33 (5): 2223–73. <a href="https://doi.org/10.1093/rfs/hhaa009">https://doi.org/10.1093/rfs/hhaa009</a>.
+</div>
+<div id="ref-Harvey2017" class="csl-entry" role="listitem">Harvey, Campbell R. 2017. <span>“Presidential Address: The Scientific Outlook in Financial Economics.”</span> <em>Journal of Finance</em> 72 (4): 1399–1440. <a href="https://doi.org/10.1111/jofi.12530">https://doi.org/10.1111/jofi.12530</a>.
+</div>
+<div id="ref-HLZ2016" class="csl-entry" role="listitem">Harvey, Campbell R., Yan Liu, and Heqing Zhu. 2016. <span>“… and the Cross-Section of Expected Returns.”</span> <em>Review of Financial Studies</em> 29 (1): 5–68. <a href="https://doi.org/10.1093/rfs/hhv059">https://doi.org/10.1093/rfs/hhv059</a>.
+</div>
+<div id="ref-Hodrick1992" class="csl-entry" role="listitem">Hodrick, Robert J. 1992. <span>“Dividend Yields and Expected Stock Returns: Alternative Procedures for Inference and Measurement.”</span> <em>Review of Financial Studies</em> 5 (3): 357–86. <a href="https://doi.org/10.1093/rfs/5.3.357">https://doi.org/10.1093/rfs/5.3.357</a>.
+</div>
+<div id="ref-HXZ2015" class="csl-entry" role="listitem">Hou, Kewei, Chen Xue, and Lu Zhang. 2015. <span>“Digesting Anomalies: An Investment Approach.”</span> <em>Review of Financial Studies</em> 28 (3): 650–705. <a href="https://doi.org/10.1093/rfs/hhu068">https://doi.org/10.1093/rfs/hhu068</a>.
+</div>
+<div id="ref-HXZ2020" class="csl-entry" role="listitem">Hou, Kewei, Chen Xue, and Lu Zhang. 2020. <span>“Replicating Anomalies.”</span> <em>Review of Financial Studies</em> 33 (5): 2019–2133. <a href="https://doi.org/10.1093/rfs/hhy131">https://doi.org/10.1093/rfs/hhy131</a>.
+</div>
+<div id="ref-GlobalQ" class="csl-entry" role="listitem">Hou, Kewei, Chen Xue, and Lu Zhang. 2026. <span>“The <span class="math inline">q^5</span> Factors, Monthly, 1967–2025.”</span> <a href="https://global-q.org/factors.html" class="uri">https://global-q.org/factors.html</a>, accessed 19 December 2026.
+</div>
+<div id="ref-KolariPynnonen2010" class="csl-entry" role="listitem">Kolari, James W., and Seppo Pynnönen. 2010. <span>“Event Study Testing with Cross-Sectional Correlation of Abnormal Returns.”</span> <em>Review of Financial Studies</em> 23 (11): 3996–4025. <a href="https://doi.org/10.1093/rfs/hhq072">https://doi.org/10.1093/rfs/hhq072</a>.
+</div>
+<div id="ref-KothariWarner2007" class="csl-entry" role="listitem">Kothari, S. P., and Jerold B. Warner. 2007. <span>“Econometrics of Event Studies.”</span> In <em>Handbook of Empirical Corporate Finance</em>, edited by B. Espen Eckbo, 1:3–36. Amsterdam: Elsevier. <a href="https://doi.org/10.1016/B978-0-444-53265-7.50015-9">https://doi.org/10.1016/B978-0-444-53265-7.50015-9</a>.
+</div>
+<div id="ref-Kupiec1995" class="csl-entry" role="listitem">Kupiec, Paul H. 1995. <span>“Techniques for Verifying the Accuracy of Risk Measurement Models.”</span> <em>Journal of Derivatives</em> 3 (2): 73–84. <a href="https://doi.org/10.3905/jod.1995.407942">https://doi.org/10.3905/jod.1995.407942</a>.
+</div>
+<div id="ref-Kuttner2001" class="csl-entry" role="listitem">Kuttner, Kenneth N. 2001. <span>“Monetary Policy Surprises and Interest Rates: Evidence from the <span>Fed</span> Funds Futures Market.”</span> <em>Journal of Monetary Economics</em> 47 (3): 523–44. <a href="https://doi.org/10.1016/S0304-3932(01)00055-1">https://doi.org/10.1016/S0304-3932(01)00055-1</a>.
+</div>
+<div id="ref-LeeLemieux2010" class="csl-entry" role="listitem">Lee, David S., and Thomas Lemieux. 2010. <span>“Regression Discontinuity Designs in Economics.”</span> <em>Journal of Economic Literature</em> 48 (2): 281–355. <a href="https://doi.org/10.1257/jel.48.2.281">https://doi.org/10.1257/jel.48.2.281</a>.
+</div>
+<div id="ref-LMMP2022" class="csl-entry" role="listitem">Lee, David S., Justin McCrary, Marcelo J. Moreira, and Jack Porter. 2022. <span>“Valid t-Ratio Inference for <span>IV</span>.”</span> <em>American Economic Review</em> 112 (10): 3260–90. <a href="https://doi.org/10.1257/aer.20211063">https://doi.org/10.1257/aer.20211063</a>.
+</div>
+<div id="ref-MacKinlay1997" class="csl-entry" role="listitem">MacKinlay, A. Craig. 1997. <span>“Event Studies in Economics and Finance.”</span> <em>Journal of Economic Literature</em> 35 (1): 13–39.
+</div>
+<div id="ref-Nelson1991" class="csl-entry" role="listitem">Nelson, Daniel B. 1991. <span>“Conditional Heteroskedasticity in Asset Returns: A New Approach.”</span> <em>Econometrica</em> 59 (2): 347–70. <a href="https://doi.org/10.2307/2938260">https://doi.org/10.2307/2938260</a>.
+</div>
+<div id="ref-NeweyWest1987" class="csl-entry" role="listitem">Newey, Whitney K., and Kenneth D. West. 1987. <span>“A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix.”</span> <em>Econometrica</em> 55 (3): 703–8. <a href="https://doi.org/10.2307/1913610">https://doi.org/10.2307/1913610</a>.
+</div>
+<div id="ref-Nickell1981" class="csl-entry" role="listitem">Nickell, Stephen. 1981. <span>“Biases in Dynamic Models with Fixed Effects.”</span> <em>Econometrica</em> 49 (6): 1417–26. <a href="https://doi.org/10.2307/1911408">https://doi.org/10.2307/1911408</a>.
+</div>
+<div id="ref-Petersen2009" class="csl-entry" role="listitem">Petersen, Mitchell A. 2009. <span>“Estimating Standard Errors in Finance Panel Data Sets: Comparing Approaches.”</span> <em>Review of Financial Studies</em> 22 (1): 435–80. <a href="https://doi.org/10.1093/rfs/hhn053">https://doi.org/10.1093/rfs/hhn053</a>.
+</div>
+<div id="ref-PoonGranger2003" class="csl-entry" role="listitem">Poon, Ser-Huang, and Clive W. J. Granger. 2003. <span>“Forecasting Volatility in Financial Markets: A Review.”</span> <em>Journal of Economic Literature</em> 41 (2): 478–539. <a href="https://doi.org/10.1257/002205103765762743">https://doi.org/10.1257/002205103765762743</a>.
+</div>
+<div id="ref-RobertsWhited2013" class="csl-entry" role="listitem">Roberts, Michael R., and Toni M. Whited. 2013. <span>“Endogeneity in Empirical Corporate Finance.”</span> In <em>Handbook of the Economics of Finance</em>, edited by George M. Constantinides, Milton Harris, and René M. Stulz, 2A:493–572. Amsterdam: Elsevier. <a href="https://doi.org/10.1016/B978-0-44-453594-8.00007-0">https://doi.org/10.1016/B978-0-44-453594-8.00007-0</a>.
+</div>
+<div id="ref-Shanken1992" class="csl-entry" role="listitem">Shanken, Jay. 1992. <span>“On the Estimation of Beta-Pricing Models.”</span> <em>Review of Financial Studies</em> 5 (1): 1–33. <a href="https://doi.org/10.1093/rfs/5.1.1">https://doi.org/10.1093/rfs/5.1.1</a>.
+</div>
+<div id="ref-Shiller2015" class="csl-entry" role="listitem">Shiller, Robert J. 2015. <em>Irrational Exuberance</em>. Third. Princeton, NJ: Princeton University Press.
+</div>
+<div id="ref-Shumway1997" class="csl-entry" role="listitem">Shumway, Tyler. 1997. <span>“The Delisting Bias in <span>CRSP</span> Data.”</span> <em>Journal of Finance</em> 52 (1): 327–40. <a href="https://doi.org/10.1111/j.1540-6261.1997.tb03818.x">https://doi.org/10.1111/j.1540-6261.1997.tb03818.x</a>.
+</div>
+<div id="ref-Shumway2001" class="csl-entry" role="listitem">Shumway, Tyler. 2001. <span>“Forecasting Bankruptcy More Accurately: A Simple Hazard Model.”</span> <em>Journal of Business</em> 74 (1): 101–24. <a href="https://doi.org/10.1086/209665">https://doi.org/10.1086/209665</a>.
+</div>
+<div id="ref-Stambaugh1999" class="csl-entry" role="listitem">Stambaugh, Robert F. 1999. <span>“Predictive Regressions.”</span> <em>Journal of Financial Economics</em> 54 (3): 375–421. <a href="https://doi.org/10.1016/S0304-405X(99)00041-0">https://doi.org/10.1016/S0304-405X(99)00041-0</a>.
+</div>
+<div id="ref-StockYogo2005" class="csl-entry" role="listitem">Stock, James H., and Motohiro Yogo. 2005. <span>“Testing for Weak Instruments in Linear <span>IV</span> Regression.”</span> In <em>Identification and Inference for Econometric Models: Essays in Honor of Thomas Rothenberg</em>, edited by Donald W. K. Andrews and James H. Stock, 80–108. Cambridge: Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511614491.006">https://doi.org/10.1017/CBO9780511614491.006</a>.
+</div>
+<div id="ref-SECFSDS2024" class="csl-entry" role="listitem">U.S. Securities and Exchange Commission. 2024. <span>“Financial Statement Data Sets, 2024q1–2024q4.”</span> <a href="https://www.sec.gov/dera/data/financial-statement-data-sets" class="uri">https://www.sec.gov/dera/data/financial-statement-data-sets</a>.
+</div>
+<div id="ref-SECframes" class="csl-entry" role="listitem">U.S. Securities and Exchange Commission. 2026. <span>“<span>XBRL</span> Frames <span>API</span>.”</span> <a href="https://data.sec.gov/api/xbrl/frames" class="uri">https://data.sec.gov/api/xbrl/frames</a>, accessed 18 December 2026.
+</div>
+<div id="ref-Vilhuber2020" class="csl-entry" role="listitem">Vilhuber, Lars. 2020. <span>“Reproducibility and Replicability in Economics.”</span> <em>Harvard Data Science Review</em> 2 (4). <a href="https://doi.org/10.1162/99608f92.4f6b9e67">https://doi.org/10.1162/99608f92.4f6b9e67</a>.
+</div>
+<div id="ref-Welch2019" class="csl-entry" role="listitem">Welch, Ivo. 2019. <span>“Reproducing, Extending, Updating, Replicating, Reexamining, and Reconciling.”</span> <em>Critical Finance Review</em> 8 (1–2): 301–4. <a href="https://doi.org/10.1561/104.00000082">https://doi.org/10.1561/104.00000082</a>.
+</div>
+<div id="ref-WelchGoyal2008" class="csl-entry" role="listitem">Welch, Ivo, and Amit Goyal. 2008. <span>“A Comprehensive Look at the Empirical Performance of Equity Premium Prediction.”</span> <em>Review of Financial Studies</em> 21 (4): 1455–1508. <a href="https://doi.org/10.1093/rfs/hhm014">https://doi.org/10.1093/rfs/hhm014</a>.
+</div>
+<div id="ref-White1980" class="csl-entry" role="listitem">White, Halbert. 1980. <span>“A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity.”</span> <em>Econometrica</em> 48 (4): 817–38. <a href="https://doi.org/10.2307/1912934">https://doi.org/10.2307/1912934</a>.
+</div>
+<div id="ref-Wooldridge2010" class="csl-entry" role="listitem">Wooldridge, Jeffrey M. 2010. <em>Econometric Analysis of Cross Section and Panel Data</em>. 2nd ed. Cambridge, MA: MIT Press.
+</div>
+</div></article>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="assets/site.js"></script>
+</body>
+</html>

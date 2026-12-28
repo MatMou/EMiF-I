@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{coursestyle}
+
+\setcourse{}{Empirical Methods in Finance I}
+\setdocument{Week 4}{Lecture notes}
+\InputIfFileExists{numbers.tex}{}{}   % macros written by the notebook week04_case_study.ipynb
+\providecommand{\E}{\mathbb{E}}
+\colorlet{navy}{coursenavy}
+\colorlet{amber}{courseamber}
+\newtcolorbox{errorbox}{enhanced,breakable,colback=white,colframe=coursenavy!60,boxrule=0.5pt,arc=1mm,
+  fonttitle=\bfseries,coltitle=coursenavy,colbacktitle=coursenavy!8,title={A common error}}
+
+\title{\textbf{Week 4: Return Predictability}\\[4pt]\large Persistent predictors, overlapping horizons and the out-of-sample test}
+\author{Mathis Mourey\thanks{The Hague University of Applied Sciences (THUAS), The Hague, The Netherlands; Universit\'e Grenoble Alpes, Grenoble, France. Every number, table and figure in these notes is produced by the notebook \texttt{week04\_case\_study.ipynb} from the workbook \texttt{week04\_data.xlsx}.}}
+\date{Academic year 2026--2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{objectives}
+By the end of this week, you will be able to:
+\begin{enumerate}[label={W4.\arabic*},leftmargin=3.8em,itemsep=0.1em]
+\item \textbf{Build} the standard predictors of the equity premium and \textbf{estimate} predictive regressions with appropriate standard errors.
+\item \textbf{Explain and quantify} the Stambaugh bias in regressions on persistent predictors, and \textbf{test} predictability by simulation under the null hypothesis.
+\item \textbf{Explain} why long-horizon $R^2$ and $t$ statistics grow with the horizon even without predictability, and \textbf{compute} Hodrick standard errors.
+\item \textbf{Produce} real-time out-of-sample forecasts and \textbf{evaluate} them with the out-of-sample $R^2$, the Clark-West test and the utility of a mean-variance investor.
+\item \textbf{Judge} a claim of return predictability by separating in-sample fit, statistical reliability and economic value.
+\end{enumerate}
+\end{objectives}
+
+\paragraph{Prerequisites.} Weeks 1 to 3, in particular standard errors under serial correlation (Week 3).
+
+\paragraph{Working time.} 3 hours of reading, 2 hours for the problem set, 90 minutes in the lab.
+
+\section{A pension fund's question}
+
+This section states the claim that the week evaluates.
+
+At the end of December 2025 the dividends paid by S\&P 500 companies over the previous year amounted to \DpLast\% of the index level. Since 1927 the ratio has averaged \DpMean\%, and it was lower only in a few months of 1999 and 2000, when it reached its minimum of \DpMin\%, and earlier in 2025 (Figure~\ref{fig:dp}). An adviser tells a pension fund's investment committee that a low dividend yield means low expected returns, and recommends a cut in the equity allocation. The argument rests on a regression of future returns on the dividend-price ratio. The committee should ask three questions before acting. Is the relation statistically reliable, given that the dividend-price ratio is one of the most persistent series in finance? Is the strength of long-horizon regressions real, or an artefact of overlapping data? And would an investor who had used the regression in real time, knowing only the past at each date, have done better than one who used the historical average return?
+
+The data come from \citet{WelchGoyal2008}, updated to December 2025 by \citet{GWZ2024} and distributed by \citet{GoyalData}. They contain the S\&P 500 return with dividends, interest rates, bond returns, inflation, and the accounting and issuance variables proposed as predictors in the literature, monthly from 1871 (with most series starting in 1926).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig1_dp.pdf}
+\caption{Dividend-price ratio of the S\&P 500 (12-month dividends over the index level), monthly, January 1926 to December 2025. Source: \citet{GoyalData}; \texttt{week04\_case\_study.ipynb}, Part 1.}\label{fig:dp}
+\end{figure}
+
+\section{The predictive regression}\label{sec:reg}
+
+This section defines the regression, explains why valuation ratios should predict returns, and reports the in-sample evidence.
+
+\subsection{Model and economics}
+
+Let $r_{t+1} = \ln(1+R_{t+1}) - \ln(1+R_{f,t+1})$ be the log equity premium in month $t+1$ and $x_t$ a variable known at the end of month $t$. The predictive regression is
+\begin{equation}
+r_{t+1} = \alpha + \beta x_t + \varepsilon_{t+1}. \label{eq:pred}
+\end{equation}
+The slope $\beta$ measures how much the expected premium changes with the predictor. Valuation ratios have an economic reason to predict. \citet{CampbellShiller1988} showed that, after log-linearisation, the log dividend-price ratio equals the discounted sum of expected future returns minus expected future dividend growth (up to a constant):
+\begin{equation}
+dp_t \approx \text{const} + \sum_{j=1}^{\infty}\kappa^{j-1}\,\E_t\left[r_{t+j} - \Delta d_{t+j}\right], \label{eq:cs}
+\end{equation}
+with $\kappa$ slightly below one. A high dividend-price ratio must therefore signal either high future returns or low future dividend growth. \citet{Cochrane2008,Cochrane2011} argues that because the ratio predicts dividend growth poorly, it must predict returns. The empirical question is whether the predictive power is large and stable enough to measure and to use.
+
+\subsection{Predictors}
+
+We use the fourteen predictors of \citet{WelchGoyal2008}. Five are valuation ratios in logs: the dividend-price ratio $dp$, the dividend yield $dy$ (dividends over the lagged price), the earnings-price ratio $ep$, the payout ratio $de$ and book-to-market $bm$. Six are interest-rate variables: the T-bill yield, the long-term government yield, the long-term government bond return, the term spread (long minus short yield), the default yield spread (BAA minus AAA) and the default return spread (corporate minus government bond return). The last three are inflation, net equity expansion and stock variance. Inflation is lagged one additional month because the consumer price index is published with a delay. Using it without that lag would be the look-ahead error of Week 2.
+
+\subsection{In-sample evidence}
+
+Table~\ref{tab:ins} estimates \eqref{eq:pred} for each predictor from January 1927 to December 2025 (\NMonths\ months). None of the fourteen has a Newey-West $t$ statistic above 2. The largest $R^2$ is \InsMaxRsq\% (\InsMaxRsqName), and the dividend-price ratio has the expected positive slope with an $R^2$ of \InsDpRsq\% and a $t$ statistic of \InsDpT. Monthly $R^2$ are small even for useful predictors, because the monthly premium has a volatility of \PremSD\% a year against a mean of \PremMean\%. \citet{CampbellThompson2008} argue that a monthly $R^2$ should be compared with the squared monthly Sharpe ratio of the market, which is itself of the order of 1\%, so an $R^2$ of a few tenths of a percent can matter for an investor. The last column of Table~\ref{tab:ins} matters for the next section. Most predictors have a monthly autocorrelation above 0.95, and the dividend-price ratio's is \RhoDp.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Predictive regressions of the monthly log equity premium, 1927--2025}\label{tab:ins}
+\input{tables/tab2_insample.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: $r_{t+1} = \alpha + \beta x_t + \varepsilon_{t+1}$, monthly, predictors from January 1927 to November 2025. $t$ statistics use Newey-West standard errors with 12 lags. AR(1) is the first-order autocorrelation of the predictor. Source: \texttt{week04\_case\_study.ipynb}, Part 2.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{errorbox}
+``The $R^2$ is only 0.1\%, so the predictor is useless.'' Small monthly $R^2$ are the norm for return forecasts, because most of the monthly variation in returns is unpredictable news. Judge a forecast by its economic value (Section~\ref{sec:econ}), not by comparing its $R^2$ with that of a regression of leverage on profitability.
+\end{errorbox}
+
+\section{Persistence and the Stambaugh bias}\label{sec:stambaugh}
+
+This section shows that OLS slopes on persistent predictors are biased in small samples, and that for the dividend-price ratio the bias is as large as the estimate.
+
+\subsection{The bias}
+
+Write the predictor as an autoregression, $x_{t+1} = \theta + \rho x_t + v_{t+1}$, and let the innovations $\varepsilon_{t+1}$ and $v_{t+1}$ be correlated. OLS estimates of $\rho$ are biased downwards in small samples; \citet{Kendall1954} showed that $\E[\hat\rho - \rho] \approx -(1+3\rho)/T$. \citet{Stambaugh1999} showed that the bias transmits to the predictive slope:
+\begin{equation}
+\E[\hat\beta - \beta] = \gamma\,\E[\hat\rho - \rho] \approx -\gamma\,\frac{1+3\rho}{T}, \qquad \gamma = \frac{\mathrm{Cov}(\varepsilon, v)}{\mathrm{Var}(v)}. \label{eq:stambaugh}
+\end{equation}
+For valuation ratios $\gamma$ is strongly negative: an unexpected rise in prices raises the return and lowers the dividend-price ratio in the same month. The slope is therefore biased upwards, towards finding predictability, as \citet{NelsonKim1993} also showed by simulation.
+
+\subsection{The size of the bias}
+
+For the dividend-price ratio the correlation between the two innovations is \StCorr, $\hat\gamma = \StGamma$ and $\hat\rho = \StRho$ over $T = \StT$ months. Equation~\eqref{eq:stambaugh} gives a bias of \StBias, about \StBiasShare\% of the estimated slope of \InsDpB. The bias-corrected slope is \StBetaC.
+
+A simulation under the null hypothesis confirms the approximation and gives a test that accounts for persistence. We set $\beta = 0$, keep the estimated autoregression of the predictor, and build 2,000 artificial histories by resampling the \emph{pairs} of estimated innovations $(\hat\varepsilon_t,\hat v_t)$, which preserves their correlation and their fat tails. Figure~\ref{fig:stambaugh} shows the result. Without any predictability, the average estimated slope is \SimBetaMean, larger than the slope estimated from the data, and the $t$ statistics are shifted to the right of the standard normal, with a 95th percentile of \SimTnf\ instead of 1.64. The one-sided $p$ value of the observed $t$ statistic (\ObsT) is \SimPnorm\ against the normal distribution and \SimP\ against the simulated one. On this evidence alone, the full-sample data give no reason to reject the hypothesis that the dividend-price ratio does not predict monthly returns.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig2_stambaugh.pdf}
+\caption{Slopes (left) and Newey-West $t$ statistics (right) of the monthly predictive regression on the dividend-price ratio in 2,000 histories simulated under the null of no predictability, with the estimated predictor dynamics and resampled pairs of innovations. Source: \texttt{week04\_case\_study.ipynb}, Part 3.}\label{fig:stambaugh}
+\end{figure}
+
+\citet{Lewellen2004} points out that the correction in \eqref{eq:stambaugh} is conservative when one also uses the knowledge that the dividend-price ratio cannot be explosive ($\rho < 1$), and finds stronger evidence of predictability with this restriction; \citet{AmihudHurvich2004} propose a reduced-bias estimator with a valid standard error. These refinements change the size of the correction, not its direction: inference that ignores persistence overstates the evidence.
+
+\begin{checkpoint}
+(a) Which of the fourteen predictors should have the smallest Stambaugh bias, and why? Use the last column of Table~\ref{tab:ins} and the definition of $\gamma$. (b) Why does the bias shrink as the sample grows, while the Moulton bias of Week 3 does not?
+\end{checkpoint}
+
+\section{Long horizons}\label{sec:long}
+
+This section shows that the rising $R^2$ of long-horizon regressions is largely mechanical, and how to test such regressions correctly.
+
+\citet{FamaFrench1988} and \citet{CampbellShiller1988} found that dividend-price ratios explain a much larger share of returns over several years than over one month. With annual data, regress the $k$-year log premium $r_{t+1}+\dots+r_{t+k}$ on $dp_t$, starting a new observation every year, so that consecutive observations overlap by $k-1$ years. Table~\ref{tab:long} reproduces the pattern for 1926--2025. The $R^2$ rises from \LhRsqOne\% at one year to \LhRsqFive\% at five years and \LhRsqTen\% at ten years.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Long-horizon regressions of the log equity premium on the dividend-price ratio}\label{tab:long}
+\input{tables/tab3_longhorizon.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Annual data, overlapping $k$-year sums of log premia on $dp_t$. Newey-West standard errors with $k$ lags; Hodrick (1992) 1B standard errors. The last four columns come from 2,000 simulated histories with no predictability, the estimated annual dynamics of $dp$ and resampled pairs of innovations; rejection rates are for a two-sided 5\% test of a true null. Source: \texttt{week04\_case\_study.ipynb}, Part 4.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Two mechanisms inflate long-horizon statistics. First, overlap: the residuals follow a moving average of order $k-1$, so the effective number of observations is close to $T/k$. Second, persistence: $dp_t$, $dp_{t+1}, \dots$ are nearly the same number, so summing future returns over $k$ years and regressing them on a slowly moving regressor accumulates the small-sample bias of Section~\ref{sec:stambaugh}. \citet{Valkanov2003} shows that long-horizon $t$ statistics do not converge to a normal distribution when the horizon is a non-trivial fraction of the sample, and \citet{BRW2008} show that the estimates at different horizons are so highly correlated that rising $R^2$ add little independent evidence.
+
+The simulation columns of Table~\ref{tab:long} make the point concrete. Under the null of no predictability, the median $R^2$ also rises with the horizon, to \LhNullTen\% at ten years, and 5\% of histories exceed \LhNullHiTen\%. The observed ten-year $R^2$ is exceeded in a fraction \LhPsimTen\ of null histories. Newey-West $t$ statistics reject a true null \LhRejNwOne\% of the time at one year and \LhRejNwTen\% at ten years. \citet{Hodrick1992} proposed standard errors that avoid estimating the long-run autocorrelation of overlapping residuals. Under the null, the covariance of the long-horizon slope can be computed from one-period residuals multiplied by the sum of the last $k$ values of the regressor. These ``1B'' standard errors reject \LhRejHodOne\% and \LhRejHodTen\% of the time. On real data, Hodrick $t$ statistics are about 1 at every horizon (\LhThodOne, \LhThodFive\ and \LhThodTen), and \citet{AngBekaert2007} reach the same conclusion: once inference is corrected, the dividend yield's long-horizon predictive power largely disappears, and what remains appears at short horizons in combination with interest rates (Figure~\ref{fig:long}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fig3_longhorizon.pdf}
+\caption{$R^2$ of long-horizon regressions on the dividend-price ratio in the data and under the null of no predictability. Source: \texttt{week04\_case\_study.ipynb}, Part 4.}\label{fig:long}
+\end{figure}
+
+\section{Out of sample: can anything beat the historical average?}\label{sec:oos}
+
+This section reproduces the central exercise of \citet{WelchGoyal2008} on updated data.
+
+\subsection{The design}
+
+An in-sample regression uses the whole sample to estimate $\beta$, including returns that an investor did not know at the time of the forecast. \citet{WelchGoyal2008} instead let a forecaster at the end of each month $t$ estimate \eqref{eq:pred} on the data available up to $t$ (an expanding window) and forecast $r_{t+1}$ with $\hat\alpha_t + \hat\beta_t x_t$. The benchmark is the historical mean $\bar r_t$. Forecasts start in January 1947, after twenty years of data, and run to December 2025 (\OosN\ months). The out-of-sample $R^2$ of \citet{CampbellThompson2008} compares the two:
+\begin{equation}
+R^2_{OS} = 1 - \frac{\sum_t (r_{t+1}-\hat r_{t+1})^2}{\sum_t (r_{t+1}-\bar r_t)^2}. \label{eq:r2os}
+\end{equation}
+It is positive only if the model's forecasts beat the historical mean. Because the predictive model nests the benchmark, its forecasts carry extra estimation noise even when the predictor is useful, and the \citet{DieboldMariano1995} test is then too conservative. \citet{ClarkWest2007} correct for this noise, and their test is the standard one for nested forecasts. \citet{CampbellThompson2008} also propose two restrictions that a sensible forecaster would impose: set the slope to zero when its sign contradicts theory, and never forecast a negative equity premium.
+
+\subsection{Results}
+
+Table~\ref{tab:oos} reports the results. \OosNneg\ of the fourteen predictors have a negative $R^2_{OS}$, and the best one (\OosBestName) reaches only \OosBest\%. The dividend-price ratio has $R^2_{OS} = \OosDp\%$. The kitchen-sink regression that uses all fourteen predictors together, which has the highest in-sample fit by construction, has $R^2_{OS} = \OosKs\%$: estimating fourteen slopes from noisy data produces forecasts that swing far more than the true expected premium. The Campbell-Thompson restrictions improve most forecasts (the dividend-price ratio to \OosDpCT\%), and turn \OosNctPos\ positive. The simple average of the fourteen individual forecasts proposed by \citet{RSZ2010} achieves $R^2_{OS} = \OosComb\%$ with a Clark-West $p$ value of \OosCombP. Combining forecasts diversifies their estimation errors in the same way as combining assets diversifies idiosyncratic risk.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption{Out-of-sample forecasts of the monthly equity premium, January 1947 to December 2025}\label{tab:oos}
+\input{tables/tab4_oos.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Expanding-window OLS forecasts; benchmark is the historical mean. $R^2$ in percent. Clark-West $p$ values are one-sided. CT: Campbell-Thompson restrictions (slope set to zero if its sign contradicts theory, forecast floored at zero). Combination: equal-weighted average of the fourteen forecasts. Source: \texttt{week04\_case\_study.ipynb}, Part 5.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Figure~\ref{fig:cumsse} shows \emph{when} each model wins or loses, in the format of \citet{WelchGoyal2008}: the cumulative difference between the squared errors of the historical mean and of the model, so that a rising line means the model is ahead. The dividend-price ratio did well until the 1990s ($R^2_{OS} = \DpPre\%$ for 1947--1974 against \DpPost\% for 1975--2025) and lost its advantage when prices rose for a decade while the ratio signalled low returns. The out-of-sample period is a sample choice like any other (Week 1). A finding that holds from 1947 but not from 1965, or before 1990 but not after, is a finding about a period, not a stable law.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig4_cumsse.pdf}
+\caption{Cumulative sum of squared forecast errors of the historical mean minus that of the model, January 1947 to December 2025. A rising line means the model outperforms. Right panel: the kitchen-sink regression, on its own scale. Source: \texttt{week04\_case\_study.ipynb}, Part 5.}\label{fig:cumsse}
+\end{figure}
+
+\citet{GWZ2024} extend the exercise to the many predictors proposed in the literature since 2008, and find that most of them, too, fail to beat the historical mean out of sample.
+
+\section{Economic value}\label{sec:econ}
+
+This section measures what the forecasts would have been worth to an investor.
+
+Statistical accuracy and economic value are related but not identical. Following \citet{CampbellThompson2008}, consider a mean-variance investor with relative risk aversion $\gamma = 3$ who each month puts the weight $w_t = \hat r_{t+1}/(\gamma\hat\sigma^2_t)$ in stocks and the rest in bills, where $\hat\sigma^2_t$ is the variance of the premium over the previous five years and $w_t$ is restricted to $[0, 1.5]$. The \emph{certainty-equivalent return} of the resulting portfolio is $\text{CER} = \bar R_p - \tfrac{\gamma}{2}\hat\sigma^2(R_p)$: the risk-free return the investor would accept instead of the risky strategy. Table~\ref{tab:cer} reports the gain in CER from using each forecast instead of the historical mean, in percent per year.
+
+\begin{table}[ht]
+\centering
+\begin{threeparttable}
+\caption{Certainty-equivalent gains from return forecasts, 1947--2025}\label{tab:cer}
+\input{tables/tab5_cer.tex}
+\begin{tablenotes}\footnotesize
+\item Notes: Annualised difference in certainty-equivalent return (percent per year) between an investor with $\gamma = 3$ using the forecast and one using the historical mean. Weights restricted to $[0, 1.5]$; variance estimated over the previous 60 months. Source: \texttt{week04\_case\_study.ipynb}, Part 6.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The dividend-price ratio changes the investor's certainty-equivalent return by \CerDp\ percentage points a year, a loss: its forecasts reduced the investor's equity weight during much of the long rise of the 1990s. The term spread, the T-bill rate and net issuance add value although their $R^2_{OS}$ are close to zero, because the investor cares about the timing of large positions, not about squared errors in every month, and the weight limits cap the damage of extreme forecasts. The combination forecast adds \CerComb\ points a year, and the kitchen sink changes the certainty-equivalent return by \CerKs\ points.
+
+\section{What to tell the committee}
+
+This section turns the evidence into a recommendation.
+
+A low dividend-price ratio is consistent with low expected returns, and the present-value identity \eqref{eq:cs} says that it must eventually predict either returns or dividend growth. But the evidence that it predicts returns reliably enough to act on is weak. Its in-sample slope is no larger than the bias that persistence alone creates. Its long-horizon $R^2$ is within the range produced by chance. In real time since 1947 it has not beaten the historical mean, and it would have cost a mean-variance investor more than one percentage point a year. A defensible recommendation is a modest tilt at most, based on a combination of predictors and with the Campbell-Thompson restrictions, together with an honest statement that the expected premium is estimated with a standard error of about two percentage points a year (Week 1), whatever the predictor.
+
+\section{Key lessons}
+
+Valuation ratios have an economic reason to predict returns, but monthly $R^2$ are small, and none of the fourteen classic predictors is significant over 1927--2025 with Newey-West standard errors (W4.1). With a predictor as persistent as the dividend-price ratio and innovations correlated at \StCorr, the Stambaugh bias is about as large as the estimated slope, and a simulation under the null gives a $p$ value of \SimP\ (W4.2). Long-horizon $R^2$ rise with the horizon even without predictability, Newey-West $t$ statistics over-reject badly at long horizons, and Hodrick standard errors give $t$ statistics of about 1 (W4.3). Out of sample, most predictors lose to the historical mean, the kitchen sink loses badly, and the Campbell-Thompson restrictions and forecast combination help (W4.4). A credible claim of predictability needs statistical reliability, out-of-sample performance and economic value, and the dividend-price ratio has none of the three over the full period (W4.5).
+
+\section{Questions for discussion}
+
+1. \citet{Cochrane2008} argues that since the dividend-price ratio barely predicts dividend growth, the present-value identity forces it to predict returns, so the absence of return predictability is itself implausible. How does this argument change your reading of Table~\ref{tab:long}?
+
+2. The simulation in Section~\ref{sec:stambaugh} keeps $\rho$ at its estimated value. Lewellen's argument uses the restriction $\rho < 1$. Under which value of $\rho$ would the test be most conservative, and is that value plausible for a ratio of dividends to prices?
+
+3. The out-of-sample exercise uses an expanding window. When would a rolling window of, say, 20 years be preferable, and what does it cost?
+
+4. The economic value of the forecasts depends on the weight limits $[0, 1.5]$ and on risk aversion. How would the conclusions change for an investor who cannot use leverage, or one who can sell short?
+
+5. Many predictors in \citet{GWZ2024} were proposed after the original sample of \citet{WelchGoyal2008} ended. Why is performance after a predictor's publication a stronger test than an out-of-sample test chosen by its authors? Relate your answer to the multiple-testing problem of Week 8.
+
+\bibliography{references}
+
+\end{document}
