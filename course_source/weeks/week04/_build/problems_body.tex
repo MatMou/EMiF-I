@@ -1,0 +1,100 @@
+% Problems and solutions of week 4 (one body for both documents, built by build_problem_set.py).
+% Numbers come from numbers.tex (the notebook) and solution_numbers.tex (_build/solve.py).
+\InputIfFileExists{numbers.tex}{}{}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\marksof}[1]{\hfill[#1]}
+\sloppy
+\noindent The problem set has 60 marks; the marks of each problem and part are shown in brackets.
+
+\problem{Three calculations by hand [10 marks]}{Sections 2--4}{W4.1, W4.3}{20 min}
+Answer without a computer.
+\begin{parts}
+\item An annual predictor has autocorrelation $\rho = 0.95$ and is observed for $T = 60$ years. The correlation between its innovations and the return innovations is $-0.9$; the standard deviation of return innovations is 0.18 and that of predictor innovations is 0.15. Compute $\gamma$, the approximate bias of $\hat\rho$, the approximate Stambaugh bias of the predictive slope, and the bias-corrected slope if the estimated slope is 0.10. \marksof{5}
+\item Over an out-of-sample period, the sum of squared forecast errors of a predictive model is 0.4210 and that of the historical mean is 0.4180. Compute $R^2_{OS}$ and interpret it. \marksof{2}
+\item A mean-variance investor with $\gamma = 3$ earns a monthly mean of 0.80\% with a standard deviation of 4.0\% using a forecast, and 0.75\% with a standard deviation of 4.2\% using the historical mean. Compute both certainty-equivalent returns, annualised, and the gain. \marksof{3}
+\end{parts}
+\begin{solution}
+(a) $\gamma = \mathrm{Cov}(\varepsilon, v)/\mathrm{Var}(v) = \text{corr}\times\sigma_\varepsilon/\sigma_v = -0.9 \times 0.18/0.15 = \mathbf{\qOneGam}$. $\E[\hat\rho - \rho] \approx -(1+3\times 0.95)/60 = \mathbf{\qOneBrho}$. Bias of $\hat\beta \approx \gamma \times \E[\hat\rho-\rho] = \mathbf{\qOneBias}$. Corrected slope $0.10 - \qOneBias = \mathbf{\qOneCorr}$: about two thirds of the estimate is bias. \textit{Marking:} 1, 1, 2, 1.
+
+(b) $R^2_{OS} = 1 - 0.4210/0.4180 = \mathbf{\qOneRos\%}$. Negative: the model's forecasts were less accurate than the historical mean over this period. \textit{Marking:} 1 and 1.
+
+(c) $\text{CER} = \mu - \tfrac{\gamma}{2}\sigma^2$. Forecast: $0.0080 - 1.5\times 0.04^2 = 0.0056$ per month, $\mathbf{\qOneCerM\%}$ per year. Mean: $0.0075 - 1.5\times 0.042^2 = 0.004854$, $\mathbf{\qOneCerB\%}$ per year. Gain about $\mathbf{\qOneCerG}$ percentage points per year, of which most comes from the lower variance, not the higher mean. \textit{Marking:} 1 each.
+\end{solution}
+
+\problem{The Excel out-of-sample lab [12 marks]}{Section 5}{W4.4}{24 min}
+Use the sheet \texttt{OOS\_Lab\_Annual}.
+\begin{parts}
+\item Explain why the slope in the row for year $t$ uses the ranges \texttt{C\$5:C(t-1)} and \texttt{B\$5:B(t-1)} and not ranges ending in row $t$. What error would the alternative introduce? \marksof{3}
+\item Report the out-of-sample $R^2$ of the dividend-price ratio for forecasts made from 1946 on. Then change the sheet so that the first forecast is made at the end of 1964, and report the new $R^2_{OS}$ and the number of forecasts. \marksof{4}
+\item Copy the sheet and replace the dividend-price ratio by the log earnings-price ratio $\ln(e12) - \ln(\text{price})$ from \texttt{GW\_Annual}. Report the full-sample slope and $R^2$ and the $R^2_{OS}$ from 1946. Comment on the contrast. \marksof{5}
+\end{parts}
+\begin{solution}
+(a) Row $t$ holds $dp_t$ and $y_{t+1}$, the premium of year $t+1$, which is not known at the end of year $t$. A forecast made at the end of $t$ may use only pairs whose return is known, that is rows up to $t-1$ (whose returns are those of years up to $t$). Including row $t$ would use the return being forecast to estimate the slope: a look-ahead bias that mechanically improves the forecast. \textit{Marking:} 3.
+
+(b) From 1946: $R^2_{OS} = \mathbf{\qTwoDp\%}$ ($\qTwoN$ forecasts). From 1964: $\mathbf{\qTwoDpLate\%}$ ($\qTwoNLate$ forecasts). The dividend-price ratio loses to the historical mean in both, and more clearly over the later period, which contains the 1990s. \textit{Marking:} 2 and 2.
+
+(c) Full sample: slope $\qTwoEpB$, $R^2 = \qTwoEpRsq\%$. Out of sample from 1946: $R^2_{OS} = \mathbf{\qTwoEp\%}$. The in-sample fit is positive but the predictor loses out of sample, because the slope estimated in real time from short samples is noisy and unstable, and because the full-sample fit uses information the forecaster did not have. \textit{Marking:} 3 for the numbers, 2 for the comment.
+\end{solution}
+
+\problem{Persistence and bias for two predictors [12 marks]}{Section 3}{W4.2}{24 min}
+Using monthly data from \texttt{GW\_Monthly} (predictors from January 1927, $T = \qThreeT$), estimate the predictive regression of the next month's log equity premium on (i) the log earnings-price ratio and (ii) the term spread $lty - tbl$.
+\begin{parts}
+\item For each predictor report the slope, its Newey-West (12 lags) $t$ statistic, the AR(1) coefficient of the predictor, the correlation of the two innovations, $\hat\gamma$, the approximate Stambaugh bias and the bias-corrected slope. \marksof{8}
+\item Explain why the bias is large for one predictor and negligible for the other, although both are persistent. \marksof{4}
+\end{parts}
+\begin{solution}
+(a) \begin{tabular}[t]{lccccccc}
+& $\hat\beta$ & $t$ & $\hat\rho$ & corr & $\hat\gamma$ & Bias & Corrected\\
+$ep$ & \qThreeEpB & \qThreeEpT & \qThreeEpRho & \qThreeEpCorr & \qThreeEpGam & \qThreeEpBias & \qThreeEpBC\\
+$tms$ & \qThreeTmsB & \qThreeTmsT & \qThreeTmsRho & \qThreeTmsCorr & \qThreeTmsGam & \qThreeTmsBias & \qThreeTmsBC\\
+\end{tabular}
+
+The bias uses $-\hat\gamma(1+3\hat\rho)/T$. \textit{Marking:} 4 per predictor.
+
+(b) The Stambaugh bias is $\gamma$ times the bias of $\hat\rho$. Both predictors are persistent, so both $\hat\rho$ are biased downwards by a similar amount. But the earnings-price ratio has price in its denominator, so a return shock moves it in the opposite direction in the same month (correlation $\qThreeEpCorr$), which makes $\gamma$ large and negative. The term spread is a difference of bond yields; its innovations are almost uncorrelated with stock return shocks ($\qThreeTmsCorr$), so $\gamma \approx 0$ and the bias of $\hat\rho$ does not transmit to $\hat\beta$. \textit{Marking:} 4.
+\end{solution}
+
+\problem{Long horizons after 1950 [10 marks]}{Section 4}{W4.3}{20 min}
+Using \texttt{GW\_Annual} from 1950 to 2025, regress the overlapping $k$-year log equity premium on the log dividend-price ratio for $k = 1$ and $k = 5$.
+\begin{parts}
+\item Report the slope, $R^2$, Newey-West $t$ statistic (with $k$ lags) and Hodrick (1992) 1B $t$ statistic for each horizon. \marksof{6}
+\item A colleague concludes from the five-year $R^2$ that ``the dividend yield explains a large share of medium-term returns''. Write a two-sentence reply. \marksof{4}
+\end{parts}
+\begin{solution}
+(a) $k = 1$ ($\qFourNOne$ observations): slope $\qFourBOne$, $R^2 = \qFourROne\%$, $t_{NW} = \qFourTnwOne$, $t_{\text{Hodrick}} = \qFourThodOne$. $k = 5$ ($\qFourNFive$ observations): slope $\qFourBFive$, $R^2 = \mathbf{\qFourRFive\%}$, $t_{NW} = \qFourTnwFive$, $t_{\text{Hodrick}} = \mathbf{\qFourThodFive}$. \textit{Marking:} 1.5 per number pair.
+
+(b) The five-year $R^2$ is inflated by overlapping observations and a highly persistent regressor: in the lecture notes' simulations without any predictability, the median five-year $R^2$ is about half the size observed here and 5\% of histories exceed 20\%. With standard errors that account for overlap (Hodrick), the five-year slope has a $t$ statistic of $\qFourThodFive$, so the data do not support the claim. \textit{Marking:} 2 per sentence.
+\end{solution}
+
+\problem{Out of sample from 1965 [8 marks]}{Sections 5--6}{W4.4}{16 min}
+Repeat the monthly out-of-sample exercise of the lab with forecasts from January 1965 to December 2025 for the dividend-price ratio and the T-bill rate, and for the equal-weighted combination of four forecasts ($dp$, $ep$, $tbl$, $tms$).
+\begin{parts}
+\item Report $R^2_{OS}$ and the one-sided Clark-West $p$ value of each. \marksof{5}
+\item Why does the combination perform better than its components, and why is the Clark-West test, rather than a simple comparison of mean squared errors, appropriate here? \marksof{3}
+\end{parts}
+\begin{solution}
+(a) $\qFiveN$ forecasts. $dp$: $R^2_{OS} = \mathbf{\qFiveDp\%}$, $p = \qFiveDpP$. $tbl$: $\mathbf{\qFiveTbl\%}$, $p = \qFiveTblP$. Combination: $\mathbf{\qFiveComb\%}$, $p = \mathbf{\qFiveCombP}$. \textit{Marking:} 1 each for $dp$ and $tbl$, 3 for the combination.
+
+(b) Each individual forecast contains estimation error in its slope, and these errors are imperfectly correlated across predictors, so averaging reduces the variance of the forecast while keeping most of its signal (Rapach et al., 2010). The predictive models nest the historical mean; under the null their forecasts are noisier only because of estimated slopes, which makes a mean squared error comparison biased against them. Clark and West (2007) adjust for this noise. \textit{Marking:} 2 and 1.
+\end{solution}
+
+\problem{Advice [8 marks]}{Section 7}{W4.5}{16 min}
+Write a memo of at most 200 words to a pension fund that is considering a 15 percentage point cut in its equity allocation because the dividend yield is near a historical low. Use at least four numbers from the lecture notes or from your answers above, each with its source. State what evidence would change your advice.
+\begin{solution}
+A good memo (i) acknowledges the economic logic of the present-value identity; (ii) reports that the in-sample slope is about as large as the Stambaugh bias and that a simulation under the null gives $p \approx 0.5$; (iii) reports that the dividend-price ratio has a negative $R^2_{OS}$ since 1947 and since 1965 and a negative certainty-equivalent gain; (iv) notes that a combination of predictors performs better but supports at most a modest tilt; (v) concludes that a 15-point cut is not justified by the evidence; and (vi) names evidence that would change the advice, such as consistent out-of-sample gains of a combined forecast with economic restrictions, or a fall in expected dividend growth that the fund has independent reasons to believe. \textit{Marking:} 1 per element (6), 2 for quality of argument and correct citation of numbers.
+\end{solution}
+
+\section*{References}
+{\small
+Clark, T. E. and West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. \textit{Journal of Econometrics}, 138(1), 291--311. doi:10.1016/j.jeconom.2006.05.023
+
+Goyal, A., Welch, I. and Zafirov, A. (2024). A comprehensive 2022 look at the empirical performance of equity premium prediction. \textit{Review of Financial Studies}, 37(11), 3490--3557. doi:10.1093/rfs/hhae044
+
+Hodrick, R. J. (1992). Dividend yields and expected stock returns: Alternative procedures for inference and measurement. \textit{Review of Financial Studies}, 5(3), 357--386. doi:10.1093/rfs/5.3.357
+
+Rapach, D. E., Strauss, J. K. and Zhou, G. (2010). Out-of-sample equity premium prediction: Combination forecasts and links to the real economy. \textit{Review of Financial Studies}, 23(2), 821--862. doi:10.1093/rfs/hhp063
+
+Stambaugh, R. F. (1999). Predictive regressions. \textit{Journal of Financial Economics}, 54(3), 375--421. doi:10.1016/S0304-405X(99)00041-0
+
+Welch, I. and Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. \textit{Review of Financial Studies}, 21(4), 1455--1508. doi:10.1093/rfs/hhm014
+\par}

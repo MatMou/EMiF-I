@@ -1,0 +1,14 @@
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{4}{c}{One day ahead} & \multicolumn{3}{c}{21 days ahead} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Forecast & MSE & QLIKE & DM vs GARCH & MZ $R^2$ & QLIKE & MZ slope & MZ $R^2$ \\
+\midrule
+21-day history & 18.69 & 1.681 & 6.00 & 0.133 & 0.537 & 0.28 & 0.08 \\
+EWMA (0.94) & 17.22 & 1.616 & 4.64 & 0.168 & 0.416 & 0.51 & 0.15 \\
+GARCH & 16.32 & 1.576 &  & 0.211 & 0.325 & 0.62 & 0.22 \\
+GJR-GARCH & 15.14 & 1.534 & -3.65 & 0.267 & 0.300 & 1.06 & 0.45 \\
+EGARCH & 15.25 & 1.531 & -3.40 & 0.275 &  &  &  \\
+VIX & 15.97 & 1.584 & 0.47 & 0.262 & 0.314 & 1.28 & 0.45 \\
+\bottomrule
+\end{tabular}
