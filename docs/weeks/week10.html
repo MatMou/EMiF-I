@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 10: Difference-in-differences | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 10 of Empirical Methods in Finance I: Did the 2018 limit on interest deductions reduce borrowing? Parallel trends and staggered adoption.">
+<meta property="og:title" content="Week 10: Difference-in-differences | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 10 of Empirical Methods in Finance I: Did the 2018 limit on interest deductions reduce borrowing? Parallel trends and staggered adoption.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Identification and prediction</a> <span aria-hidden="true">/</span> <span>Week 10</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">10</span>
+    <div>
+      <h1><span class="visually-hidden">Week 10: </span>Difference-in-differences</h1>
+      <p class="week-lede">Did limiting interest deductions reduce corporate borrowing?</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>Compute</strong> a 2x2 difference-in-differences and <strong>state</strong> parallel trends as an assumption about counterfactuals.</li><li><strong>Estimate</strong> and <strong>read</strong> an event-study plot, and <strong>explain</strong> what pre-treatment coefficients can and cannot show.</li><li><strong>Choose</strong> standard errors for a DiD with serially correlated outcomes.</li><li><strong>Decompose</strong> a two-way fixed effects estimate in a staggered design and <strong>explain</strong> why it can have the wrong sign.</li><li><strong>Apply</strong> a heterogeneity-robust estimator and <strong>report</strong> a DiD study.</li></ol>
+      <h2>Study case</h2>
+      <p>The Tax Cuts and Jobs Act of 2017 limited, for tax years from 2018, the deduction of net business interest to 30% of “adjusted taxable income” <span class="citation" data-cites="IRC163j">(United States Code 2020)</span>. Until 2021 adjusted taxable income was close to EBITDA; from 2022 it is close to EBIT, which tightens the limit. The CARES Act raised the limit to 50% for 2019 and 2020. A tax policy unit asks whether firms that the limit affected reduced their borrowing. Firms whose interest is high relative to their earnings lost part of their tax shield, so trade-off theory predicts that they would borrow less.</p>
+<p>Comparing affected firms before and after 2018 is not enough, because many things changed after 2017, including interest rates and the pandemic. Comparing affected with unaffected firms after 2018 is not enough either, because the two groups differ in many ways. <em>Difference-in-differences</em> (DiD) combines the two comparisons. It uses the change in unaffected firms as the counterfactual change for affected firms. The design extends the event study of Week 6, which compared returns with a model of normal returns, to outcomes measured over years and to a control group <span class="citation" data-cites="RobertsWhited2013">(Roberts and Whited 2013)</span>.</p>
+<p>The data are US non-financial, non-utility firms in the SEC’s XBRL filings <span class="citation" data-cites="SECframes">(U.S. Securities and Exchange Commission 2026)</span>. We keep firms with interest expense, EBITDA (operating income plus depreciation and amortisation) and assets in each of 2015, 2016 and 2017, positive interest and EBITDA, and average assets of at least $100 million: 938 firms and 10,135 firm-years from 2012 to 2023. A firm is <em>treated</em> if its interest expense over 2015–2017 exceeded 30% of its EBITDA (194 firms); the other 744 firms form the control group. This definition is a proxy. The law uses net interest and taxable income, which the filings do not report consistently, and firms with negative EBITDA are excluded.</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>The tax policy unit’s question</li><li>The 2x2 design</li><li>The event study and parallel trends</li><li>Inference with serially correlated outcomes</li><li>Staggered adoption</li><li>Choosing the comparison group</li><li>Reporting a DiD study</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>A DiD estimate compares changes, and it identifies an effect only under parallel trends, an untestable assumption about counterfactuals (W10.1). Event-study plots show whether groups moved together before treatment. Selecting the treated group on the pre-period outcome creates pre-trends and can mimic an effect, as in the case of the interest limit (W10.2). With persistent outcomes, standard errors must be clustered at the level of treatment: OLS standard errors reject a placebo law 33.4% of the time (W10.3). With staggered adoption and effects that grow, TWFE uses already-treated units as controls and can have the wrong sign: -0.043 against a true 0.110 (W10.4). Robust estimators such as Callaway-Sant’Anna recover the truth for the effects they can identify and make clear which effects they cannot (W10.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>Baker, Andrew C., David F. Larcker, and Charles C. Y. Wang. 2022. <span>“How Much Should We Trust Staggered Difference-in-Differences Estimates?”</span> <em>Journal of Financial Economics</em> 144 (2): 370–95. <a href="https://doi.org/10.1016/j.jfineco.2022.01.004">https://doi.org/10.1016/j.jfineco.2022.01.004</a>.</li><li>Roberts, Michael R., and Toni M. Whited. 2013. <span>“Endogeneity in Empirical Corporate Finance.”</span> In <em>Handbook of the Economics of Finance</em>, edited by George M. Constantinides, Milton Harris, and René M. Stulz, 2A:493–572. Amsterdam: Elsevier. <a href="https://doi.org/10.1016/B978-0-44-453594-8.00007-0">https://doi.org/10.1016/B978-0-44-453594-8.00007-0</a>.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p>Our treatment indicator uses gross interest and EBITDA, while the law uses net interest and adjusted taxable income. How would this measurement error affect the estimate? Could it bias it away from zero?</p></li>
+<li><p>Firms with negative EBITDA were excluded, although they were the most constrained by the law. How would including them change the comparison, and what new problems would it create?</p></li>
+<li><p>The law applied to all large US firms, and our control group consists of firms with low interest relative to EBITDA. Could the law have affected the control firms too, for example through competition or credit supply? What would that do to the estimate?</p></li>
+<li><p>Suggest a design that uses the variation in the threshold over time (EBITDA until 2021, EBIT from 2022) to strengthen identification.</p></li>
+<li><p>In the staggered simulation, the dynamic TWFE event study was close to the truth. Construct a pattern of effects across cohorts for which it would not be.</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 10">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week10/week10_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 10 pages</span></li><li class="mat mat-pdf"><a href="../materials/week10/week10_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week10/week10_solutions.pdf">Solution set</a><span class="meta">PDF, 6 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week10/week10_data.xlsx">Data workbook</a><span class="meta">Excel, 2.5 MB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week10.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week10/week10_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 188 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week10/week10_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week10/week10_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 225 kB</span></li><li class="mat mat-tex"><a href="../materials/week10/week10_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Difference-in-differences"><title>Difference-in-differences</title><path class="g-dash" d="M24 2 V27"/><path class="g-axis" d="M2 26.5 H42"/><path class="g-accent" d="M3 20 L24 15 L41 11"/><path class="g-main" d="M3 13 L24 8 L41 15"/></svg>
+        <p>Method of the week: difference-in-differences, which uses a control group as the counterfactual.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><a class="pager prev" href="week09.html"><span>Previous</span>Week 9: Panel methods in corporate finance</a><span></span></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>

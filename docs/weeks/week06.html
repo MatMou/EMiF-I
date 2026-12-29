@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6: Event studies | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 6 of Empirical Methods in Finance I: How the stock market and its industries react to the Federal Reserve&#x27;s rate decisions.">
+<meta property="og:title" content="Week 6: Event studies | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 6 of Empirical Methods in Finance I: How the stock market and its industries react to the Federal Reserve&#x27;s rate decisions.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Events and the cross-section of returns</a> <span aria-hidden="true">/</span> <span>Week 6</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">6</span>
+    <div>
+      <h1><span class="visually-hidden">Week 6: </span>Event studies</h1>
+      <p class="week-lede">How does the stock market react to the Federal Reserve?</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>Specify</strong> estimation and event windows and <strong>compute</strong> abnormal returns under alternative normal-return models.</li><li><strong>Compute</strong> the cross-sectional, Patell and BMP test statistics and <strong>explain</strong> what each is robust to.</li><li><strong>Measure</strong> the size and power of an event study by simulation on real returns, and <strong>correct</strong> for event clustering.</li><li><strong>Run</strong> a complete event study, with a CAR plot and a second-stage regression with appropriate standard errors.</li><li><strong>Explain</strong> why long-horizon abnormal returns are a different and harder problem.</li></ol>
+      <h2>Study case</h2>
+      <p>After every meeting of the Federal Open Market Committee (FOMC), an investment committee asks two questions: did the decision move the stock market, and which industries are exposed to monetary policy? Answering them requires a counterfactual. Stock prices move every day; the question is whether they moved <em>more</em> on announcement days than they would have without the announcement.</p>
+<p>The <em>event study</em> provides that counterfactual. <span class="citation" data-cites="FFJR1969">Fama et al. (1969)</span> introduced it to study stock splits, and it has since become the standard design for measuring the value of a corporate action, a regulation or a piece of news <span class="citation" data-cites="MacKinlay1997 KothariWarner2007">(MacKinlay 1997; Kothari and Warner 2007)</span>. It rests on market efficiency: if prices adjust quickly to new information, the effect of an event shows up in returns over a few days around it, and can be separated from the returns that would have occurred anyway. The design has three ingredients: a date on which news arrives, a model of normal returns, and a test of whether the difference is too large to be chance. It is also the template for the second half of this course, where a dated intervention, a counterfactual and a difference between the two return in difference-in-differences (Week 10).</p>
+<p>Our data are the 92 changes in the federal funds target from February 1994, when the FOMC began to announce its decisions, to September 2026 <span class="citation" data-cites="FedH15">(Board of Governors of the Federal Reserve System 2026)</span>: 52 hikes and 40 cuts, of which 9 were decided between scheduled meetings. Returns are the daily returns of 48 value-weighted industry portfolios and of the market from 1990 <span class="citation" data-cites="FrenchLibrary">(French 2026)</span>, 9,276 trading days in all.</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>The committee’s question</li><li>The design</li><li>Test statistics</li><li>Do the tests work? Size and power on real returns</li><li>The market’s reaction to the Fed</li><li>Which industries are exposed?</li><li>Long horizons</li><li>Reporting an event study</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>An event study compares returns around a dated piece of news with a model of what returns would have been without it. The windows, the normal-return model and the date itself are design choices that must be defended (W6.1). The cross-sectional, Patell and BMP tests differ in how they standardise and estimate the variance; BMP is robust to event-induced variance and the Kolari-Pynnönen adjustment to common event dates (W6.2). Simulations on real data show that each test has the right size only under its assumptions, and that short event windows have much more power (W6.3). Fed announcements move the market only through their surprise, which our proxy measures with error; cyclical industries gain and defensive industries lose on surprise cuts, and the second stage needs standard errors clustered by event (W6.4). Over long horizons, small errors in the normal return accumulate and compounded abnormal returns are skewed, so long-run results are fragile (W6.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>MacKinlay, A. Craig. 1997. <span>“Event Studies in Economics and Finance.”</span> <em>Journal of Economic Literature</em> 35 (1): 13–39.</li><li>Kothari, S. P., and Jerold B. Warner. 2007. <span>“Econometrics of Event Studies.”</span> In <em>Handbook of Empirical Corporate Finance</em>, edited by B. Espen Eckbo, 1:3–36. Amsterdam: Elsevier. <a href="https://doi.org/10.1016/B978-0-444-53265-7.50015-9">https://doi.org/10.1016/B978-0-444-53265-7.50015-9</a>.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p>Our surprise measure is the change in the 3-month T-bill rate over the whole announcement day. What other news on the same day could move the T-bill rate? How would a measure based on federal funds futures in a 30-minute window around the announcement change the results, and what would it still miss?</p></li>
+<li><p>For many years, FOMC statements were released at about 2:15 pm and moved markets within minutes. Is a daily event window too long or too short for these events? What would intraday data add?</p></li>
+<li><p>We excluded three confounded announcement days after seeing their returns. Is that a forking path in the sense of Week 1? How could the exclusion rule be specified before looking at the data?</p></li>
+<li><p>The ordinary-day rate sensitivity did not explain the industry responses. A colleague proposes to try the industry’s market beta, its leverage and its book-to-market ratio instead, and to report the one that works. What is wrong with this plan, and what would you do instead?</p></li>
+<li><p>The Kolari-Pynnönen adjustment uses the correlation of estimation-window residuals. Could the correlation of abnormal returns be higher on event days than in the estimation window? What would that imply for the test?</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 6">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week06/week06_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 12 pages</span></li><li class="mat mat-pdf"><a href="../materials/week06/week06_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week06/week06_solutions.pdf">Solution set</a><span class="meta">PDF, 5 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week06/week06_data.xlsx">Data workbook</a><span class="meta">Excel, 2.7 MB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week06.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week06/week06_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 327 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week06/week06_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week06/week06_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 406 kB</span></li><li class="mat mat-tex"><a href="../materials/week06/week06_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Event"><title>Event</title><path class="g-dash" d="M22 2 V27"/><path class="g-axis" d="M2 20 H42"/><path class="g-main" d="M3 20 L8 19.5 L13 20.5 L18 20 L21 19 L23 9 L27 8 L32 8.5 L37 7.5 L41 8"/></svg>
+        <p>Method of the week: an event study, which measures returns around a dated piece of news.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><a class="pager prev" href="week05.html"><span>Previous</span>Week 5: Volatility modelling</a><a class="pager next" href="week07.html"><span>Next</span>Week 7: The cross-section of returns I: sorts and Fama-MacBeth</a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>

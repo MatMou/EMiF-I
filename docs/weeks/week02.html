@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2: Financial data and return construction | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 2 of Empirical Methods in Finance I: From prices, dividends and filings to a research panel, and the premia that survivorship and look-ahead create.">
+<meta property="og:title" content="Week 2: Financial data and return construction | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 2 of Empirical Methods in Finance I: From prices, dividends and filings to a research panel, and the premia that survivorship and look-ahead create.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Design, data and inference</a> <span aria-hidden="true">/</span> <span>Week 2</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">2</span>
+    <div>
+      <h1><span class="visually-hidden">Week 2: </span>Financial data and return construction</h1>
+      <p class="week-lede">From raw files to a research panel, and the premia that construction errors create</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>Compute</strong> simple, log, price and total returns from prices, dividends and splits, and <strong>aggregate</strong> them correctly over time and across assets.</li><li><strong>Build</strong> a firm-month panel from a security file, a delisting file, an accounting file and a link table, and <strong>document</strong> each filter.</li><li><strong>Measure</strong> how data errors, missing delisting returns and survivorship change an estimated premium.</li><li><strong>Explain</strong> look-ahead bias and <strong>choose</strong> a timing rule for accounting data from the distribution of filing dates.</li><li><strong>Evaluate</strong> whether to fix, winsorise or trim extreme observations, and state what each does to a mean.</li></ol>
+      <h2>Study case</h2>
+      <p>A small-cap fund shows its investment committee that, over 25 years, the smallest listed firms beat the largest by almost five percentage points a year, and that cheap stocks (high book-to-market) beat expensive ones by six. Both numbers come with <span class="math inline">t</span> statistics near 4 and 6. The lab notebook rebuilds this evidence in a simulated market whose structure copies the files of the Center for Research in Security Prices (CRSP) and Compustat, which are licensed and cannot be distributed. In that market every firm’s expected return is the Treasury bill rate plus beta times the expected market excess return, and beta is unrelated to size and to book-to-market. The true size premium and the true value premium are therefore exactly zero. The small-firm premium of 4.74% (<span class="math inline">t = 3.93</span>) arises because the sample contains only the firms that survived to December 2024. The value premium of 5.99% arises because book equity is used before it was published. Both are construction errors, and both are common in practice.</p>
+<p>The simulation sits on real inputs: the real US market return from 2000 to 2024, and the real distribution of 10-K filing delays in 2024. Two parts of these notes use real data directly: 150 years of S&amp;P Composite prices and dividends <span class="citation" data-cites="Shiller2015">(Shiller 2015)</span>, and all 5,738 annual reports on Form 10-K that US companies filed with the Securities and Exchange Commission (SEC) in 2024 <span class="citation" data-cites="SECFSDS2024">(U.S. Securities and Exchange Commission 2024)</span>. Week 1 treated the sample as a research object. This week opens it up: a sample is the output of a chain of construction steps, and each step defines part of the estimand.</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>Why construction comes before estimation</li><li>From prices to returns</li><li>Corporate actions and vendor conventions</li><li>The architecture of a research panel</li><li>Data errors</li><li>Delisting returns and survivorship</li><li>Timing: filing dates and look-ahead bias</li><li>Extreme observations: fix, winsorise or trim</li><li>Documenting a panel</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>Returns must be computed from prices, dividends and split factors, aggregated across assets as simple returns and over time as log returns or compounded simple returns; over 150 years, dividends account for about half of the growth of stock market wealth (W2.1). A panel is the output of a chain of merges and filters, each of which belongs in the documentation, and NYSE breakpoints and value weights are part of the estimand (W2.2). Five data errors, missing delisting returns and survivorship can each turn a true premium of zero into a premium of one to nine percentage points, mostly in equal-weighted portfolios of small stocks (W2.3). Accounting data must be dated by when they were published, and in 2024 one 10-K in five was filed more than 90 days after the fiscal year-end; the June rule handles this, and using data at the fiscal year-end creates a large spurious premium (W2.4). Winsorising and trimming returns change the estimand in a direction the researcher does not control, so errors should be fixed and genuine extreme returns kept (W2.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>Bali, Turan G., Robert F. Engle, and Scott Murray. 2016. <em>Empirical Asset Pricing: The Cross Section of Stock Returns</em>. Hoboken, NJ: Wiley.</li><li>Shumway, Tyler. 1997. <span>“The Delisting Bias in <span>CRSP</span> Data.”</span> <em>Journal of Finance</em> 52 (1): 327–40. <a href="https://doi.org/10.1111/j.1540-6261.1997.tb03818.x">https://doi.org/10.1111/j.1540-6261.1997.tb03818.x</a>.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p>The simulation assumes that the vendor’s delisting returns are missing at random among performance-related delistings. Is that plausible? If missing returns were concentrated among the worst outcomes, would the <span class="math inline">-30\%</span> correction be too small or too large?</p></li>
+<li><p>The June rule waits at least six months for every firm, even for large firms that file within two months. What is lost by waiting, and could a researcher use actual filing dates instead? What new risks would that create?</p></li>
+<li><p>The share-code filter excludes foreign-incorporated firms. Name one research question for which this filter changes the population in a way that matters, and one for which it does not.</p></li>
+<li><p>Shiller’s data were built to study valuation ratios over long horizons. Which conclusions of Section 2 of the lecture notes would change if the same calculations were done with month-end prices, and which would not?</p></li>
+<li><p>The size premium of the survivors-only sample has a <span class="math inline">t</span> statistic of 3.93. Which test or diagnostic would have warned the fund’s analyst that the sample was selected on survival, without access to the full data?</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 2">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week02/week02_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 11 pages</span></li><li class="mat mat-pdf"><a href="../materials/week02/week02_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week02/week02_solutions.pdf">Solution set</a><span class="meta">PDF, 5 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week02/week02_data.xlsx">Data workbook</a><span class="meta">Excel, 7.6 MB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week02.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week02/week02_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 349 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week02/week02_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week02/week02_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 437 kB</span></li><li class="mat mat-tex"><a href="../materials/week02/week02_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Compounding"><title>Compounding</title><path class="g-axis" d="M2 26.5 H42"/><path class="g-accent" d="M3 26 L41 16"/><path class="g-main" d="M3 26.0 L4 25.8 L5 25.7 L6 25.5 L7 25.3 L8 25.1 L9 24.9 L10 24.6 L11 24.4 L12 24.1 L13 23.9 L14 23.6 L15 23.2 L16 22.9 L17 22.6 L18 22.2 L19 21.8 L20 21.4 L21 21.0 L22 20.5 L23 20.0 L24 19.5 L25 18.9 L26 18.4 L27 17.7 L28 17.1 L29 16.4 L30 15.7 L31 14.9 L32 14.0 L33 13.2 L34 12.2 L35 11.3 L36 10.2 L37 9.1 L38 7.9 L39 6.7 L40 5.4 L41 4.0"/></svg>
+        <p>Method of the week: compounding, which separates the average return from the growth of wealth.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><a class="pager prev" href="week01.html"><span>Previous</span>Week 1: Research design and reproducibility</a><a class="pager next" href="week03.html"><span>Next</span>Week 3: OLS, inference and dependence</a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>

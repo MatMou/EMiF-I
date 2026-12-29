@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 3: OLS, inference and dependence | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 3 of Empirical Methods in Finance I: What a standard error estimates, and which one to report when firms and months are not independent.">
+<meta property="og:title" content="Week 3: OLS, inference and dependence | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 3 of Empirical Methods in Finance I: What a standard error estimates, and which one to report when firms and months are not independent.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Design, data and inference</a> <span aria-hidden="true">/</span> <span>Week 3</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">3</span>
+    <div>
+      <h1><span class="visually-hidden">Week 3: </span>OLS, inference and dependence</h1>
+      <p class="week-lede">What a standard error estimates, and which one to report in a finance panel</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>State</strong> what an OLS coefficient estimates and which assumption makes it consistent, separately from the question of its standard error.</li><li><strong>Compute</strong> iid, heteroskedasticity-robust, cluster-robust, two-way clustered and Newey-West standard errors from their formulas.</li><li><strong>Predict</strong> from the correlation of the regressor and of the residual how far the iid standard error understates the truth, and <strong>measure</strong> it by simulation.</li><li><strong>Choose</strong> the clustering dimension for a finance panel and <strong>recognise</strong> when there are too few clusters.</li><li><strong>Report</strong> a regression with a standard error whose assumptions are stated and defensible.</li></ol>
+      <h2>Study case</h2>
+      <p>Two research assistants present at the same seminar. The first regresses the book leverage of US companies on their profitability, using 45,039 firm-years of accounting data filed with the Securities and Exchange Commission (SEC) between 2010 and 2024 <span class="citation" data-cites="SECframes">(U.S. Securities and Exchange Commission 2026)</span>. The coefficient is -0.101, with a <span class="math inline">t</span> statistic of -20.4. The second regresses the monthly excess returns of the 49 Fama-French industry portfolios on their log book-to-market ratio over 682 months <span class="citation" data-cites="FrenchLibrary">(French 2026)</span>. The coefficient is 0.202 percentage points per month, with a <span class="math inline">t</span> statistic of 3.33. Both used the default OLS standard error.</p>
+<p>Both coefficients are computed correctly. The question is what their standard errors mean. Observations of the same firm in different years are not independent draws, and neither are the returns of different industries in the same month. Once the standard errors allow for this, the first <span class="math inline">t</span> statistic falls to -6.4, still clearly significant, and the second falls to 0.98, which is not significant at all. This week explains why, how to predict the size of the correction before computing it, and how to choose among the standard errors that software offers.</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>Two seminars, one problem</li><li>What OLS estimates, and what its standard error estimates</li><li>The estimators</li><li>How large is the problem?</li><li>Which dimension? Two real panels</li><li>Too few clusters</li><li>Time series: Newey-West</li><li>Reporting standard errors</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>OLS estimates a linear projection whatever the dependence in the data; dependence changes the standard error, not the coefficient (W3.1). All standard errors estimate the same sandwich and differ only in which covariances they allow; White’s correction allows unequal variances but no correlation (W3.2). The iid standard error understates the true one by a factor of about <span class="math inline">\sqrt{1+(T-1)\rho_x\rho_u}</span>, which reached two in the SEC leverage panel and three in the industry return panel (W3.3). Corporate finance panels typically need firm clustering and asset pricing panels time clustering; with few clusters, use <span class="math inline">t(G-1)</span> critical values or, better, the wild cluster bootstrap (W3.4). A reported standard error names its assumptions, its clustering dimensions and the number of clusters (W3.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>Petersen, Mitchell A. 2009. <span>“Estimating Standard Errors in Finance Panel Data Sets: Comparing Approaches.”</span> <em>Review of Financial Studies</em> 22 (1): 435–80. <a href="https://doi.org/10.1093/rfs/hhn053">https://doi.org/10.1093/rfs/hhn053</a>.</li><li>Cameron, A. Colin, and Douglas L. Miller. 2015. <span>“A Practitioner’s Guide to Cluster-Robust Inference.”</span> <em>Journal of Human Resources</em> 50 (2): 317–72. <a href="https://doi.org/10.3368/jhr.50.2.317">https://doi.org/10.3368/jhr.50.2.317</a>.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p>In the leverage regression the year-clustered standard error for profitability exceeds the firm-clustered one, but it rests on 15 clusters. How would you decide whether the year dimension really matters? Which additional evidence would you collect?</p></li>
+<li><p>A colleague argues that, since the profitability coefficient is significant under every standard error in Table 3 of the lecture notes, the choice of standard error does not matter for this paper. Under what circumstances would you agree, and what would you still require the paper to report?</p></li>
+<li><p>The industry regression uses value-weighted industry portfolios, not individual stocks. How would the within-month correlation of residuals, and hence the correction, change with 5,000 individual stocks instead of 49 industries?</p></li>
+<li><p><span class="citation" data-cites="AbadieEtAl2023">Abadie et al. (2023)</span> argue that clustering adjustments should follow from the sampling and assignment design. Apply their argument to a regression of all US firms’ investment on their own cash flow. Is the population or a sample being studied, and what is assigned in clusters?</p></li>
+<li><p>Newey-West standard errors with many lags behave poorly in short samples. For a predictive regression with 60 years of monthly data and a regressor with an autocorrelation of 0.99, what alternatives would you consider? (Week 4 returns to this question.)</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 3">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week03/week03_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 11 pages</span></li><li class="mat mat-pdf"><a href="../materials/week03/week03_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week03/week03_solutions.pdf">Solution set</a><span class="meta">PDF, 5 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week03/week03_data.xlsx">Data workbook</a><span class="meta">Excel, 7.2 MB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week03.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week03/week03_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 155 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week03/week03_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week03/week03_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 181 kB</span></li><li class="mat mat-tex"><a href="../materials/week03/week03_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Clustered data"><title>Clustered data</title><ellipse class="g-dash" cx="9" cy="18" rx="7" ry="6"/><circle class="g-node" cx="6" cy="17" r="1.6"/><circle class="g-node" cx="10" cy="15" r="1.6"/><circle class="g-node" cx="11" cy="20" r="1.6"/><circle class="g-node" cx="8" cy="21" r="1.6"/><circle class="g-node" cx="12" cy="17.5" r="1.6"/><ellipse class="g-dash" cx="22" cy="9" rx="7" ry="6"/><circle class="g-node" cx="19" cy="8" r="1.6"/><circle class="g-node" cx="23" cy="6" r="1.6"/><circle class="g-node" cx="24" cy="11" r="1.6"/><circle class="g-node" cx="21" cy="12" r="1.6"/><circle class="g-node" cx="25" cy="8.5" r="1.6"/><ellipse class="g-dash" cx="35" cy="19" rx="7" ry="6"/><circle class="g-node" cx="32" cy="18" r="1.6"/><circle class="g-node" cx="36" cy="16" r="1.6"/><circle class="g-node" cx="37" cy="21" r="1.6"/><circle class="g-node" cx="34" cy="22" r="1.6"/><circle class="g-node" cx="38" cy="18.5" r="1.6"/></svg>
+        <p>Method of the week: standard errors for observations that arrive in correlated clusters.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><a class="pager prev" href="week02.html"><span>Previous</span>Week 2: Financial data and return construction</a><a class="pager next" href="week04.html"><span>Next</span>Week 4: Return predictability</a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5: Volatility modelling | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 5 of Empirical Methods in Finance I: GARCH, realised variance and the evaluation of volatility forecasts and Value-at-Risk.">
+<meta property="og:title" content="Week 5: Volatility modelling | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 5 of Empirical Methods in Finance I: GARCH, realised variance and the evaluation of volatility forecasts and Value-at-Risk.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Time series</a> <span aria-hidden="true">/</span> <span>Week 5</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">5</span>
+    <div>
+      <h1><span class="visually-hidden">Week 5: </span>Volatility modelling</h1>
+      <p class="week-lede">Conditional variance, realised variance and the evaluation of risk forecasts</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>Document</strong> volatility clustering, fat tails and the leverage effect in daily returns.</li><li><strong>Write</strong> the GARCH, GJR-GARCH and EGARCH likelihoods and <strong>estimate</strong> them by maximum likelihood.</li><li><strong>Interpret</strong> persistence, half-life and asymmetry, and <strong>verify</strong> an estimator on simulated data.</li><li><strong>Evaluate</strong> volatility forecasts with Mincer-Zarnowitz regressions and robust loss functions, and <strong>explain</strong> why noisy proxies make good forecasts look poor.</li><li><strong>Backtest</strong> a Value-at-Risk model for the rate and the independence of its violations.</li></ol>
+      <h2>Study case</h2>
+      <p>A risk manager must set tomorrow’s 1% Value-at-Risk for an equity portfolio and decide how much to scale positions next month. Three numbers compete: the volatility of the last month, a model-based forecast, and the VIX, the volatility implied by S&amp;P 500 option prices <span class="citation" data-cites="VIXFRED">(Chicago Board Options Exchange 2026)</span>. Weeks 1 to 4 concerned the mean of returns, which is hard to forecast. The variance is the opposite case. It is easy to forecast, but it is never observed, it changes quickly, and the quantity that matters for risk, the probability of a large loss, depends on its forecast and on the shape of the distribution around it.</p>
+<p>Three regularities in the 26,360 daily returns of the US market since 1926 <span class="citation" data-cites="FrenchLibrary">(French 2026)</span> define the problem (Figure 1 of the lecture notes). The first is <em>volatility clustering</em>. Returns are almost uncorrelated from one day to the next (first-order autocorrelation 0.046), but their absolute values are strongly correlated (0.30 at one day and still 0.13 at a hundred days): calm and turbulent periods each last for weeks. The 21-day volatility, 17.1% a year on average, reached about 99% in 1929, and its other peaks are the crash of 1987, the financial crisis of 2008 and the pandemic of 2020. <span class="citation" data-cites="Schwert1989">Schwert (1989)</span> documented these swings and found that they are only loosely related to the volatility of macroeconomic fundamentals. The second is <em>fat tails</em>. The excess kurtosis is 16.1, and moves beyond four standard deviations occur on 0.74% of days, about 117 times more often than under a normal distribution. The third is the <em>leverage effect</em>. Today’s return is negatively correlated with the size of tomorrow’s (-0.093): volatility rises more after falls than after rises.</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>Why the variance needs a model</li><li>The GARCH family</li><li>Does the estimator work?</li><li>Estimates for 1990 to 2026</li><li>What does “realised” mean?</li><li>The forecast horse race, 2010 to 2026</li><li>Value-at-Risk</li><li>Reporting a volatility study</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>Daily returns are nearly unpredictable, but their size is persistent, fat-tailed and larger after falls (W5.1). GARCH models describe this with a few parameters estimated by maximum likelihood; the Student <span class="math inline">t</span> likelihood and an asymmetric term fit US returns much better (W5.2). Persistence is close to one, so shocks to variance decay over weeks to months, and the estimator recovers known parameters reliably with a few thousand days of data (W5.3). Squared daily returns are too noisy to judge a variance forecast by <span class="math inline">R^2</span>; robust losses such as QLIKE, or realised variance, rank forecasts reliably, and asymmetric GARCH models beat historical and EWMA variance out of sample, while the VIX is informative but biased upwards by the variance risk premium (W5.4). A good VaR model needs both a responsive volatility forecast and a realistic tail; backtests of the rate and the independence of violations reveal which part is missing (W5.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>Andersen, Torben G., Tim Bollerslev, Francis X. Diebold, and Paul Labys. 2003. <span>“Modeling and Forecasting Realized Volatility.”</span> <em>Econometrica</em> 71 (2): 579–625. <a href="https://doi.org/10.1111/1468-0262.00418">https://doi.org/10.1111/1468-0262.00418</a>.</li><li>Poon, Ser-Huang, and Clive W. J. Granger. 2003. <span>“Forecasting Volatility in Financial Markets: A Review.”</span> <em>Journal of Economic Literature</em> 41 (2): 478–539. <a href="https://doi.org/10.1257/002205103765762743">https://doi.org/10.1257/002205103765762743</a>.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p>The GJR estimate of <span class="math inline">\alpha</span> (the response to positive shocks) is essentially zero. What economic mechanisms could make volatility respond to bad news but not to good news? Which of them is the “leverage” that gives the effect its name?</p></li>
+<li><p>All models were re-estimated once a year on an expanding window from 1990. What would you gain and lose by using a rolling ten-year window instead?</p></li>
+<li><p>The VIX contains a variance risk premium. Under what circumstances would a risk manager prefer a biased but responsive forecast such as the VIX to an unbiased model forecast?</p></li>
+<li><p>The filtered historical simulation VaR was still breached too often in 2010–2026. Is that evidence against the model, against the estimation window, or against the assumption that the distribution of standardised residuals is stable over time? How would you tell?</p></li>
+<li><p>Regulators moved from Value-at-Risk to Expected Shortfall for market risk capital. What does Expected Shortfall capture that VaR does not, and why is it harder to backtest?</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 5">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week05/week05_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 11 pages</span></li><li class="mat mat-pdf"><a href="../materials/week05/week05_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week05/week05_solutions.pdf">Solution set</a><span class="meta">PDF, 5 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week05/week05_data.xlsx">Data workbook</a><span class="meta">Excel, 894 kB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week05.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week05/week05_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 350 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week05/week05_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week05/week05_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 571 kB</span></li><li class="mat mat-tex"><a href="../materials/week05/week05_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Volatility clustering"><title>Volatility clustering</title><path class="g-axis" d="M2 14 H42"/><path class="g-main" d="M3 13.0 L5 15.5 L7 13.0 L9 16.0 L11 8.0 L13 23.0 L15 7.0 L17 24.0 L19 9.0 L21 17.0 L23 12.0 L25 15.5 L27 13.0 L29 16.0 L31 13.0 L33 18.0 L35 8.0 L37 17.0 L39 12.5 L41 15.0"/></svg>
+        <p>Method of the week: a model of conditional variance, for returns whose size comes in waves.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><a class="pager prev" href="week04.html"><span>Previous</span>Week 4: Return predictability</a><a class="pager next" href="week06.html"><span>Next</span>Week 6: Event studies</a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>

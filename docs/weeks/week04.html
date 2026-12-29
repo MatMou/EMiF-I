@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4: Return predictability | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 4 of Empirical Methods in Finance I: Persistent predictors, overlapping horizons and the out-of-sample test of the dividend-price ratio.">
+<meta property="og:title" content="Week 4: Return predictability | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 4 of Empirical Methods in Finance I: Persistent predictors, overlapping horizons and the out-of-sample test of the dividend-price ratio.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Time series</a> <span aria-hidden="true">/</span> <span>Week 4</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">4</span>
+    <div>
+      <h1><span class="visually-hidden">Week 4: </span>Return predictability</h1>
+      <p class="week-lede">Persistent predictors, overlapping horizons and the out-of-sample test</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>Build</strong> the standard predictors of the equity premium and <strong>estimate</strong> predictive regressions with appropriate standard errors.</li><li><strong>Explain and quantify</strong> the Stambaugh bias in regressions on persistent predictors, and <strong>test</strong> predictability by simulation under the null hypothesis.</li><li><strong>Explain</strong> why long-horizon <span class="math inline">R^2</span> and <span class="math inline">t</span> statistics grow with the horizon even without predictability, and <strong>compute</strong> Hodrick standard errors.</li><li><strong>Produce</strong> real-time out-of-sample forecasts and <strong>evaluate</strong> them with the out-of-sample <span class="math inline">R^2</span>, the Clark-West test and the utility of a mean-variance investor.</li><li><strong>Judge</strong> a claim of return predictability by separating in-sample fit, statistical reliability and economic value.</li></ol>
+      <h2>Study case</h2>
+      <p>At the end of December 2025 the dividends paid by S&amp;P 500 companies over the previous year amounted to 1.15% of the index level. Since 1927 the ratio has averaged 3.62%, and it was lower only in a few months of 1999 and 2000, when it reached its minimum of 1.08%, and earlier in 2025 (Figure 1 of the lecture notes). An adviser tells a pension fund’s investment committee that a low dividend yield means low expected returns, and recommends a cut in the equity allocation. The argument rests on a regression of future returns on the dividend-price ratio. The committee should ask three questions before acting. Is the relation statistically reliable, given that the dividend-price ratio is one of the most persistent series in finance? Is the strength of long-horizon regressions real, or an artefact of overlapping data? And would an investor who had used the regression in real time, knowing only the past at each date, have done better than one who used the historical average return?</p>
+<p>The data come from <span class="citation" data-cites="WelchGoyal2008">Welch and Goyal (2008)</span>, updated to December 2025 by <span class="citation" data-cites="GWZ2024">Goyal, Welch, and Zafirov (2024)</span> and distributed by <span class="citation" data-cites="GoyalData">Goyal (2026)</span>. They contain the S&amp;P 500 return with dividends, interest rates, bond returns, inflation, and the accounting and issuance variables proposed as predictors in the literature, monthly from 1871 (with most series starting in 1926).</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>A pension fund’s question</li><li>The predictive regression</li><li>Persistence and the Stambaugh bias</li><li>Long horizons</li><li>Out of sample: can anything beat the historical average?</li><li>Economic value</li><li>What to tell the committee</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>Valuation ratios have an economic reason to predict returns, but monthly <span class="math inline">R^2</span> are small, and none of the fourteen classic predictors is significant over 1927–2025 with Newey-West standard errors (W4.1). With a predictor as persistent as the dividend-price ratio and innovations correlated at -0.98, the Stambaugh bias is about as large as the estimated slope, and a simulation under the null gives a <span class="math inline">p</span> value of 0.527 (W4.2). Long-horizon <span class="math inline">R^2</span> rise with the horizon even without predictability, Newey-West <span class="math inline">t</span> statistics over-reject badly at long horizons, and Hodrick standard errors give <span class="math inline">t</span> statistics of about 1 (W4.3). Out of sample, most predictors lose to the historical mean, the kitchen sink loses badly, and the Campbell-Thompson restrictions and forecast combination help (W4.4). A credible claim of predictability needs statistical reliability, out-of-sample performance and economic value, and the dividend-price ratio has none of the three over the full period (W4.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>Welch, Ivo, and Amit Goyal. 2008. <span>“A Comprehensive Look at the Empirical Performance of Equity Premium Prediction.”</span> <em>Review of Financial Studies</em> 21 (4): 1455–1508. <a href="https://doi.org/10.1093/rfs/hhm014">https://doi.org/10.1093/rfs/hhm014</a>.</li><li>Stambaugh, Robert F. 1999. <span>“Predictive Regressions.”</span> <em>Journal of Financial Economics</em> 54 (3): 375–421. <a href="https://doi.org/10.1016/S0304-405X(99)00041-0">https://doi.org/10.1016/S0304-405X(99)00041-0</a>.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p><span class="citation" data-cites="Cochrane2008">Cochrane (2008)</span> argues that since the dividend-price ratio barely predicts dividend growth, the present-value identity forces it to predict returns, so the absence of return predictability is itself implausible. How does this argument change your reading of Table 2 of the lecture notes?</p></li>
+<li><p>The simulation in Section 3 of the lecture notes keeps <span class="math inline">\rho</span> at its estimated value. Lewellen’s argument uses the restriction <span class="math inline">\rho &lt; 1</span>. Under which value of <span class="math inline">\rho</span> would the test be most conservative, and is that value plausible for a ratio of dividends to prices?</p></li>
+<li><p>The out-of-sample exercise uses an expanding window. When would a rolling window of, say, 20 years be preferable, and what does it cost?</p></li>
+<li><p>The economic value of the forecasts depends on the weight limits <span class="math inline">[0, 1.5]</span> and on risk aversion. How would the conclusions change for an investor who cannot use leverage, or one who can sell short?</p></li>
+<li><p>Many predictors in <span class="citation" data-cites="GWZ2024">Goyal, Welch, and Zafirov (2024)</span> were proposed after the original sample of <span class="citation" data-cites="WelchGoyal2008">Welch and Goyal (2008)</span> ended. Why is performance after a predictor’s publication a stronger test than an out-of-sample test chosen by its authors? Relate your answer to the multiple-testing problem of Week 8.</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 4">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week04/week04_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 10 pages</span></li><li class="mat mat-pdf"><a href="../materials/week04/week04_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week04/week04_solutions.pdf">Solution set</a><span class="meta">PDF, 4 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week04/week04_data.xlsx">Data workbook</a><span class="meta">Excel, 446 kB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week04.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week04/week04_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 271 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week04/week04_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week04/week04_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 365 kB</span></li><li class="mat mat-tex"><a href="../materials/week04/week04_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Prediction"><title>Prediction</title><path class="g-dash" d="M2 14 H42"/><circle class="g-dot" cx="4" cy="14" r="1.5"/><circle class="g-dot" cx="8" cy="19" r="1.5"/><circle class="g-dot" cx="11" cy="9" r="1.5"/><circle class="g-dot" cx="15" cy="16" r="1.5"/><circle class="g-dot" cx="18" cy="12" r="1.5"/><circle class="g-dot" cx="22" cy="21" r="1.5"/><circle class="g-dot" cx="25" cy="10" r="1.5"/><circle class="g-dot" cx="29" cy="15" r="1.5"/><circle class="g-dot" cx="32" cy="18" r="1.5"/><circle class="g-dot" cx="36" cy="8" r="1.5"/><circle class="g-dot" cx="40" cy="13" r="1.5"/><path class="g-main" d="M3 17 L41 11"/></svg>
+        <p>Method of the week: a predictive regression, judged against the historical mean out of sample.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><a class="pager prev" href="week03.html"><span>Previous</span>Week 3: OLS, inference and dependence</a><a class="pager next" href="week05.html"><span>Next</span>Week 5: Volatility modelling</a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>

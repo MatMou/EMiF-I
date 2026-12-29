@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1: Research design and reproducibility | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 1 of Empirical Methods in Finance I: Estimand, estimator and sample: three equity premia from one century of data, and how precisely each is known.">
+<meta property="og:title" content="Week 1: Research design and reproducibility | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 1 of Empirical Methods in Finance I: Estimand, estimator and sample: three equity premia from one century of data, and how precisely each is known.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Design, data and inference</a> <span aria-hidden="true">/</span> <span>Week 1</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">1</span>
+    <div>
+      <h1><span class="visually-hidden">Week 1: </span>Research design and reproducibility</h1>
+      <p class="week-lede">Estimands, samples and the precision of the equity premium</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>Distinguish</strong> the estimand, the estimator and the estimate in a published empirical claim, and state the population the data describe.</li><li><strong>Compute</strong> the arithmetic, geometric and log equity premium and <strong>explain</strong> which one answers which investment question.</li><li><strong>Compute and interpret</strong> the standard error of a mean return under independence, under serial correlation and by bootstrap, and <strong>explain</strong> why its precision depends on the span of the data rather than on its frequency.</li><li><strong>Evaluate</strong> how the choice of sample period, portfolio weights and surviving markets changes an estimate.</li><li><strong>Produce</strong> a reproducible result in which every reported number can be traced to code and to a fixed vintage of data.</li></ol>
+      <h2>Study case</h2>
+      <p>An investment committee is told that “the equity premium is 6% per year” and is asked to use that number for a strategic asset allocation. A second adviser says 8%. Before asking who is right, we should ask whether they are estimating the same thing. Using the same century of US data, the average monthly excess return of stocks over Treasury bills, scaled to a year, is 8.31%. The annual rate at which wealth in stocks outgrew wealth in bills is 6.83%. The average difference in continuously compounded returns is 6.60%. All three numbers are correct. They answer different questions, and the committee received one of them without being told which.</p>
+<p>Every empirical claim in finance rests on four objects. The <em>question</em> is what a decision maker wants to know, stated in words. The <em>estimand</em> is the precise population quantity that answers the question, written as a formula in terms of unobservable expectations or parameters <span class="citation" data-cites="LundbergJohnsonStewart2021">(Lundberg, Johnson, and Stewart 2021)</span>. The <em>estimator</em> is a rule that turns data into a number, such as the sample mean. The <em>estimate</em> is the number the rule produces on a particular sample. Errors can enter at each link. The estimand may not answer the question, the estimator may not target the estimand, and the sample may not come from the population the question is about. This course is organised around these three links: Weeks 1 to 5 concern measurement and inference, Weeks 6 to 12 concern identification, which is the link between the estimand and the economic question when the question is causal.</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>Why research design comes first</li><li>Populations, samples and data-generating processes</li><li>Estimators and their sampling distribution</li><li>Which average? Three estimands for one premium</li><li>Precision depends on the span of the data</li><li>The sample as a research object</li><li>Reproducibility</li><li>Writing an empirical result</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>An empirical number is only meaningful together with its estimand, its estimator and its sample; disagreements about numbers are often disagreements about these three objects (W1.1). The arithmetic, geometric and log premia differ by about half the variance of returns, and the right one depends on the decision and its horizon (W1.2). The precision of a mean return depends on the span of the sample and not on the frequency of observation, so a century of data pins the premium down only to within about <span class="math inline">\pm3.6</span> percentage points (W1.3). Sample period, portfolio weights and survivorship each move the estimate by amounts comparable to its standard error, and a careful report states these choices and their consequences (W1.4). A result is reproducible only if code and a fixed vintage of data regenerate every number without manual steps (W1.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>Harvey, Campbell R. 2017. <span>“Presidential Address: The Scientific Outlook in Financial Economics.”</span> <em>Journal of Finance</em> 72 (4): 1399–1440. <a href="https://doi.org/10.1111/jofi.12530">https://doi.org/10.1111/jofi.12530</a>.</li><li>Gentzkow, Matthew, and Jesse M. Shapiro. 2014. <span>“Code and Data for the Social Sciences: A Practitioner’s Guide.”</span> University of Chicago mimeo.</li><li>Vilhuber, Lars. 2020. <span>“Reproducibility and Replicability in Economics.”</span> <em>Harvard Data Science Review</em> 2 (4). <a href="https://doi.org/10.1162/99608f92.4f6b9e67">https://doi.org/10.1162/99608f92.4f6b9e67</a>.</li><li>Welch, Ivo. 2019. <span>“Reproducing, Extending, Updating, Replicating, Reexamining, and Reconciling.”</span> <em>Critical Finance Review</em> 8 (1–2): 301–4. <a href="https://doi.org/10.1561/104.00000082">https://doi.org/10.1561/104.00000082</a>.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p>Our risk-free rate is a one-month Treasury bill. For a pension fund with liabilities 20 years away, is the bill the right benchmark asset for the premium? Which estimand would change, and in which direction would you expect the estimate to move?</p></li>
+<li><p>The population of “US stocks” changes when AMEX and NASDAQ stocks enter CRSP. Does this change make the full-sample mean an estimate of a well-defined quantity? How would you test whether the entry of NASDAQ stocks changed the value-weighted premium?</p></li>
+<li><p>The standard errors in Table 2 of the lecture notes assume that the expected premium is constant over the century. If the expected premium varied over time, what would the full-sample mean estimate, and would its reported standard error be too small or too large?</p></li>
+<li><p><span class="citation" data-cites="FamaFrench2002">Fama and French (2002)</span> estimate the premium from dividend growth and obtain a much lower number for 1951 to 2000. Which assumption about prices and dividends does their estimator need, and under what circumstances would it be less reliable than the average return?</p></li>
+<li><p>The survivorship simulation assumes that all markets share the same expected return. Which features of the real world would make the bias for the US larger, and which would make it smaller?</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 1">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week01/week01_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 14 pages</span></li><li class="mat mat-pdf"><a href="../materials/week01/week01_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week01/week01_solutions.pdf">Solution set</a><span class="meta">PDF, 6 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week01/week01_data.xlsx">Data workbook</a><span class="meta">Excel, 971 kB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week01.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week01/week01_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 432 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week01/week01_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week01/week01_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 568 kB</span></li><li class="mat mat-tex"><a href="../materials/week01/week01_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Sampling distribution"><title>Sampling distribution</title><path class="g-main" d="M4 24.3 L5 24.0 L6 23.6 L7 23.1 L8 22.4 L9 21.6 L10 20.6 L11 19.5 L12 18.2 L13 16.7 L14 15.1 L15 13.5 L16 11.8 L17 10.3 L18 8.9 L19 7.7 L20 6.8 L21 6.2 L22 6.0 L23 6.2 L24 6.8 L25 7.7 L26 8.9 L27 10.3 L28 11.8 L29 13.5 L30 15.1 L31 16.7 L32 18.2 L33 19.5 L34 20.6 L35 21.6 L36 22.4 L37 23.1 L38 23.6 L39 24.0 L40 24.3"/><path class="g-accent" d="M22 2 V25"/><circle class="g-dot" cx="12" cy="26.5" r="1.3"/><circle class="g-dot" cx="16" cy="26.5" r="1.3"/><circle class="g-dot" cx="19" cy="26.5" r="1.3"/><circle class="g-dot" cx="21" cy="26.5" r="1.3"/><circle class="g-dot" cx="23" cy="26.5" r="1.3"/><circle class="g-dot" cx="24" cy="26.5" r="1.3"/><circle class="g-dot" cx="27" cy="26.5" r="1.3"/><circle class="g-dot" cx="31" cy="26.5" r="1.3"/></svg>
+        <p>Method of the week: an estimator, whose estimates scatter around the quantity it targets.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><span></span><a class="pager next" href="week02.html"><span>Next</span>Week 2: Financial data and return construction</a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>

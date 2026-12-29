@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 7: The cross-section of returns I: sorts and Fama-MacBeth | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 7 of Empirical Methods in Finance I: Portfolio sorts and Fama-MacBeth regressions: is there a value premium and a momentum premium?">
+<meta property="og:title" content="Week 7: The cross-section of returns I: sorts and Fama-MacBeth | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 7 of Empirical Methods in Finance I: Portfolio sorts and Fama-MacBeth regressions: is there a value premium and a momentum premium?">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Events and the cross-section of returns</a> <span aria-hidden="true">/</span> <span>Week 7</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">7</span>
+    <div>
+      <h1><span class="visually-hidden">Week 7: </span>The cross-section of returns I: sorts and Fama-MacBeth</h1>
+      <p class="week-lede">Portfolio sorts and Fama-MacBeth regressions: is there a value premium and a momentum premium?</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>Form</strong> and <strong>evaluate</strong> univariate and bivariate portfolio sorts, and <strong>explain</strong> the choice of breakpoints and weights.</li><li><strong>Run</strong> Fama-MacBeth regressions on characteristics and <strong>compute</strong> their standard errors.</li><li><strong>Show</strong> that a Fama-MacBeth slope is the return of a long-short portfolio, and <strong>reconcile</strong> it with a sort.</li><li><strong>Estimate</strong> factor risk premia with the two-pass procedure and <strong>correct</strong> their standard errors for estimated betas.</li><li><strong>Judge</strong> the evidence for a premium across samples, weighting schemes and methods.</li></ol>
+      <h2>Study case</h2>
+      <p>A pension fund’s equity team proposes to add value and momentum tilts to its passive US portfolio. A <em>value</em> tilt overweights stocks with a high ratio of book equity to market equity (B/M); a <em>momentum</em> tilt overweights stocks with high returns over the past year. <span class="citation" data-cites="FF1992">Fama and French (1992)</span> documented that high-B/M stocks earned higher average returns than low-B/M stocks, and <span class="citation" data-cites="JegadeeshTitman1993">Jegadeesh and Titman (1993)</span> that recent winners continued to outperform recent losers. The investment committee asks four questions: how large are the two premia, do they come from small or large stocks, does a regression give the same answer as a sort, and are the premia compensation for risk?</p>
+<p>The first three questions concern the relation between expected returns and <em>characteristics</em>, and are answered with portfolio sorts and Fama-MacBeth regressions. The fourth concerns the relation between expected returns and <em>risk</em>, measured by betas on factors, and is answered with the two-pass procedure of <span class="citation" data-cites="FamaMacBeth1973">Fama and MacBeth (1973)</span>. <span class="citation" data-cites="BEM2016">Bali, Engle, and Murray (2016)</span> give a textbook treatment of both. Our data are the portfolios of the French data library <span class="citation" data-cites="FrenchLibrary">(French 2026)</span>: decile portfolios sorted on B/M and on prior return from January 1927 (1,198 months), and 25 and 100 portfolios formed on size and a second characteristic from July 1963 (760 months).</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>The committee’s question</li><li>Portfolio sorts</li><li>Bivariate sorts: where do the premia come from?</li><li>Fama-MacBeth regressions on characteristics</li><li>Reconciling sorts and regressions</li><li>Risk premia: the two-pass procedure</li><li>Reporting a cross-sectional study</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>A portfolio sort measures a premium without assuming linearity; its result depends on timing, breakpoints and weights, and equal-weighted results are dominated by small firms (W7.1). A Fama-MacBeth regression averages monthly cross-sectional slopes, and its standard error is robust to correlation across assets within a month (W7.2). The slope is the return of a long-short portfolio with linear weights, so sorts and regressions on the same assets and the same scale give nearly the same premium (W7.3). The two-pass procedure estimates risk premia from betas; Shanken’s correction fixes the standard errors, but errors in variables bias the estimates in short samples, and a high cross-sectional <span class="math inline">R^2</span> on sorted portfolios proves little (W7.4). The value premium is concentrated in small stocks and weak since 2000; momentum is larger but crash-prone and also weaker recently. A tilt should be judged on big-stock, value-weighted evidence (W7.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>Fama, Eugene F., and James D. MacBeth. 1973. <span>“Risk, Return, and Equilibrium: Empirical Tests.”</span> <em>Journal of Political Economy</em> 81 (3): 607–36. <a href="https://doi.org/10.1086/260061">https://doi.org/10.1086/260061</a>.</li><li>Bali, Turan G., Robert F. Engle, and Scott Murray. 2016. <em>Empirical Asset Pricing: The Cross Section of Stock Returns</em>. Hoboken, NJ: Wiley.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p>The value spread among big stocks is 0.18% per month and insignificant. Does that mean there is no value premium for a large investor, or that we cannot detect it? How many years of data would be needed to detect a true premium of that size with a <span class="math inline">t</span> statistic of 2?</p></li>
+<li><p>French’s B/M portfolios use NYSE breakpoints. What would change if the breakpoints were computed from all NYSE, AMEX and NASDAQ stocks? Which choice is right for the pension fund, and which for a researcher who wants to know whether investors price B/M?</p></li>
+<li><p>Our Fama-MacBeth regressions use portfolios as test assets. What would we gain and lose by running them on individual stocks? How should outliers and micro-caps be treated?</p></li>
+<li><p>In the four-factor model the intercept remains significant. Is the model rejected? What alternative explanations should be ruled out first?</p></li>
+<li><p>Momentum earned much less after 2000 than before. Suggest two explanations, one based on risk and one based on the publication of <span class="citation" data-cites="JegadeeshTitman1993">Jegadeesh and Titman (1993)</span>, and propose a test that could distinguish them.</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 7">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week07/week07_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 11 pages</span></li><li class="mat mat-pdf"><a href="../materials/week07/week07_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week07/week07_solutions.pdf">Solution set</a><span class="meta">PDF, 5 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week07/week07_data.xlsx">Data workbook</a><span class="meta">Excel, 3.7 MB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week07.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week07/week07_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 231 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week07/week07_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week07/week07_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 293 kB</span></li><li class="mat mat-tex"><a href="../materials/week07/week07_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Portfolio sort"><title>Portfolio sort</title><path class="g-axis" d="M2 26.5 H42"/><rect class="g-node" x="4" y="20" width="6" height="6"/><rect class="g-node" x="12" y="17" width="6" height="9"/><rect class="g-node" x="20" y="15" width="6" height="11"/><rect class="g-node" x="28" y="12" width="6" height="14"/><rect class="g-buffer" x="36" y="7" width="6" height="19"/></svg>
+        <p>Method of the week: a portfolio sort, which ranks stocks on a characteristic and compares the extremes.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><a class="pager prev" href="week06.html"><span>Previous</span>Week 6: Event studies</a><a class="pager next" href="week08.html"><span>Next</span>Week 8: The cross-section of returns II: factor models and multiple testing</a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>

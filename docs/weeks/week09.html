@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 9: Panel methods in corporate finance | Empirical Methods in Finance I</title>
+<meta name="description" content="Week 9 of Empirical Methods in Finance I: What determines leverage? Fixed effects and the variation that remains after them.">
+<meta property="og:title" content="Week 9: Panel methods in corporate finance | Empirical Methods in Finance I">
+<meta property="og:description" content="Week 9 of Empirical Methods in Finance I: What determines leverage? Fixed effects and the variation that remains after them.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="../index.html">Empirical Methods in Finance I</a>
+    <nav aria-label="Main"><a href="../index.html#schedule">Schedule</a><a href="../syllabus.html">Syllabus</a><a href="../index.html#materials">Materials</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Course</a> <span aria-hidden="true">/</span> <a href="../index.html#schedule">Identification and prediction</a> <span aria-hidden="true">/</span> <span>Week 9</span></nav>
+  <header class="week-header">
+    <span class="big-num" aria-hidden="true">9</span>
+    <div>
+      <h1><span class="visually-hidden">Week 9: </span>Panel methods in corporate finance</h1>
+      <p class="week-lede">What determines leverage? Fixed effects and the variation that remains</p>
+    </div>
+  </header>
+  <div class="week-layout">
+    <article class="week-main prose">
+      <h2>Learning objectives</h2>
+      <p>After this week you can:</p>
+      <ol class="objectives"><li><strong>Decompose</strong> the variation of a panel variable into between and within components and <strong>state</strong> what each fixed effect removes.</li><li><strong>Estimate</strong> regressions with one, two and high-dimensional fixed effects and <strong>interpret</strong> their coefficients.</li><li><strong>Explain</strong> why adjusting the dependent variable by group means is biased while fixed effects are not.</li><li><strong>Recognise</strong> the Nickell bias in dynamic panels and <strong>estimate</strong> a speed of adjustment with instrumental variables.</li><li><strong>Choose</strong> and <strong>defend</strong> a fixed-effects specification for a given research question.</li></ol>
+      <h2>Study case</h2>
+      <p>A CFO asks whether her firm’s leverage is out of line with its fundamentals. An analyst estimates the classic regression of leverage on profitability, asset tangibility, size and market-to-book across all US non-financial firms <span class="citation" data-cites="RajanZingales1995 FrankGoyal2009">(Rajan and Zingales 1995; Frank and Goyal 2009)</span>. A colleague then adds firm fixed effects “to control for unobserved heterogeneity”, and the coefficient on size changes sign. Which estimate answers the CFO’s question?</p>
+<p>Panel data, which follow the same firms over several years, allow us to control for any characteristic of a firm that does not change over time, observed or not: management style, industry structure, the founder’s preferences. A firm fixed effect does this by comparing each firm with itself. The price is that everything that differs <em>between</em> firms is discarded, and the coefficients are identified only from changes <em>within</em> firms. <span class="citation" data-cites="GormleyMatsa2014">Gormley and Matsa (2014)</span> argue that the most common error is not to ask what variation remains after the fixed effects. This week we estimate the leverage regression on 29,281 firm-years of 4,408 firms built from the SEC’s XBRL filings for 2010–2024 <span class="citation" data-cites="SECframes">(U.S. Securities and Exchange Commission 2026)</span>, under a sequence of specifications, and trace how the coefficients move as variation is removed.</p>
+      <h2>Topics in the lecture notes</h2>
+      <ol class="topics"><li>The CFO’s question</li><li>Data</li><li>Where is the variation?</li><li>A sequence of fixed effects</li><li>The variation that remains</li><li>Industry-adjusting is not a substitute for fixed effects</li><li>Dynamic panels and the speed of adjustment</li><li>High-dimensional fixed effects</li><li>What fixed effects do not fix</li><li>Choosing and reporting a specification</li></ol>
+      <h2>Key lessons</h2>
+      <div class="lessons"><p>Most of the variation in leverage, tangibility and size is between firms, so firm fixed effects discard most of the information in these variables (W9.1). Coefficients estimated with different fixed effects answer different questions; the sign change of size is a difference in the comparison, not an error (W9.2). Adjusting only the dependent variable by group means is biased, while fixed effects, which adjust both sides, are not (W9.3). In dynamic panels, fixed effects bias the persistence parameter down and OLS biases it up; an instrumental-variables estimator gives an adjustment speed between them (W9.4). The specification should be chosen for the question and reported with the variation it leaves (W9.5).</p></div>
+      <h2>Core readings</h2>
+      <ul class="refs"><li>Gormley, Todd A., and David A. Matsa. 2014. <span>“Common Errors: How to (and Not to) Control for Unobserved Heterogeneity.”</span> <em>Review of Financial Studies</em> 27 (2): 617–61. <a href="https://doi.org/10.1093/rfs/hht047">https://doi.org/10.1093/rfs/hht047</a>.</li><li>Wooldridge, Jeffrey M. 2010. <em>Econometric Analysis of Cross Section and Panel Data</em>. 2nd ed. Cambridge, MA: MIT Press.</li></ul>
+      <h2>Questions for discussion</h2>
+      <ol>
+<li><p>Our market-to-book ratio has liabilities in the numerator, as does leverage. How could this create a mechanical relation between the two, and how would you redesign the variable?</p></li>
+<li><p>With firm fixed effects, a firm that appears only once is dropped. Which firms are these likely to be, and how might their exclusion affect the results?</p></li>
+<li><p>Total liabilities include accounts payable and pensions. Would the conclusions about profitability and size change with financial debt over assets? What does <span class="citation" data-cites="Welch2011">Welch (2011)</span> argue?</p></li>
+<li><p>The Anderson-Hsiao estimator assumes that the errors are not serially correlated. How would you test this, and what would you do if the test failed?</p></li>
+<li><p>A colleague includes firm fixed effects in every regression “to be safe”. Give an example of a question for which this is the wrong choice.</p></li>
+</ol>
+    </article>
+    <aside class="week-side" aria-label="Materials for week 9">
+      <div class="side-block">
+        <h2>Materials</h2>
+        <ul class="mats"><li class="mat mat-pdf"><a href="../materials/week09/week09_lecture_notes.pdf">Lecture notes</a><span class="meta">PDF, 10 pages</span></li><li class="mat mat-pdf"><a href="../materials/week09/week09_problem_set.pdf">Problem set</a><span class="meta">PDF, 3 pages</span></li><li class="mat mat-pdf"><a href="../materials/week09/week09_solutions.pdf">Solution set</a><span class="meta">PDF, 5 pages</span></li><li class="mat mat-xlsx"><a href="../materials/week09/week09_data.xlsx">Data workbook</a><span class="meta">Excel, 2.8 MB</span></li></ul>
+      </div>
+      <div class="side-block">
+        <h2>Study-case notebook</h2>
+        <ul class="mats"><li class="mat mat-view"><a href="../notebooks/week09.html">View the notebook</a><span class="meta">Rendered with outputs</span></li><li class="mat mat-ipynb"><a href="../materials/week09/week09_case_study.ipynb">Download notebook</a><span class="meta">Jupyter, 161 kB</span></li><li class="mat mat-colab" data-colab="docs/materials/week09/week09_case_study.ipynb" hidden><a href="#">Open in Google Colab</a><span class="meta">Runs in the browser</span></li></ul>
+      </div>
+      <div class="side-block quiet">
+        <h2>Sources</h2>
+        <ul class="mats"><li class="mat mat-tex"><a href="../materials/week09/week09_sources.zip">LaTeX and Python sources</a><span class="meta">ZIP, 192 kB</span></li><li class="mat mat-tex"><a href="../materials/week09/week09_lecture_notes.tex">Notes source</a><span class="meta">LaTeX</span></li></ul>
+      </div>
+      <div class="side-block quiet shape">
+        <svg class="glyph large" viewBox="0 0 44 28" width="88" height="56" role="img" aria-label="Fixed effects"><title>Fixed effects</title><path class="g-main" d="M3 25 l9 -6"/><path class="g-main" d="M17 18 l9 -6"/><path class="g-main" d="M31 11 l9 -6"/><path class="g-accent" d="M4 9 L40 21"/></svg>
+        <p>Method of the week: fixed effects, which compare each firm with itself.</p>
+      </div>
+    </aside>
+  </div>
+  <nav class="pagers" aria-label="Week navigation"><a class="pager prev" href="week08.html"><span>Previous</span>Week 8: The cross-section of returns II: factor models and multiple testing</a><a class="pager next" href="week10.html"><span>Next</span>Week 10: Difference-in-differences</a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Empirical Methods in Finance I: Design, Data and Inference</strong><br>Mathis Mourey. Twelve weeks of lecture notes, problem sets, solution sets, workbooks and Python notebooks.</p>
+    <p>Simulated data are labelled as simulated in every document. The sheet README of each workbook names the source of the real data, whose rights remain with their owners.</p>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+window.KATEX_MACROS = {"\\E":"\\mathbb{E}","\\Var":"\\operatorname{Var}","\\Cov":"\\operatorname{Cov}","\\1":"\\mathbf{1}","\\bm":"\\boldsymbol{#1}"};
+</script>
+<script defer src="../assets/site.js"></script>
+</body>
+</html>
